@@ -12,6 +12,10 @@ pip install lotr-skills
 
 Python 3.8+. The command is `lotr`.
 
+> This file documents 1.5.0, which is on `main`. Until 1.5.0 is uploaded to
+> PyPI, `pip install lotr-skills` gives you 1.4.1, which has fewer commands:
+> `pip install git+https://github.com/Bilal140202/the-lord-of-the-skills.git`
+
 ---
 
 ## The shortest useful path

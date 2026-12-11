@@ -51,6 +51,11 @@ pip install lotr-skills
 
 Python 3.8 or newer. The command is `lotr`.
 
+> **Version note.** The commands below are the 1.5.0 CLI, which is on `main`.
+> PyPI still serves 1.4.1 until the next release is uploaded, so if `lotr show`
+> or `lotr status` says "invalid choice", you have the older one:
+> `pip install git+https://github.com/Bilal140202/the-lord-of-the-skills.git`
+
 ```bash
 cd my-project/
 
