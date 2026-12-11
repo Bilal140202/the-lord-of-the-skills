@@ -76,6 +76,12 @@ INTENT_MAP: dict[str, list[str]] = {
         r"\b(specialized|niche|domain.?specific|custom|esoteric|unusual|advanced|"
         r"experimental|prototype|research.?grade|hack|trick|one.?off|specific)\b",
     ],
+    "harad": [
+        r"\b(video|videos|footage|storyboard|shotlist|shot.?list|b.?roll|keyframe|"
+        r"voiceover|voice.?over|narration|narrate|subtitle|subtitles|caption|captions|"
+        r"ffmpeg|timeline|sfx|thumbnail|cinematic|render|renders|"
+        r"music.?bed|sound.?design|loudness|lip.?sync|aspect.?ratio)\b",
+    ],
     "minas-tirith": [
         r"\b(design|ui|ux|user.?interface|user.?experience|frontend.?design|"
         r"aesthetic|aesthetics|style|theme|color.?palette|typography|layout|"

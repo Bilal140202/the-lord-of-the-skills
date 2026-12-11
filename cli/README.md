@@ -187,7 +187,7 @@ Writes `.lotr/AGENTS.md` (so your agent knows lotr is available) and
 
 ### `lotr kingdoms` / `lotr guide`
 
-The eleven kingdoms; every command on one screen.
+The twelve kingdoms; every command on one screen.
 
 ---
 

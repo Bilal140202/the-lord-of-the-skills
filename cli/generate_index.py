@@ -31,6 +31,7 @@ KINGDOM_DOMAINS = {
     "fangorn": "Documentation & Memory",
     "mirkwood": "Specialized & Niche",
     "minas-tirith": "UI & Design",
+    "harad": "Video & Motion",
 }
 
 # Tag-extraction keywords per kingdom
@@ -51,6 +52,10 @@ KINGDOM_TAGS = {
     "mirkwood": ["specialized", "niche", "experimental"],
     "minas-tirith": ["design", "ui", "ux", "aesthetic", "glassmorphism", "brutalism",
                      "minimal", "figma", "tailwind", "typography", "frontend-design"],
+    "harad": ["video", "shot", "storyboard", "footage", "voiceover", "narration",
+              "caption", "subtitle", "ffmpeg", "timeline", "b-roll", "sfx",
+              "keyframe", "thumbnail", "render", "music", "loudness", "comfyui",
+              "wan", "ltx", "hunyuan", "whisper", "piper"],
 }
 
 def extract_title(content: str, filename: str) -> str:

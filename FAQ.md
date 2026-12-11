@@ -10,7 +10,7 @@ Common questions about The Lord of the Skills.
 
 ### Q: What is The Lord of the Skills?
 
-**A:** A catalogue of AI agent skills, rules and conventions collected from public GitHub repositories, covering Claude Code, Cursor, Cline, Roo, Aider, OpenHands, Codex, Continue, Goose, Copilot, AutoGen, CrewAI, LangGraph and Antigravity. Everything is sorted into eleven LOTR-themed kingdoms by domain, with one canonical version marked per idea.
+**A:** A catalogue of AI agent skills, rules and conventions collected from public GitHub repositories, covering Claude Code, Cursor, Cline, Roo, Aider, OpenHands, Codex, Continue, Goose, Copilot, AutoGen, CrewAI, LangGraph and Antigravity. Everything is sorted into twelve LOTR-themed kingdoms by domain, with one canonical version marked per idea.
 
 The exact counts are in [`skills/index.json`](skills/index.json) and on the [catalogue site](https://bilal140202.github.io/the-lord-of-the-skills/), so they cannot go stale here.
 
@@ -241,7 +241,7 @@ This is faster (~20-30 min) and only targets antigravity-specific repos.
 - Proposed kingdom name (LOTR-themed)
 - Domain it covers
 - Example skills that would belong there
-- Why the existing eleven kingdoms do not cover it
+- Why the existing twelve kingdoms do not cover it
 
 ### Q: Why is Mirkwood so small (only 81 files)?
 

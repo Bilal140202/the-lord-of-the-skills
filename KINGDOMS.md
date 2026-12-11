@@ -1,6 +1,6 @@
 # 🗺 Map of the Kingdoms
 
-> *Eleven kingdoms, eleven domains, one catalogue to rule them all.*
+> *Twelve kingdoms, twelve domains, one catalogue to rule them all.*
 
 Every skill in the catalogue belongs to one kingdom, chosen by what the skill is
 for. The kingdom is a way to browse, not a claim about quality.
@@ -18,6 +18,7 @@ for. The kingdom is a way to browse, not a claim about quality.
 | [🌳 Fangorn](skills/fangorn/README.md) | Documentation & Memory | *The old forest remembers.* |
 | [🕸 Mirkwood](skills/mirkwood/README.md) | Specialized & Niche | *Strange paths through the wood.* |
 | [🏰 Minas Tirith](skills/minas-tirith/README.md) | UI & Design | *The White City, where every surface is crafted with intention.* |
+| [🐘 Harad](skills/harad/README.md) | Video & Motion | *From the southern sands come the great beasts that carry the story.* |
 
 ## How many skills are in each one
 

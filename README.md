@@ -23,7 +23,7 @@
 
 Two things in one repo.
 
-**A catalogue.** Skills, rules and agent instructions that other people published in public repos. I collected them, sorted them into eleven kingdoms by what they are for, and marked one canonical version of each idea so you get the best copy instead of forty near-copies. Every file keeps its original licence and links back to the repo it came from.
+**A catalogue.** Skills, rules and agent instructions that other people published in public repos. I collected them, sorted them into twelve kingdoms by what they are for, and marked one canonical version of each idea so you get the best copy instead of forty near-copies. Every file keeps its original licence and links back to the repo it came from.
 
 **A command.** `lotr` looks at your project, works out which agent tool you use, matches what you are doing to a kingdom, and copies a handful of files into the folder that tool already reads.
 
@@ -127,7 +127,7 @@ lotr says so, in the terminal, whenever a destination is global. It never writes
 | `lotr update` | refresh installed skills, leaving your edits alone |
 | `lotr detect` | what lotr sees in this folder |
 | `lotr frameworks` | the tools lotr can install for, and where each writes |
-| `lotr kingdoms` | the eleven kingdoms |
+| `lotr kingdoms` | the twelve kingdoms |
 | `lotr init` | write `.lotr/AGENTS.md` so your agent knows lotr exists |
 | `lotr framework set <tool>` | pin a tool for this project |
 | `lotr guide` | all of the above on one screen |
@@ -147,7 +147,7 @@ If the wrong kingdom matched, name the kingdom directly with `--kingdom`. If a f
 
 `lotr update` compares each installed file against the copy it recorded at install time. If you edited a file, it leaves it alone and says so. `--force` overrides that.
 
-## The eleven kingdoms
+## The twelve kingdoms
 
 | | Kingdom | What lives there |
 |:---:|:---|:---|
@@ -162,6 +162,7 @@ If the wrong kingdom matched, name the kingdom directly with `--kingdom`. If a f
 | 👁 | [Mordor](skills/mordor/README.md) | security and auditing |
 | 🕸 | [Mirkwood](skills/mirkwood/README.md) | the specialised and the niche |
 | 🏰 | [Minas Tirith](skills/minas-tirith/README.md) | UI and design |
+| 🐘 | [Harad](skills/harad/README.md) | video and motion: script to finished file |
 
 The kingdoms are a browsing aid, not a claim that every file inside one is good. See [KINGDOMS.md](KINGDOMS.md) for what each one covers.
 

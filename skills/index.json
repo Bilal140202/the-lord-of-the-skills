@@ -1,13 +1,14 @@
 {
   "version": "1.0.0",
-  "generated_at": "2026-07-26T13:29:16+00:00",
+  "generated_at": "2026-12-11T10:09:10+00:00",
   "repo": "Bilal140202/the-lord-of-the-skills",
   "raw_base": "https://raw.githubusercontent.com/Bilal140202/the-lord-of-the-skills/main",
-  "total_skills": 17659,
-  "canonical_count": 354,
+  "total_skills": 17669,
+  "canonical_count": 364,
   "kingdoms": {
     "fangorn": 655,
     "gondor": 9512,
+    "harad": 10,
     "isengard": 1414,
     "lothlorien": 451,
     "minas-tirith": 558,
@@ -20,7 +21,7 @@
   },
   "frameworks": {
     "antigravity": 2007,
-    "claude-code": 10757,
+    "claude-code": 10767,
     "codex": 168,
     "cursor": 550,
     "general": 3929,
@@ -226290,6 +226291,257 @@
       "path": "skills/gondor/roo/aiagentwithdhruv__Euron-Future-Proof-Automation/weekly-research-report.yml",
       "summary": "name: Weekly Research Report",
       "size_bytes": 3128
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__caption-timing.md",
+      "title": "Caption timing",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "caption",
+        "claude-code",
+        "ffmpeg",
+        "harad",
+        "music",
+        "render",
+        "subtitle",
+        "video",
+        "whisper"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__caption-timing.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__caption-timing.md",
+      "summary": "Captions are read, not watched. If the viewer cannot finish a caption before it disappears, they stop watching the video.",
+      "size_bytes": 2381
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__character-consistency.md",
+      "title": "Character consistency",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "claude-code",
+        "harad",
+        "render",
+        "shot",
+        "video"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__character-consistency.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__character-consistency.md",
+      "summary": "Character consistency is the fastest way to make an AI video look fake: a face, jacket or hair that changes between shots. Fix it before generating, not after.",
+      "size_bytes": 2278
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__edit-assembly.md",
+      "title": "Edit assembly",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "caption",
+        "claude-code",
+        "ffmpeg",
+        "harad",
+        "music",
+        "narration",
+        "render",
+        "sfx",
+        "shot",
+        "subtitle",
+        "timeline",
+        "video"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__edit-assembly.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__edit-assembly.md",
+      "summary": "The edit is where a pile of generated shots becomes a video. Do it with a script you can re-run, not by hand in a timeline, so a re-render of one shot costs one command.",
+      "size_bytes": 2666
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__quality-gate.md",
+      "title": "Quality gate",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "caption",
+        "claude-code",
+        "ffmpeg",
+        "harad",
+        "loudness",
+        "narration",
+        "shot",
+        "video"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__quality-gate.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__quality-gate.md",
+      "summary": "The QC pass. Run this on the finished video file, not on the shots: it exists to stop a video that looked fine while you were making it from going out broken.",
+      "size_bytes": 2144
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__script-to-shotlist.md",
+      "title": "Script to shot list",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "claude-code",
+        "harad",
+        "shot",
+        "storyboard",
+        "video"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__script-to-shotlist.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__script-to-shotlist.md",
+      "summary": "A storyboard or shot list is the contract between the script and the generation. Every shot gets an id, a duration, a framing and one prompt. Nothing else.",
+      "size_bytes": 2199
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__shot-prompt-writer.md",
+      "title": "Shot prompt writer",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "api",
+        "claude-code",
+        "comfyui",
+        "footage",
+        "harad",
+        "hunyuan",
+        "ltx",
+        "render",
+        "shot",
+        "video",
+        "wan"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__shot-prompt-writer.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__shot-prompt-writer.md",
+      "summary": "A prompt is not a description. It is the set of decisions the model would otherwise make for you: who is in frame, what they are doing, where the camera is, what the light does, and what the frame loo...",
+      "size_bytes": 3211
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__sound-design-sync.md",
+      "title": "Sound design and sync",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "claude-code",
+        "ffmpeg",
+        "harad",
+        "loudness",
+        "music",
+        "narration",
+        "shot",
+        "video"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__sound-design-sync.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__sound-design-sync.md",
+      "summary": "A video with correct sound feels professional even when the pictures are ordinary. A video with wrong sound feels broken even when the pictures are beautiful.",
+      "size_bytes": 2457
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__topic-to-script.md",
+      "title": "Topic to script",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "caption",
+        "claude-code",
+        "harad",
+        "narration",
+        "shot",
+        "video",
+        "voiceover"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__topic-to-script.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__topic-to-script.md",
+      "summary": "Use this when someone gives you a subject (\"why invoices leak money\", \"the tea stall at 5am\") and expects a video script, not a blog post.",
+      "size_bytes": 2276
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__video-packaging.md",
+      "title": "Video packaging",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "caption",
+        "claude-code",
+        "harad",
+        "shot",
+        "subtitle",
+        "thumbnail",
+        "video"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__video-packaging.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__video-packaging.md",
+      "summary": "The video is not finished until the cover, the title and the first frame are decided. Most of the difference between 200 views and 20,000 is packaging, not production.",
+      "size_bytes": 2541
+    },
+    {
+      "id": "harad/claude-code/Bilal140202__harad-video-pack/canonical__voice-direction.md",
+      "title": "Voice direction",
+      "kingdom": "harad",
+      "kingdom_label": "Video & Motion",
+      "frameworks": [
+        "claude-code"
+      ],
+      "canonical": true,
+      "tags": [
+        "claude-code",
+        "harad",
+        "loudness",
+        "music",
+        "narration",
+        "piper",
+        "shot",
+        "voiceover",
+        "wan"
+      ],
+      "source_repo": "Bilal140202/harad-video-pack",
+      "filename": "canonical__voice-direction.md",
+      "path": "skills/harad/claude-code/Bilal140202__harad-video-pack/canonical__voice-direction.md",
+      "summary": "Voiceover and text-to-speech narration: TTS reads punctuation, not intention. You supply intention with structure, not adjectives.",
+      "size_bytes": 3197
     },
     {
       "id": "isengard/antigravity/016__Antigravity-Better/html-worker.md",

@@ -140,6 +140,16 @@ KINGDOM_KEYWORDS = {
         "domain_label": "UI & Design",
         "motto": "The White City, where every surface is crafted with intention.",
     },
+    "harad": {  # Video & Motion
+        "keywords": ["video", "footage", "storyboard", "shot list", "shotlist",
+                     "b-roll", "keyframe", "voiceover", "voice over", "narration",
+                     "subtitle", "subtitles", "caption", "captions", "ffmpeg",
+                     "timeline", "sfx", "sound design", "music bed", "thumbnail",
+                     "cinematic", "lip sync", "aspect ratio", "video editing",
+                     "short film", "reel", "shorts", "motion graphics"],
+        "domain_label": "Video & Motion",
+        "motto": "From the southern sands come the great beasts that carry the story.",
+    },
 }
 
 # ----------------------------------------------------------------------

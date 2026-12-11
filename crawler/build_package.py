@@ -85,6 +85,10 @@ KINGDOMS = {
                     "motto": "The White City, where every surface is crafted with intention.",
                     "color": "#E6E6FA",
                     "symbol": "🏰"},
+    "harad":       {"name": "Harad",        "domain": "Video & Motion",
+                    "motto": "From the southern sands come the great beasts that carry the story.",
+                    "color": "#b45309",
+                    "symbol": "🐘"},
 }
 
 def safe_filename(s: str) -> str:

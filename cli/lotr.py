@@ -59,6 +59,7 @@ KINGDOMS = {
     "fangorn":      {"name": "Fangorn",      "domain": "Documentation & Memory",        "symbol": "🌳"},
     "mirkwood":     {"name": "Mirkwood",     "domain": "Specialized & Niche",           "symbol": "🕸"},
     "minas-tirith": {"name": "Minas Tirith", "domain": "UI & Design",                   "symbol": "🏰"},
+    "harad":        {"name": "Harad",        "domain": "Video & Motion",                 "symbol": "🐘"},
 }
 
 STARTER_KINGDOMS = {
