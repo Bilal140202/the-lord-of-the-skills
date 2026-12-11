@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.1] — 2026-12-11 — *Documentation only*
+
+No code changes. The 1.5.0 wheel was built while the README still carried a
+note telling readers that PyPI served 1.4.1 and that they should install from
+git. The note was removed from the README minutes after the upload, so the
+PyPI page kept showing it. This release exists to regenerate the page from the
+current README.
+
+- PyPI description now matches `README.md` at `main`.
+- `README.md`, `cli/README.md` and the catalogue page are unchanged from 1.5.0.
+
+---
+
 ## [1.5.0] — 2026-12-11 — *The Straight Road*
 
 One honest path from `pip install` to a skill your agent actually reads. This

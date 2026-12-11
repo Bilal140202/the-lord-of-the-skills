@@ -3,7 +3,7 @@
 One file so `lotr --version`, the banner, the User-Agent and the package
 metadata can never disagree again.
 """
-__version__ = "1.5.0"
+__version__ = "1.5.1"
 
 REPO = "Bilal140202/the-lord-of-the-skills"
 RAW_BASE = "https://raw.githubusercontent.com/%s/main" % REPO

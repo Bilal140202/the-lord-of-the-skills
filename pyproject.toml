@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 # ─────────────────────────────────────────────
 [project]
 name = "lotr-skills"
-version = "1.5.0"
+version = "1.5.1"
 description = "Install the AI agent skill you need into the tool you already use — Claude Code, Cursor, Cline, Codex, Antigravity and more"
 readme = "README.md"
 license = { file = "LICENSE" }
