@@ -42,9 +42,12 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install pytest requests
-      - name: Run the test suite
-        run: pytest tests/ -q
+          pip install pytest
+      # The CLI is what users install, so that is what the floor has to run.
+      # The crawler is dev tooling with heavier dependencies and is covered by
+      # the main matrix instead.
+      - name: Run the CLI tests
+        run: pytest tests/test_cli.py tests/test_cli_v15.py -q
 
   cli:
     name: CLI installs and runs
