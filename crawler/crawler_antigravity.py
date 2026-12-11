@@ -43,17 +43,18 @@ from crawler import (
 )
 from classify import KINGDOM_KEYWORDS
 
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 AG_CACHE_DIR = ROOT / "_cache" / "ag_repos"   # antigravity-specific cache
 AG_RAW_DIR = ROOT / "_raw_antigravity"        # extracted files
 AG_MANIFEST = ROOT / "_cache" / "manifest_antigravity.json"
 AG_LOG = ROOT / "_cache" / "antigravity_crawler.log"
 
-REPO_PUSH_SKILLS = Path("/home/z/my-project/repo-push/skills")
+REPO_PUSH_SKILLS = Path(os.environ.get("LOTR_REPO_PUSH") or (ROOT / "repo-push" / "skills"))
 
-AG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-AG_RAW_DIR.mkdir(parents=True, exist_ok=True)
-( ROOT / "_cache").mkdir(parents=True, exist_ok=True)
+def ensure_dirs() -> None:
+    """Create the working folders on run, not on import."""
+    for directory in (AG_CACHE_DIR, AG_RAW_DIR, ROOT / "_cache"):
+        directory.mkdir(parents=True, exist_ok=True)
 
 # ----------------------------------------------------------------------
 # Antigravity-specific seeds + search queries
@@ -335,6 +336,7 @@ def discover_ag_repos_from_readme(repo_path: Path) -> list[str]:
 # Main
 # ----------------------------------------------------------------------
 def main():
+    ensure_dirs()
     log("=" * 70)
     log("THE LORD OF THE SKILLS — Antigravity Focused Crawler")
     log(f"Seeds: {len(AG_SEED_REPOS)} | Search queries: {len(AG_SEARCH_QUERIES)}")

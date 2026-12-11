@@ -13,12 +13,14 @@ Writes _cache/manifest_classified.json
 
 from __future__ import annotations
 
+import os
+
 import json
 import re
 from pathlib import Path
 from collections import Counter
 
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 MANIFEST = ROOT / "_cache" / "manifest.json"
 OUT = ROOT / "_cache" / "manifest_classified.json"
 

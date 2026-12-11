@@ -29,9 +29,9 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 IN_PATH = ROOT / "_cache" / "manifest_final.json"
-OUT_PATH = Path("/home/z/my-project/download/the-lord-of-the-skills/Lord_of_the_Skills_Index.xlsx")
+OUT_PATH = Path(os.environ.get("LOTR_OUT") or (ROOT / "download")) / "Lord_of_the_Skills_Index.xlsx"
 OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 # LOTR theme palette

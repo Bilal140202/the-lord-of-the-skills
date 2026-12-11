@@ -1,157 +1,160 @@
 #!/usr/bin/env python3
-"""
-lotr place — Smart per-framework skill placer.
+"""lotr place — put skill files where your agent actually reads them.
 
-Drops fetched skill files in the exact right location for each framework.
-Handles:
-  - Directory creation (mkdir -p)
-  - File-append mode for convention files (CONVENTIONS.md, AGENTS.md)
-  - Home-dir expansion (~/.claude/skills/)
-  - Conflict resolution (don't overwrite existing files)
+One destination per framework, taken from cli/frameworks.py. Nothing is ever
+written twice: if a file is already there, lotr skips it and says so. Pass
+force=True (or --force) when you want it overwritten.
 """
 from __future__ import annotations
-import os
+
+import re
 from pathlib import Path
 from typing import Optional
 
-# Per-framework destination rules.
-# - "dir" → copy file into this directory
-# - "append" → append file content to this single file
-# - "stdout" → print to stdout (don't write to disk)
-DESTINATIONS: dict[str, dict] = {
-    "antigravity": {"mode": "dir",    "path": ".antigravity/skills/"},
-    "cursor":      {"mode": "dir",    "path": ".cursor/rules/"},
-    "claude-code": {"mode": "dir",    "path": "~/.claude/skills/"},
-    "cline":       {"mode": "dir",    "path": ".clinerules/"},
-    "roo":         {"mode": "dir",    "path": ".roo/rules/"},
-    "continue":    {"mode": "dir",    "path": ".continue/rules/"},
-    "goose":       {"mode": "dir",    "path": ".goose/extensions/"},
-    "aider":       {"mode": "append", "path": "CONVENTIONS.md"},
-    "codex":       {"mode": "append", "path": "AGENTS.md"},
-    "copilot":     {"mode": "append", "path": ".github/copilot-instructions.md"},
-}
+try:  # package mode
+    from cli.frameworks import FRAMEWORKS, destinations
+except ImportError:  # script mode
+    from frameworks import FRAMEWORKS, destinations
 
-def resolve_destination(framework: str, project_root: Path | str = ".") -> Path:
-    """Resolve the destination path for a framework, given a project root.
+# Kept for callers and tests that import it directly.
+DESTINATIONS: dict = destinations()
 
-    For "dir" mode: returns the directory path (created if needed).
-    For "append" mode: returns the file path (parent dir created if needed).
 
-    Args:
-        framework: e.g., "claude-code", "cursor"
-        project_root: Project directory (for relative paths)
+class UnknownFramework(ValueError):
+    """Raised when a framework name is not one lotr can install into."""
 
-    Returns:
-        Absolute Path to the destination (dir or file).
+    def __init__(self, name: str):
+        self.name = name
+        known = ", ".join(sorted(DESTINATIONS))
+        super().__init__(
+            f"unknown framework {name!r}. lotr can install for: {known}. "
+            f"Run `lotr frameworks` to see them with their destination folders."
+        )
+
+
+def destination(framework: str, project_root: Path | str = ".") -> Path:
+    """Where a framework's skills go, without creating anything.
+
+    Looking at a destination must never change the project: creating the
+    folder would make the next `lotr detect` think the tool is in use.
     """
     if framework not in DESTINATIONS:
-        raise ValueError(f"Unknown framework: {framework}. Known: {list(DESTINATIONS)}")
+        raise UnknownFramework(framework)
+    raw = DESTINATIONS[framework]["path"]
+    dest = Path(raw).expanduser() if raw.startswith("~") else Path(project_root) / raw
+    return dest.resolve()
+
+
+def resolve_destination(framework: str, project_root: Path | str = ".") -> Path:
+    """Absolute destination for a framework, created if it does not exist.
+
+    For "dir" frameworks this is a directory. For "append" frameworks this is
+    the file the skill text gets appended to.
+    """
+    if framework not in DESTINATIONS:
+        raise UnknownFramework(framework)
     rule = DESTINATIONS[framework]
-    raw_path = rule["path"]
-    # Expand ~
-    if raw_path.startswith("~"):
-        dest = Path(raw_path).expanduser()
-    else:
-        dest = Path(project_root) / raw_path
-    # Resolve to absolute
+    raw = rule["path"]
+    dest = Path(raw).expanduser() if raw.startswith("~") else Path(project_root) / raw
     dest = dest.resolve()
-    # Create parent dirs
     if rule["mode"] == "dir":
         dest.mkdir(parents=True, exist_ok=True)
-    else:  # append
+    else:
         dest.parent.mkdir(parents=True, exist_ok=True)
     return dest
 
+
+def is_global(framework: str, project_root: Path | str = ".") -> bool:
+    """True when the destination sits in your home directory, outside the project."""
+    if framework not in DESTINATIONS:
+        return False
+    dest = destination(framework, project_root)
+    home = Path.home().resolve()
+    try:
+        dest.relative_to(home)
+        return True
+    except ValueError:
+        return False
+
+
+def skill_filename(skill: dict) -> str:
+    """A readable filename for a skill: its title, slugified.
+
+    Falls back to the original filename with the canonical__ prefix stripped.
+    """
+    original = skill.get("filename") or Path(skill.get("path", "skill.md")).name
+    ext = Path(original).suffix or ".md"
+    title = (skill.get("title") or "").strip()
+    if title and title != "(untitled)":
+        slug = re.sub(r"[^A-Za-z0-9._-]+", "-", title.lower()).strip("-")
+        slug = re.sub(r"-+", "-", slug)[:60].strip("-")
+        if slug:
+            return f"{slug}{ext}"
+    if original.startswith("canonical__"):
+        return original[len("canonical__"):]
+    return original
+
+
 def place_skill(framework: str, content: str, filename: str,
                 project_root: Path | str = ".",
-                overwrite: bool = False) -> Path:
-    """Place a single skill file in the right location.
+                force: bool = False) -> Optional[Path]:
+    """Write one skill.
 
-    Args:
-        framework: Target framework
-        content: File content (string)
-        filename: Original filename (used for "dir" mode)
-        project_root: Project directory
-        overwrite: If True, overwrite existing files. Default False (suffix _1, _2, etc.)
-
-    Returns:
-        Path to the written file.
+    Returns the path written, or None when nothing was written because the
+    file (or the appended text) is already there. Never creates duplicates.
     """
     if framework not in DESTINATIONS:
-        raise ValueError(f"Unknown framework: {framework}")
+        raise UnknownFramework(framework)
     rule = DESTINATIONS[framework]
     dest = resolve_destination(framework, project_root)
+
     if rule["mode"] == "dir":
-        # Write to dest/filename
-        target = dest / filename
-        # Strip canonical__ prefix for cleaner install
-        if target.name.startswith("canonical__"):
-            target = dest / target.name[len("canonical__"):]
-        # Conflict resolution
-        if target.exists() and not overwrite:
-            stem = Path(target.name).stem
-            suffix = Path(target.name).suffix
-            n = 1
-            while target.exists():
-                target = dest / f"{stem}_{n}{suffix}"
-                n += 1
+        name = filename
+        if name.startswith("canonical__"):
+            name = name[len("canonical__"):]
+        target = dest / name
+        if target.exists() and not force:
+            return None
         target.write_text(content, encoding="utf-8")
         return target
-    elif rule["mode"] == "append":
-        # Append to existing file (with separator if non-empty)
+
+    if rule["mode"] == "append":
         if dest.exists() and dest.stat().st_size > 0:
             existing = dest.read_text(encoding="utf-8")
-            # Check if content already exists (idempotent)
             if content.strip() in existing:
-                return None  # already appended, skip
-            separator = "\n\n---\n\n<!-- Appended by lotr CLI -->\n\n"
-            content = existing.rstrip() + separator + content
+                return None
+            content = existing.rstrip() + "\n\n---\n\n<!-- added by lotr -->\n\n" + content
         dest.write_text(content, encoding="utf-8")
         return dest
-    else:
-        raise ValueError(f"Unknown mode: {rule['mode']}")
 
-def list_installed(framework: str, project_root: Path | str = ".") -> list[Path]:
-    """List skill files already installed for a framework.
+    raise ValueError(f"framework {framework!r} has unknown mode {rule['mode']!r}")
 
-    Args:
-        framework: Target framework
-        project_root: Project directory
 
-    Returns:
-        List of paths to installed skill files.
-    """
+def list_installed(framework: str, project_root: Path | str = ".") -> list:
+    """Skill files currently present in a framework's destination."""
     if framework not in DESTINATIONS:
-        raise ValueError(f"Unknown framework: {framework}")
+        raise UnknownFramework(framework)
     rule = DESTINATIONS[framework]
-    raw_path = rule["path"]
-    if raw_path.startswith("~"):
-        dest = Path(raw_path).expanduser()
-    else:
-        dest = Path(project_root) / raw_path
+    raw = rule["path"]
+    dest = Path(raw).expanduser() if raw.startswith("~") else Path(project_root) / raw
     dest = dest.resolve()
     if rule["mode"] == "dir":
         if not dest.is_dir():
             return []
-        # List .md, .mdc, .cursorrules, .yaml files
         results = []
-        for ext in ["*.md", "*.mdc", "*.cursorrules", "*.yaml", "*.yml", "*.json"]:
+        for ext in ("*.md", "*.mdc", "*.cursorrules", "*.yaml", "*.yml", "*.json"):
             results.extend(dest.glob(ext))
         return sorted(results)
-    else:  # append
-        if dest.is_file():
-            return [dest]
-        return []
+    return [dest] if dest.is_file() else []
+
 
 if __name__ == "__main__":
     import sys
     fw = sys.argv[1] if len(sys.argv) > 1 else "claude-code"
     root = sys.argv[2] if len(sys.argv) > 2 else "."
-    dest = resolve_destination(fw, root)
     print(f"Framework: {fw}")
     print(f"Mode:      {DESTINATIONS[fw]['mode']}")
-    print(f"Path:      {dest}")
-    installed = list_installed(fw, root)
-    print(f"Installed: {len(installed)} files")
-    for f in installed[:5]:
+    print(f"Path:      {resolve_destination(fw, root)}")
+    print(f"Global:    {is_global(fw, root)}")
+    for f in list_installed(fw, root)[:10]:
         print(f"  - {f.name}")

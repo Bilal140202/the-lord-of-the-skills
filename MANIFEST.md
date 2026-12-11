@@ -18,9 +18,9 @@
 
 The full manifest lives at:
 - **In this repo**: `docs/_manifest.json` (truncated, sample only)
-- **In the source build**: `/home/z/my-project/the-lord-of-the-skills/_cache/manifest_final.json` (full)
+- **In a local build**: `_cache/manifest_final.json`, written by `crawler/crawler.py` (set `LOTR_ROOT` to choose where)
 
-> **Note**: The full manifest is **~70 MB** (18,142 entries with metadata) and is NOT committed to git. To get the full manifest, either:
+> **Note**: The full manifest holds one metadata record per file and is NOT committed to git. To get it, either:
 > 1. Run the crawler yourself: `python3 crawler/crawler.py`
 > 2. Download it from the [latest release artifacts](https://github.com/Bilal140202/the-lord-of-the-skills/releases)
 

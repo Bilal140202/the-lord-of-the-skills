@@ -1,6 +1,6 @@
 # ✨ DEDUP.md — *The Canonical Quest*
 
-> How The Lord of the Skills identifies the **one best representative** of each concept across 18,000+ files.
+> How The Lord of the Skills picks **one best representative** of each idea across the whole catalogue.
 
 ---
 
@@ -22,7 +22,7 @@ The Lord of the Skills identifies these clusters and marks **one file as canonic
 
 | Metric | Count |
 |:---|---:|
-| Total artifacts | 18,142 |
+| Total artifacts | see `skills/index.json` (`canonical_count` and `total_skills`) |
 | Total clusters | 1,880 |
 | Multi-file clusters | 1,880 |
 | Canonical ⭐ representatives | 357 |

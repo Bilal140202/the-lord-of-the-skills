@@ -218,11 +218,17 @@ class TestPlace:
         path = place_skill("cursor", "# Test", "canonical__test-skill.md", tmp_path)
         assert path.name == "test-skill.md"  # canonical__ stripped
 
-    def test_place_skill_conflict_resolution(self, tmp_path):
-        # Place same file twice — second should get _1 suffix
+    def test_place_skill_never_duplicates(self, tmp_path):
+        # Placing the same file twice writes once: no test_1.md, no duplicates.
         place_skill("cursor", "# Test", "test.md", tmp_path)
-        path2 = place_skill("cursor", "# Test", "test.md", tmp_path)
-        assert path2.name == "test_1.md"
+        assert place_skill("cursor", "# Test", "test.md", tmp_path) is None
+        names = sorted(p.name for p in (tmp_path / ".cursor" / "rules").iterdir())
+        assert names == ["test.md"]
+
+    def test_place_skill_force_overwrites(self, tmp_path):
+        place_skill("cursor", "# Old", "test.md", tmp_path)
+        path = place_skill("cursor", "# New", "test.md", tmp_path, force=True)
+        assert path.read_text() == "# New"
 
     def test_place_skill_aider_append(self, tmp_path):
         # First append creates the file

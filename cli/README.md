@@ -1,311 +1,225 @@
-# ⚔ lotr — The Lord of the Skills CLI
+# lotr — the command line
 
-> *One command. Any framework. Any kingdom.*
+`lotr` installs AI agent skills into the folder your agent already reads.
 
-`lotr` is a smart skills installer that detects your project's AI agent framework, maps your natural-language task to the right LOTR kingdom, fetches canonical skills from [The Lord of the Skills](https://github.com/Bilal140202/the-lord-of-the-skills), and drops them in the exact right location — in under 3 seconds.
-
-## 🚀 Install
-
-> **Windows users:** The CLI auto-reconfigures stdout to UTF-8. If you still see encoding errors, run `chcp 65001` first.
-
+It is one command with a few subcommands. You describe a job, it finds the
+skills that match, and it copies them where they belong. Nothing else on your
+machine changes.
 
 ```bash
-# From PyPI (live!):
 pip install lotr-skills
-
-# Or run from source:
-git clone https://github.com/Bilal140202/the-lord-of-the-skills.git
-cd the-lord-of-the-skills/cli
-pip install -r requirements.txt  # just `requests` for now
-
-# Add to PATH (optional, if running from source)
-echo 'alias lotr="python3 /path/to/the-lord-of-the-skills/cli/lotr.py"' >> ~/.bashrc
 ```
 
-## 🎯 Quick Start
-
-```bash
-# cd into any project that uses an AI agent
-cd my-react-project/
-
-# Install skills for a task — auto-detects everything
-lotr "write unit tests for the API"
-
-# That's it. The CLI:
-# 1. Detects → cursor + typescript + react
-# 2. Maps    → "write unit tests" → rohan (testing)
-# 3. Fetches → canonical ⭐ testing skills for cursor
-# 4. Places  → .cursor/rules/jest-cursor-rules.mdc, testing-rules.mdc, ...
-```
-
-## 📋 Commands (13 subcommands)
-
-### `lotr init`
-Bootstrap — creates `.lotr/AGENTS.md` so your agent knows about lotr. Run once per project.
-
-```bash
-lotr init
-# → creates .lotr/AGENTS.md (agent instructions)
-# → creates .lotr/config.json (detected framework + stack)
-# → adds .lotr/ to .gitignore
-```
-
-### `lotr starter`
-Download a starter skill pack — safe defaults for your detected framework. No task description needed.
-
-```bash
-lotr starter                    # 9 skills across 3 kingdoms (default)
-lotr starter --skills-per-kingdom 5   # more skills per kingdom
-```
-
-Starter kingdoms per framework:
-- **antigravity / cursor / general**: gondor + fangorn + mordor (coding + docs + security)
-- **claude-code**: gondor + fangorn + isengard (coding + docs + agents)
-- **codex**: gondor + fangorn + moria (coding + docs + devops)
-- **cline / roo**: gondor + rohan + fangorn (coding + testing + docs)
-- **aider**: gondor + fangorn (coding + docs)
-
-### `lotr guide`
-Show the full usage guide in-terminal.
-
-```bash
-lotr guide
-```
-
-### `lotr framework set <name>`
-Set the target framework for this project. Writes to `.lotr/config.json` without manual editing.
-
-```bash
-lotr framework set antigravity    # if auto-detection fails
-lotr framework set cursor         # validates name, shows old → new
-```
-
-Valid frameworks: antigravity, cursor, claude-code, cline, roo, aider, codex, continue, goose, copilot, general
-
-### `lotr "<intent>"` (auto-detects install vs kickoff)
-Natural-language install. Auto-detects framework, matches intent to kingdom, fetches + places skills.
-
-The CLI auto-detects whether you want a **single task** (install mode) or a **project kickoff** (multi-kingdom setup) based on your phrasing:
-
-```bash
-# Single-task mode (auto-detected):
-lotr "update the UI to be more modern"      # → gondor (coding)
-lotr "deploy to kubernetes"                  # → moria (devops)
-lotr "audit for OWASP vulnerabilities"       # → mordor (security)
-lotr "write a blog post about our launch"    # → the-shire (writing)
-lotr "set up memory bank for context"        # → fangorn (memory)
-
-# Project kickoff mode (auto-detected):
-lotr "building a tauri app"                  # → 5 kingdoms (gondor, rohan, moria, fangorn, isengard)
-lotr "starting a nextjs SaaS dashboard"      # → 5+ kingdoms
-lotr "setting up a full-stack react platform" # → 5+ kingdoms
-```
-
-### `lotr kickoff` (explicit kickoff mode)
-Multi-kingdom project setup. Install skills across all relevant kingdoms for a new project.
-
-```bash
-lotr kickoff "building a tauri app"
-lotr kickoff "starting a nextjs SaaS dashboard" --top-kingdoms 4 --skills-per-kingdom 3
-```
-
-### `lotr install`
-Explicit install with optional overrides.
-
-```bash
-lotr install "add authentication"            # auto-detect + match
-lotr install --kingdom mordor --framework cursor   # explicit
-lotr install "write tests" --limit 5         # max 5 skills
-lotr install "refactor" --all                # include non-canonical
-```
-
-### `lotr preview`
-Dry-run: shows what would be installed without writing any files.
-
-```bash
-lotr preview "write unit tests"
-# [detect] framework=cursor  language=typescript  stack=[react, next]
-# [match]  intent="write unit tests" → rohan (score=2, kws=[unit tests])
-# [fetch]  3 canonical skills found for rohan/cursor
-# [place]  Would install to .cursor/rules/
-#   ⭐ jest-cursor-rules.mdc
-#   ⭐ testing-rules.mdc
-#   ⭐ ruby-on-rails-cursor-rules.mdc
-# (dry-run — no files written)
-```
-
-### `lotr list`
-List all available skills for your detected framework.
-
-```bash
-lotr list                  # canonical ⭐ only
-lotr list --all            # include non-canonical
-lotr list --framework claude-code   # override
-```
-
-### `lotr search`
-Search the entire skills index by keyword.
-
-```bash
-lotr search "code review"
-lotr search "react"
-lotr search "kubernetes"
-```
-
-### `lotr detect`
-Show what the CLI detected for your project.
-
-```bash
-$ lotr detect
-[detect] Scanning project...
-  Framework:  cursor
-  Language:   typescript
-  Stack:      ['react', 'next', 'typescript']
-  Project:    /home/user/my-react-project
-```
-
-### `lotr kingdoms`
-List all 10 LOTR kingdoms.
-
-```bash
-$ lotr kingdoms
-The Ten Kingdoms:
-  ⚔ Gondor         Coding & Software Engineering
-  ✦ Rivendell      Research & Knowledge
-  ⛏ Moria          DevOps & Infrastructure
-  ✿ Lothlórien     Data & Analysis
-  👁 Mordor         Security & Auditing
-  ✎ The Shire      Writing & Content
-  ⚙ Isengard       Agents & Orchestration
-  🐴 Rohan          Testing & Verification
-  🌳 Fangorn       Documentation & Memory
-  🕸 Mirkwood       Specialized & Niche
-```
-
-### `lotr update`
-Update all installed skills to the latest version from the index.
-
-```bash
-lotr update
-```
-
-## 🏗 Architecture
-
-```
-cli/
-├── lotr.py           ← entry point (argparse + subcommands)
-├── detect.py         ← stack + framework detector
-├── match.py          ← intent → kingdom mapper (weighted keyword voting)
-├── fetch.py          ← GitHub raw downloader (with local fallback + caching)
-├── place.py          ← smart per-framework placement
-└── generate_index.py ← builds skills/index.json from the skills tree
-```
-
-### How it works (the 4-phase pipeline)
-
-```
-┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐
-│ detect  │ -> │  match  │ -> │  fetch  │ -> │  place  │
-└─────────┘    └─────────┘    └─────────┘    └─────────┘
-   |              |              |              |
-   |              |              |              |
-   v              v              v              v
-.antigravity/  "write unit   GitHub raw   .cursor/rules/
-.cursor/       tests" →       CDN          ~/.claude/skills/
-.claude/       rohan          (instant)    .clinerules/
-.clinerules/                                .roo/rules/
-```
-
-### The `skills/index.json` manifest
-
-The CLI queries a machine-readable manifest at `skills/index.json` (generated by `generate_index.py`). This is what makes skill lookup instant — no git clone needed.
-
-```json
-{
-  "version": "1.0.0",
-  "total_skills": 16760,
-  "canonical_count": 354,
-  "skills": [
-    {
-      "id": "rohan/cursor/nedcodes-ok__cursorrules-collection/canonical__eest.mdc",
-      "title": "Jest Cursor Rules",
-      "kingdom": "rohan",
-      "frameworks": ["cursor"],
-      "canonical": true,
-      "tags": ["test", "cursor", "rohan"],
-      "source_repo": "nedcodes-ok/cursorrules-collection",
-      "filename": "canonical__eest.mdc",
-      "path": "skills/rohan/cursor/nedcodes-ok__cursorrules-collection/canonical__eest.mdc"
-    }
-  ]
-}
-```
-
-## 🎨 Per-Framework Placement
-
-The CLI knows exactly where each framework expects its skills:
-
-| Framework | Mode | Destination |
-|:---|:---|:---|
-| antigravity | dir | `.antigravity/skills/` |
-| cursor | dir | `.cursor/rules/` |
-| claude-code | dir | `~/.claude/skills/` |
-| cline | dir | `.clinerules/` |
-| roo | dir | `.roo/rules/` |
-| continue | dir | `.continue/rules/` |
-| goose | dir | `.goose/extensions/` |
-| aider | append | `CONVENTIONS.md` |
-| codex | append | `AGENTS.md` |
-| copilot | append | `.github/copilot-instructions.md` |
-
-## 🧪 Tests
-
-```bash
-cd tests/
-pytest test_cli.py -v
-```
-
-## 🛠 Development
-
-```bash
-# Regenerate the index after adding skills
-python3 cli/generate_index.py
-
-# Run the CLI in dev mode (uses local skills/ as fallback if remote fetch fails)
-python3 cli/lotr.py detect --project-root /path/to/project
-```
-
-## 📦 PyPI Package (LIVE)
-
-```bash
-pip install lotr-skills   # https://pypi.org/project/lotr-skills/
-```
-
-## 🗺 Roadmap
-
-- [x] `detect` — framework + stack detection
-- [x] `match` — intent → kingdom mapping
-- [x] `fetch` — GitHub raw downloader
-- [x] `place` — smart per-framework placement
-- [x] `install` / `preview` / `list` / `search` / `kingdoms` / `detect` / `update`
-- [x] `skills/index.json` manifest
-- [x] PyPI package — `pip install lotr-skills` (LIVE on https://pypi.org/project/lotr-skills/)
-- [ ] Fuzzy search (typos, synonyms)
-- [ ] AI-powered intent matching (embeddings)
-- [ ] `lotr init` — bootstrap a new project with recommended skills
-
-## 📄 License
-
-MIT — see [LICENSE](../LICENSE)
-
-## 🙏 Credits
-
-Built on top of [The Lord of the Skills](https://github.com/Bilal140202/the-lord-of-the-skills) compilation.
+Python 3.8+. The command is `lotr`.
 
 ---
 
-<div align="center">
+## The shortest useful path
 
-*One command to rule them all.*
+```bash
+cd my-project/
+lotr detect
+lotr "write unit tests"
+```
 
-</div>
+That is: find the tool, install for the job. If you would rather see what is
+about to happen, put `preview` before `install`.
+
+---
+
+## What it decides, and how
+
+Every command that installs has to answer one question: **which agent tool is
+this for?** lotr answers it in this order, and prints the answer.
+
+1. `--framework <name>` on the command line.
+2. `.lotr/config.json`, if you pinned one with `lotr framework set`.
+3. The marker folders in your project: `.cursor/`, `.claude/`, `.clinerules/`,
+   `.roo/`, `.continue/`, `.goose/`, `.antigravity/`, `AGENTS.md`,
+   `CONVENTIONS.md`, `.github/copilot-instructions.md`.
+4. Nothing. Then lotr stops and asks, rather than guessing.
+
+It never installs for a different tool than the one it resolved. If a kingdom
+has no files for your tool, lotr uses the same skill from another tool's
+edition (the text is plain markdown) and says how many it did that for. The
+folder is always your tool's folder.
+
+---
+
+## Commands
+
+### `lotr "<task>"`
+
+Shorthand. Reads like a task → `install`. Reads like a new project ("building a
+tauri app", "starting a saas") → `kickoff`.
+
+```bash
+lotr "write unit tests"
+lotr "building a tauri app"
+```
+
+### `lotr install "<task>"`
+
+Matches the task to a kingdom, ranks that kingdom's skills against what you
+typed (and against your project's language), and installs the best few.
+
+```bash
+lotr install "add authentication"        # a task
+lotr install --kingdom mordor            # a whole kingdom
+lotr install --skill <id>                # one exact skill
+lotr install "write tests" --limit 3     # fewer files
+lotr install "write tests" --all         # include non-canonical skills
+lotr install "write tests" --force       # overwrite what is already there
+```
+
+Options: `--framework`, `--kingdom`, `--skill`, `--limit` (default 6), `--all`,
+`--force`, `--offline`, `--refresh`, `--project-root`.
+
+Default is 6 files. If fewer than that actually match your words, you get
+fewer — a short list of the right skills beats a long list of the wrong ones.
+
+### `lotr search "<words>"`
+
+Searches titles, tags, summaries, source repos and kingdom names. Every word
+you type has to appear somewhere, so two words are a tighter search than one.
+
+```bash
+lotr search "code review"
+lotr search "security" --kingdom mordor
+lotr search "react" --framework cursor --limit 50
+lotr search "pdf" --json
+```
+
+### `lotr show "<words>"` / `lotr show --id <id>`
+
+Prints the skill: where it came from, which tools it is tagged for, its id, and
+the actual file.
+
+```bash
+lotr show "code review"          # first 40 lines of the best match
+lotr show "code review" --full   # the whole file
+lotr show --id rohan/cursor/anthropics__skills/canonical__SKILL.md
+```
+
+Every `show` ends with the exact command to install that one skill.
+
+### `lotr preview "<task>"`
+
+The same selection as `install`, with summaries, and no writes.
+
+### `lotr kickoff "<project>"`
+
+For a new project. Picks several kingdoms that a project like that needs and
+installs a couple of skills from each.
+
+```bash
+lotr kickoff "react dashboard with postgres"
+lotr kickoff "a rust cli" --top-kingdoms 4 --skills-per-kingdom 3
+```
+
+### `lotr starter`
+
+Safe defaults for your tool: two or three kingdoms that every project wants
+(coding, docs, security or testing), a few canonical skills each.
+
+```bash
+lotr starter
+lotr starter --skills-per-kingdom 5
+```
+
+### `lotr design`
+
+UI and design skills from Minas Tirith, for when the thing works and looks
+wrong.
+
+```bash
+lotr design
+lotr design "make this look premium" --limit 5
+```
+
+### `lotr list`
+
+What is available for your tool, grouped by kingdom. `--all` includes
+non-canonical skills.
+
+### `lotr status`
+
+What lotr installed in this project, from its own record in
+`.lotr/installed.json`: file, folder, and whether you have edited it since.
+
+### `lotr update`
+
+Re-downloads each recorded skill and compares it to the copy on disk.
+
+- file unchanged, catalogue changed → updated
+- file matches the catalogue → left alone
+- you edited the file → skipped, and it says so (`--force` overwrites)
+- file deleted outside lotr → reported as missing
+
+`--dry-run` shows what it would do.
+
+### `lotr detect`
+
+The tool it found, where the files will go, and the project's language and
+stack. If the answer is wrong, `lotr framework set <tool>` fixes it.
+
+### `lotr frameworks`
+
+Every tool lotr can install for: name, folder, and the markers it looks for.
+
+### `lotr framework set|show|reset`
+
+```bash
+lotr framework set cursor    # pin it for this project
+lotr framework show          # what this project resolves to, and why
+lotr framework reset         # forget the pin, go back to detection
+```
+
+### `lotr init`
+
+Writes `.lotr/AGENTS.md` (so your agent knows lotr is available) and
+`.lotr/config.json` (the detected tool and stack). Adds `.lotr/` to
+`.gitignore` if you have one.
+
+### `lotr kingdoms` / `lotr guide`
+
+The eleven kingdoms; every command on one screen.
+
+---
+
+## Offline
+
+The catalogue index is cached at `~/.lotr/cache/index.json` for an hour, so the
+second command you run is instant and `--offline` works with no connection.
+`--refresh` forces a fresh download.
+
+```bash
+lotr search "tests" --offline
+lotr search "tests" --refresh
+```
+
+---
+
+## Exit codes
+
+| Code | Meaning |
+|:---|:---|
+| 0 | did what you asked (including "already installed, nothing to do") |
+| 1 | could not: no tool detected, nothing matched, network failed |
+| 2 | you asked for something that does not exist: unknown tool, unknown kingdom, missing argument |
+
+Scripts can rely on these. Every failure prints what went wrong and what to try
+next; nothing prints a bare traceback.
+
+---
+
+## What lotr writes
+
+Only three things, ever:
+
+1. Skill files in the destination folder for your tool.
+2. `.lotr/config.json` — the tool and stack for this project.
+3. `.lotr/installed.json` — the record `status` and `update` use.
+
+Nothing is sent anywhere. The only network calls are downloading
+`skills/index.json` and the skill files themselves.

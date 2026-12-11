@@ -7,18 +7,18 @@
 <meta name="theme-color" content="#FBFBFA" />
 
 <title>The Lord of the Skills — One skill to rule them all</title>
-<meta name="description" content="A premium, searchable archive of 17,000+ curated AI agent skills across 11 kingdoms and 14 frameworks. Install with pip install lotr-skills." />
+<meta name="description" content="A searchable catalogue of AI agent skills, sorted into eleven kingdoms and matched to the tool you already use. Read any skill in the page, install with pip install lotr-skills." />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="The Lord of the Skills" />
 <meta property="og:title" content="The Lord of the Skills — One skill to rule them all" />
-<meta property="og:description" content="Browse 17,000+ curated AI agent skills across 11 kingdoms and 14 frameworks. Install with pip install lotr-skills." />
+<meta property="og:description" content="Browse AI agent skills by kingdom and tool, read any of them in the page, install with pip install lotr-skills." />
 <meta property="og:url" content="https://bilal140202.github.io/the-lord-of-the-skills/" />
 <meta property="og:image" content="og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="The Lord of the Skills" />
-<meta name="twitter:description" content="Browse 17,000+ curated AI agent skills across 11 kingdoms and 14 frameworks." />
+<meta name="twitter:description" content="Browse AI agent skills by kingdom and tool. Read one before you install it." />
 <meta name="twitter:image" content="og-image.png" />
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23B8860B' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23B8860B'/%3E%3C/svg%3E" />
@@ -497,6 +497,11 @@ table.fw tbody tr:hover{background:var(--bg-hover)}
 .modal-title{font-family:var(--font-serif);font-weight:400;font-size:1.85rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
 .modal-sub{font-size:13px;color:var(--text-2);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .modal-sub .si{display:inline-flex;align-items:center;gap:6px}
+.modal-cmd{margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg-subtle);border:1px solid var(--border);border-radius:9px;padding:9px 12px}
+.modal-cmd .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;flex:none}
+.modal-cmd code{font-family:var(--font-mono);font-size:12.5px;color:var(--text);overflow-x:auto;white-space:nowrap;flex:1;min-width:0}
+.modal-cmd button{border:1px solid var(--border);background:var(--bg-elev);color:var(--text-2);font-size:12px;padding:4px 10px;border-radius:6px;flex:none}
+.modal-cmd button:hover{color:var(--text);border-color:var(--border-strong)}
 .modal-close{
   position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:10px;
   border:1px solid var(--border);background:var(--bg-elev);display:grid;place-items:center;
@@ -556,6 +561,13 @@ table.fw tbody tr:hover{background:var(--bg-hover)}
   .reveal{opacity:1;transform:none;transition:none}
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+/* hero command strip */
+.cli-steps{display:grid;grid-template-columns:1fr;gap:10px;margin:26px 0 10px;text-align:left}
+@media(min-width:768px){.cli-steps{grid-template-columns:repeat(3,1fr);gap:14px}}
+.cli-step{background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.cli-step code{font-family:var(--font-mono);font-size:12.5px;color:var(--text);white-space:nowrap;overflow-x:auto}
+.cli-step span{font-size:12.5px;color:var(--text-3);line-height:1.45}
+.cli-note{font-size:12.5px;color:var(--text-3);margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -600,7 +612,7 @@ table.fw tbody tr:hover{background:var(--bg-hover)}
   <div class="wrap">
     <span class="eyebrow reveal"><span class="dot"></span>The Lord of the Skills</span>
     <h1 class="reveal">One skill to <em>rule them all.</em></h1>
-    <p class="lead reveal">A premium, searchable archive of <b id="leadTotal">thousands of</b> curated AI agent skills — organized across <b id="leadKingdoms">11</b> kingdoms and <b id="leadFrameworks">14</b> frameworks. Find it, read it, install it.</p>
+    <p class="lead reveal"><b id="leadTotal">Thousands of</b> AI agent skills that people published in public repos, sorted into <b id="leadKingdoms">11</b> kingdoms and matched to the <b id="leadFrameworks">14</b> agent tools they are written for. Read any of them here before you install it.</p>
 
     <div class="install-row reveal">
       <div class="install" id="installPill">
@@ -611,7 +623,14 @@ table.fw tbody tr:hover{background:var(--bg-hover)}
         </button>
       </div>
     </div>
-    <p class="hero-note reveal">Python · MIT-licensed · updated continuously from open-source skill repos</p>
+    <p class="hero-note reveal">Python · MIT-licensed · every skill keeps its upstream licence</p>
+
+    <div class="cli-steps reveal">
+      <div class="cli-step"><code>lotr search "code review"</code><span>find skills, one line each</span></div>
+      <div class="cli-step"><code>lotr show "code review"</code><span>read the file itself</span></div>
+      <div class="cli-step"><code>lotr install "write tests"</code><span>put the right few in your tool's folder</span></div>
+    </div>
+    <p class="cli-note reveal">Or copy any skill from this page by hand — nothing here needs the CLI.</p>
 
     <div class="stats reveal">
       <div class="stat"><div class="accent"></div><div class="num" id="stTotal">—</div><div class="lbl">Total skills</div></div>
@@ -742,6 +761,7 @@ table.fw tbody tr:hover{background:var(--bg-hover)}
       <div class="top" id="modalBadges"></div>
       <h3 class="modal-title" id="modalTitle">—</h3>
       <div class="modal-sub" id="modalSub"></div>
+      <div class="modal-cmd" id="modalCmd"></div>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
@@ -1186,6 +1206,17 @@ async function openSkill(s){
     (s.source_repo?'<span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 19c-4 1-4-2-6-2M15 21v-3.5a3 3 0 0 0-1-2.3c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5S16.5.5 13.5 2.5A12 12 0 0 0 8 2.5C5 .5 3.5 1.5 3.5 1.5a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 2 8.5c0 5 3 6.2 6 6.5a3 3 0 0 0-1 2.3V21"/></svg>'+esc(s.source_repo)+'</span>':'')+
     (s.size?'<span class="si">'+fmt(Math.round(s.size/1024))+' KB</span>':'')+
     '<span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>'+esc(s.filename||"")+'</span>';
+  const cmd = "lotr install --skill " + s.id;
+  const cmdEl = $("#modalCmd");
+  if (cmdEl) {
+    cmdEl.innerHTML = '<span class="lbl">install this one</span><code>' + esc(cmd) + '</code>' +
+      '<button type="button" id="cmdCopy">Copy</button>';
+    const btn = $("#cmdCopy");
+    if (btn) btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(cmd); } catch (_) {}
+      btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1600);
+    });
+  }
   $("#modalBody").innerHTML='<div class="modal-loading"><div class="spinner"></div><div>Fetching skill content…</div></div>';
   m.classList.add("open");document.body.style.overflow="hidden";
 

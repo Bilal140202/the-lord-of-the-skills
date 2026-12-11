@@ -7,6 +7,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] — 2026-12-11 — *The Straight Road*
+
+One honest path from `pip install` to a skill your agent actually reads. This
+release is mostly about the things that made a stranger give up.
+
+### Fixed
+
+- **`lotr framework set` now does something.** It wrote `.lotr/config.json`
+  and nothing ever read it, so pinning a tool changed nothing. Resolution is
+  now: `--framework` → your pin → marker files → nothing. `lotr detect` prints
+  which one answered.
+- **No more silent installs for the wrong tool.** A typo in `--framework`, or a
+  kingdom with no files for your tool, used to switch the target to
+  `claude-code` and write into `~/.claude/skills` — a different tool's global
+  folder, without saying so. The destination is now always the tool you asked
+  for; only the *content* may come from another tool's edition, and the CLI
+  says how many files it did that for.
+- **`lotr update` does what it claims.** It matched installed files by guessing
+  filenames and re-downloaded nothing, then printed "Updated". It now works
+  from a record lotr writes at install time (`.lotr/installed.json`), compares
+  hashes, and leaves files you edited alone unless you pass `--force`.
+- **Looking at a folder no longer creates it.** Resolving a destination made the
+  directory, which then made the next `lotr detect` believe that tool was in
+  use — `lotr framework set antigravity` followed by `framework reset` still
+  reported antigravity.
+- **No duplicate files.** Re-running an install used to produce `name_1.md`,
+  `name_2.md`. It now skips, says "already there", and `--force` overwrites.
+- **The Windows global-install warning printed once per file** instead of once.
+- **The crawler can run anywhere.** Every script had `/home/z/my-project/...`
+  hardcoded and created it at import, so `pytest tests/` could not even collect
+  `test_crawler.py` on a clean checkout. Paths are now repo-relative and
+  overridable with `LOTR_ROOT` / `LOTR_OUT`.
+- **CI actually gates.** Every test and lint step ended in `|| true`, so the
+  badge was green no matter what. Tests now fail the build.
+
+### Added
+
+- `lotr show "<words>"` / `--id <id>` — print a skill before installing it, and
+  the exact command to install that one.
+- `lotr status` — what lotr installed here, where, and whether you edited it.
+- `lotr frameworks` — every tool it can install for, its folder, its markers.
+- `lotr framework show` and `lotr framework reset`.
+- `lotr install --skill <id>` — install exactly one skill.
+- `--offline` (use the cached catalogue) and `--refresh` (force a fresh one).
+- `--json` for `search`.
+- `lotr preview` shows a summary per skill, not just a title.
+- Ranking: within a kingdom, skills are ordered by how well they match your
+  words and your project's language, instead of catalogue order.
+- `cli/frameworks.py` — one table for every tool (markers, folder, scope), so
+  detection, placement and the docs cannot drift apart.
+
+### Changed
+
+- Default install is 6 skills, not 10. If fewer match, you get fewer.
+- Every error now says what went wrong and what to try, and exits 1 or 2
+  instead of 0.
+- `lotr --version`, the banner, the User-Agent and `pyproject.toml` all read
+  one version string.
+- README rewritten to open with what this is and why you would want it, and to
+  carry no counts: the live numbers are in `skills/index.json` and on the site,
+  where they cannot go stale.
+- Docs URL now points at the README rather than QUICKSTART.
+
+### Note on version numbers
+
+Entries below this one labelled 1.5.0 through 1.8.0 were development labels.
+None of them were ever published under those numbers; the work shipped to PyPI
+as 1.2.0, 1.3.0–1.3.5 and 1.4.0–1.4.1. The numbers on PyPI and the numbers here
+now agree, and 1.5.0 is the next release after 1.4.1.
+
+
 ## [1.0.0] — 2026-06-19 — *The Fellowship Forms*
 
 ### 🎉 Added

@@ -15,6 +15,8 @@ Structure:
 
 from __future__ import annotations
 
+import os
+
 import json
 from pathlib import Path
 from collections import Counter, defaultdict
@@ -32,9 +34,9 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.flowables import HRFlowable
 
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 IN_PATH = ROOT / "_cache" / "manifest_final.json"
-OUT_PATH = Path("/home/z/my-project/download/the-lord-of-the-skills/Lord_of_the_Skills_Catalog.pdf")
+OUT_PATH = Path(os.environ.get("LOTR_OUT") or (ROOT / "download")) / "Lord_of_the_Skills_Catalog.pdf"
 OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 # ----------------------------------------------------------------------

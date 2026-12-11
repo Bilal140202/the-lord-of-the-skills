@@ -27,15 +27,17 @@ Reads _cache/manifest_final.json, builds the final themed package:
 
 from __future__ import annotations
 
+import os
+
 import json
 import shutil
 from pathlib import Path
 from collections import defaultdict, Counter
 from datetime import datetime, timezone
 
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 IN_PATH = ROOT / "_cache" / "manifest_final.json"
-OUT_DIR = Path("/home/z/my-project/download/the-lord-of-the-skills")
+OUT_DIR = Path(os.environ.get("LOTR_OUT") or (ROOT / "download"))
 SKILLS_DIR = OUT_DIR / "skills"
 
 KINGDOMS = {

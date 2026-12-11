@@ -10,7 +10,9 @@ Common questions about The Lord of the Skills.
 
 ### Q: What is The Lord of the Skills?
 
-**A:** A compilation of **18,142+ AI agent skills, rules, and conventions** from **307+ GitHub repositories** across **14 frameworks** (Claude Code, Cursor, Cline, Roo, Aider, OpenHands, Codex, Continue, Goose, Copilot, AutoGen, CrewAI, LangGraph, Antigravity). Organized into **10 LOTR-themed kingdoms** by domain.
+**A:** A catalogue of AI agent skills, rules and conventions collected from public GitHub repositories, covering Claude Code, Cursor, Cline, Roo, Aider, OpenHands, Codex, Continue, Goose, Copilot, AutoGen, CrewAI, LangGraph and Antigravity. Everything is sorted into eleven LOTR-themed kingdoms by domain, with one canonical version marked per idea.
+
+The exact counts are in [`skills/index.json`](skills/index.json) and on the [catalogue site](https://bilal140202.github.io/the-lord-of-the-skills/), so they cannot go stale here.
 
 ### Q: Why LOTR theme?
 
@@ -141,7 +143,7 @@ If a kickoff signal is present → kickoff mode. If a compound phrase dominates 
 
 ### Q: Does the CLI download all 18,000 skills?
 
-**A:** No. The CLI queries a small `skills/index.json` manifest (~7 MB) to find the 2-15 relevant skills, then downloads only those via GitHub raw URLs. Total download: 10-50 KB per command.
+**A:** No. The CLI downloads `skills/index.json` once (it is cached for an hour) to find the handful of skills that match, then downloads only those from GitHub raw URLs. A normal install is a few files, tens of KB.
 
 ### Q: The CLI says "No agent framework detected." What do I do?
 
@@ -239,7 +241,7 @@ This is faster (~20-30 min) and only targets antigravity-specific repos.
 - Proposed kingdom name (LOTR-themed)
 - Domain it covers
 - Example skills that would belong there
-- Why the existing 10 kingdoms don't cover it
+- Why the existing eleven kingdoms do not cover it
 
 ### Q: Why is Mirkwood so small (only 81 files)?
 

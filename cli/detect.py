@@ -26,19 +26,16 @@ import re
 from pathlib import Path
 from typing import Optional
 
-# Framework detection order — first match wins
-FRAMEWORK_MARKERS = [
-    ("antigravity",  [".antigravity"]),
-    ("cursor",       [".cursor", ".cursorrules"]),
-    ("claude-code",  [".claude", "CLAUDE.md"]),
-    ("cline",        [".clinerules", ".cline"]),
-    ("roo",          [".roo"]),
-    ("continue",     [".continue"]),
-    ("goose",        [".goose"]),
-    ("aider",        ["CONVENTIONS.md", ".aider.conf.yml", ".aider.conf.yaml"]),
-    ("codex",        ["AGENTS.md"]),
-    ("copilot",      [".github/copilot-instructions.md"]),
-]
+try:  # package mode (pip install lotr-skills)
+    from cli.frameworks import FRAMEWORKS, DETECT_ORDER
+    from cli import project
+except ImportError:  # script mode (python3 cli/lotr.py)
+    from frameworks import FRAMEWORKS, DETECT_ORDER
+    import project
+
+def _markers():
+    """Marker files per framework, in detection order, from the registry."""
+    return [(name, FRAMEWORKS[name]["markers"]) for name in DETECT_ORDER]
 
 # Language / stack sniffers (file → parser)
 def _parse_package_json(path: Path) -> dict:
@@ -195,12 +192,36 @@ LANGUAGE_SNIFFERS = [
 ]
 
 def detect_framework(project_root: Path) -> Optional[str]:
-    """Detect the AI agent framework in use. Returns None if no framework detected."""
-    for framework, markers in FRAMEWORK_MARKERS:
+    """Detect the AI agent framework from marker files. None if nothing found."""
+    return resolve_framework(project_root)[0]
+
+
+def resolve_framework(project_root: Path | str = ".", override: Optional[str] = None) -> tuple:
+    """Decide which agent tool to install for, and say where the answer came from.
+
+    Order:
+      1. override (a --framework flag)      -> source "flag"
+      2. .lotr/config.json from `lotr framework set` -> source "config"
+      3. marker files in the project        -> source "marker"
+      4. nothing                            -> (None, "none")
+
+    A framework that `lotr init` merely recorded is not treated as a decision;
+    it only answers when nothing else does (source "remembered").
+    """
+    root = Path(project_root).resolve()
+    if override:
+        return override, "flag"
+    pinned = project.explicit_framework(root)
+    if pinned:
+        return pinned, "config"
+    for name, markers in _markers():
         for marker in markers:
-            if (project_root / marker).exists():
-                return framework
-    return None
+            if (root / marker).exists():
+                return name, "marker"
+    remembered = project.remembered_framework(root)
+    if remembered:
+        return remembered, "remembered"
+    return None, "none"
 
 def detect_stack(project_root: Path) -> dict:
     """Detect the project's language + stack. Returns {language, stack, deps}."""
@@ -235,8 +256,10 @@ def detect(project_root: Path | str = ".") -> dict:
     root = Path(project_root).resolve()
     if not root.is_dir():
         raise FileNotFoundError(f"Project root not found: {root}")
+    framework, source = resolve_framework(root)
     return {
-        "framework": detect_framework(root),
+        "framework": framework,
+        "framework_source": source,
         "language": None,  # filled below
         "stack": [],
         "deps": [],

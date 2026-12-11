@@ -7,8 +7,8 @@ build-backend = "hatchling.build"
 # ─────────────────────────────────────────────
 [project]
 name = "lotr-skills"
-version = "1.4.1"
-description = "⚔ One command to install the right AI agent skills for any framework — Claude Code, Cursor, Cline, Codex, Antigravity & more"
+version = "1.5.0"
+description = "Install the AI agent skill you need into the tool you already use — Claude Code, Cursor, Cline, Codex, Antigravity and more"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.8"
@@ -56,7 +56,8 @@ lotr = "cli.lotr:main"
 [project.urls]
 Homepage      = "https://github.com/Bilal140202/the-lord-of-the-skills"
 Repository    = "https://github.com/Bilal140202/the-lord-of-the-skills"
-Documentation = "https://github.com/Bilal140202/the-lord-of-the-skills/blob/main/QUICKSTART.md"
+Documentation = "https://github.com/Bilal140202/the-lord-of-the-skills/blob/main/README.md"
+"Catalogue"   = "https://bilal140202.github.io/the-lord-of-the-skills/"
 "Bug Tracker" = "https://github.com/Bilal140202/the-lord-of-the-skills/issues"
 Changelog     = "https://github.com/Bilal140202/the-lord-of-the-skills/blob/main/CHANGELOG.md"
 

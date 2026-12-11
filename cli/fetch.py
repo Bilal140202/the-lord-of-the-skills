@@ -1,202 +1,203 @@
 #!/usr/bin/env python3
-"""
-lotr fetch — GitHub raw skill downloader.
+"""lotr fetch — read the catalogue index and skill files over HTTPS.
 
-Fetches skill files from the Lord of the Skills GitHub repo via raw URLs.
-No git clone needed — instant download via HTTPS.
+The index is one JSON file in the repo (skills/index.json). It is cached in
+~/.lotr/cache/ for an hour, so `lotr search` is instant on the second call and
+still works when your connection is down.
 
-Uses the skills/index.json manifest for lookups when available;
-falls back to constructing raw URLs from kingdom/framework/skill name.
+Everything here raises `IndexUnavailable` with a message worth reading when it
+cannot get the index, instead of a bare traceback.
 """
 from __future__ import annotations
-import json
-import logging
-import urllib.request
-import urllib.error
-from pathlib import Path
-from typing import Optional, List, Dict
 
-# Base URL for raw file fetches
-RAW_BASE = "https://raw.githubusercontent.com/Bilal140202/the-lord-of-the-skills/main"
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Dict, List, Optional
+
+try:  # package mode (pip install lotr-skills)
+    from cli.version import RAW_BASE
+except ImportError:  # script mode (python3 cli/lotr.py)
+    from version import RAW_BASE
+
 INDEX_URL = f"{RAW_BASE}/skills/index.json"
 
-# Local cache for the index (avoids re-downloading on every command)
-_CACHE_DIR = Path.home() / ".lotr" / "cache"
-_CACHE_INDEX = _CACHE_DIR / "index.json"
-_CACHE_TTL_SECONDS = 3600  # 1 hour
+CACHE_DIR = Path.home() / ".lotr" / "cache"
+CACHE_INDEX = CACHE_DIR / "index.json"
+CACHE_TTL_SECONDS = 3600
+USER_AGENT = "lotr-cli (+https://github.com/Bilal140202/the-lord-of-the-skills)"
+
+# Module-level so tests can monkeypatch, and so `--cache-dir` could exist later.
+_CACHE_DIR = CACHE_DIR
+_CACHE_INDEX = CACHE_INDEX
+
+
+class IndexUnavailable(RuntimeError):
+    """The catalogue index could not be read, from the network or the cache."""
+
+
+def _cache_paths():
+    return Path(_CACHE_INDEX), Path(_CACHE_DIR)
+
 
 def _http_get(url: str, timeout: int = 30) -> bytes:
-    """Simple HTTP GET with User-Agent. Returns bytes."""
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "lotr-cli/1.0 (+https://github.com/Bilal140202/the-lord-of-the-skills)",
-        "Accept": "*/*",
-    })
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read()
 
-def fetch_index(force_refresh: bool = False) -> Dict:
-    """Fetch the skills/index.json manifest (with caching).
 
-    Falls back to a local copy in the repo if the remote fetch fails
-    (useful during development and pre-push testing).
-
-    Args:
-        force_refresh: If True, bypass cache and download fresh.
-
-    Returns:
-        Parsed JSON manifest dict.
-    """
-    import time
-    _CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    # Check cache
-    if not force_refresh and _CACHE_INDEX.exists():
-        age = time.time() - _CACHE_INDEX.stat().st_mtime
-        if age < _CACHE_TTL_SECONDS:
-            try:
-                return json.loads(_CACHE_INDEX.read_text(encoding="utf-8"))
-            except Exception as e:
-                logging.debug(f"Cache corrupt, re-downloading: {e}")
-                pass  # cache corrupt, re-download
-    # Download fresh
+def _read_cache():
+    path, _ = _cache_paths()
+    if not path.is_file():
+        return None, 0
     try:
-        data = _http_get(INDEX_URL)
-        manifest = json.loads(data)
-        _CACHE_INDEX.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        return manifest
-    except Exception as fetch_err:
-        # Fall back to cache even if stale
-        if _CACHE_INDEX.exists():
-            try:
-                return json.loads(_CACHE_INDEX.read_text(encoding="utf-8"))
-            except Exception as cache_err:
-                logging.debug(f"Stale cache also corrupt: {cache_err}")
-        # Walk up from cli/ to find skills/index.json
-        local_index = Path(__file__).parent.parent / "skills" / "index.json"
-        if local_index.exists():
-            try:
-                return json.loads(local_index.read_text(encoding="utf-8"))
-            except Exception as local_err:
-                logging.debug(f"Local index.json also corrupt: {local_err}")
-        raise RuntimeError(f"Failed to fetch skills index from {INDEX_URL}: {fetch_err}")
+        return json.loads(path.read_text(encoding="utf-8")), path.stat().st_mtime
+    except Exception:
+        return None, 0
+
+
+def _write_cache(manifest: dict):
+    path, cache_dir = _cache_paths()
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
+
+
+def _local_index() -> Optional[Path]:
+    """A copy inside the repo, for working on the catalogue itself."""
+    candidate = Path(__file__).resolve().parent.parent / "skills" / "index.json"
+    return candidate if candidate.is_file() else None
+
+
+def load_index(refresh: bool = False, offline: bool = False, timeout: int = 30):
+    """Return (index, source) where source is network | cache | stale-cache | local.
+
+    Raises IndexUnavailable when nothing usable is available.
+    """
+    cached, mtime = _read_cache()
+    if not refresh and cached and (time.time() - mtime) < CACHE_TTL_SECONDS:
+        return cached, "cache"
+
+    if offline:
+        if cached:
+            return cached, "cache"
+        local = _local_index()
+        if local:
+            return json.loads(local.read_text(encoding="utf-8")), "local"
+        raise IndexUnavailable(
+            "no cached catalogue to use offline. Run `lotr search` once with a "
+            f"connection, or point at a copy: the cache lives at {_cache_paths()[0]}."
+        )
+
+    try:
+        manifest = json.loads(_http_get(INDEX_URL, timeout=timeout))
+        _write_cache(manifest)
+        return manifest, "network"
+    except Exception as err:
+        if cached:
+            return cached, "stale-cache"
+        local = _local_index()
+        if local:
+            return json.loads(local.read_text(encoding="utf-8")), "local"
+        raise IndexUnavailable(
+            f"could not download the catalogue index from {INDEX_URL} ({err}).\n"
+            "  This needs a network connection the first time.\n"
+            f"  Nothing is cached yet at {_cache_paths()[0]}.\n"
+            "  Check your connection or proxy, then run the command again."
+        ) from err
+
+
+def fetch_index(force_refresh: bool = False, offline: bool = False) -> Dict:
+    """The index dict. Kept as a simple name for callers that do not need the source."""
+    return load_index(refresh=force_refresh, offline=offline)[0]
+
 
 def fetch_skill(kingdom: str, framework: str, skill_path: str, timeout: int = 30) -> str:
-    """Fetch a single skill file's content from GitHub raw.
-
-    Falls back to local repo copy if remote fetch fails (dev mode).
-
-    Args:
-        kingdom: e.g., "gondor"
-        framework: e.g., "claude-code"
-        skill_path: path relative to skills/<kingdom>/<framework>/ (e.g., "anthropics__skills/canonical__SKILL.md")
-        timeout: HTTP timeout in seconds
-
-    Returns:
-        File content as string.
-    """
+    """One skill file's text, from raw GitHub. Falls back to a local repo copy."""
     url = f"{RAW_BASE}/skills/{kingdom}/{framework}/{skill_path}"
     try:
         return _http_get(url, timeout=timeout).decode("utf-8")
-    except Exception as e:
-        logging.debug(f"Remote fetch failed for {url}: {e}")
-        # Fall back to local copy (dev mode)
-        local = Path(__file__).parent.parent / "skills" / kingdom / framework / skill_path
-        if local.exists():
+    except Exception as err:
+        local = Path(__file__).resolve().parent.parent / "skills" / kingdom / framework / skill_path
+        if local.is_file():
             return local.read_text(encoding="utf-8")
-        raise FileNotFoundError(f"Skill not found at {url} (and no local copy at {local})")
+        raise RuntimeError(
+            f"could not read skill {kingdom}/{framework}/{skill_path} ({err})."
+        ) from err
+
+
+def fetch_skill_by_id(skill_id: str, timeout: int = 30) -> str:
+    """Fetch a skill by its index id, e.g. 'rohan/cursor/anthropics__skills/SKILL.md'."""
+    url = f"{RAW_BASE}/skills/{skill_id.lstrip('/')}"
+    try:
+        return _http_get(url, timeout=timeout).decode("utf-8")
+    except Exception as err:
+        local = Path(__file__).resolve().parent.parent / "skills" / skill_id
+        if local.is_file():
+            return local.read_text(encoding="utf-8")
+        raise RuntimeError(f"could not read {skill_id} from the catalogue ({err}).") from err
+
 
 def fetch_skills_by_index(index: Dict, kingdom: Optional[str] = None,
-                           framework: Optional[str] = None,
-                           canonical_only: bool = True,
-                           tags: Optional[List[str]] = None,
-                           limit: Optional[int] = None) -> List[Dict]:
-    """Query the index for matching skills.
+                          framework: Optional[str] = None,
+                          canonical_only: bool = True,
+                          tags: Optional[List[str]] = None,
+                          limit: Optional[int] = None) -> List[Dict]:
+    """Filter the index down to candidate skills.
 
-    Args:
-        index: The parsed index.json manifest
-        kingdom: Filter by kingdom (None = all)
-        framework: Filter by framework (None = all)
-        canonical_only: Only return canonical ⭐ skills
-        tags: Filter by tags (any match)
-        limit: Max results to return
-
-    Returns:
-        List of skill dicts from the index.
+    canonical_only=False keeps everything. When a framework is given, skills
+    tagged for it come first, then framework-agnostic ("general") ones, so a
+    caller can fall back for content without losing its own destination.
     """
     skills = index.get("skills", [])
-    results = []
+    matched = []
     for skill in skills:
         if kingdom and skill.get("kingdom") != kingdom:
             continue
-        if framework and framework not in skill.get("frameworks", []):
-            continue
+        if framework:
+            frameworks = skill.get("frameworks") or []
+            if framework not in frameworks and "general" not in frameworks:
+                continue
         if canonical_only and not skill.get("canonical", False):
             continue
         if tags:
-            skill_tags = set(skill.get("tags", []))
-            if not skill_tags.intersection(tags):
+            if not set(skill.get("tags") or []).intersection(tags):
                 continue
-        results.append(skill)
+        matched.append(skill)
+    if framework:
+        matched.sort(key=lambda s: 0 if framework in (s.get("frameworks") or []) else 1)
     if limit:
-        results = results[:limit]
-    return results
+        matched = matched[:limit]
+    return matched
 
-def fetch_and_save(skill: Dict, dest_dir: Path, timeout: int = 30) -> Path:
-    """Fetch a skill (from index entry) and save to dest_dir.
 
-    Uses the skill's title (slugified) as the filename for readability.
-    Falls back to the original filename if no title.
+def index_stats(index: Dict) -> Dict:
+    """Counts straight out of the index, so nothing has to hardcode them."""
+    skills = index.get("skills") or []
+    kingdoms = {}
+    frameworks = {}
+    canonical = 0
+    for skill in skills:
+        kingdoms[skill.get("kingdom", "?")] = kingdoms.get(skill.get("kingdom", "?"), 0) + 1
+        for fw in skill.get("frameworks") or []:
+            frameworks[fw] = frameworks.get(fw, 0) + 1
+        if skill.get("canonical"):
+            canonical += 1
+    return {
+        "total": len(skills),
+        "canonical": canonical,
+        "kingdoms": kingdoms,
+        "frameworks": frameworks,
+        "generated_at": index.get("generated_at", ""),
+    }
 
-    Args:
-        skill: Index entry with at least {kingdom, frameworks[0], path, filename}
-        dest_dir: Where to save the file
-        timeout: HTTP timeout
-
-    Returns:
-        Path to the saved file.
-    """
-    kingdom = skill["kingdom"]
-    framework = skill.get("frameworks", ["general"])[0]
-    path = skill["path"]
-    # Strip "skills/kingdom/framework/" prefix to get the relative path
-    rel_path = path
-    for prefix in [f"skills/{kingdom}/{framework}/", f"skills/{kingdom}/"]:
-        if rel_path.startswith(prefix):
-            rel_path = rel_path[len(prefix):]
-            break
-    content = fetch_skill(kingdom, framework, rel_path, timeout=timeout)
-    dest_dir.mkdir(parents=True, exist_ok=True)
-
-    # Prefer title-based filename (cleaner than mangled canonical__ names)
-    title = skill.get("title")
-    original_filename = skill.get("filename") or Path(rel_path).name
-    # Determine extension from original
-    ext = Path(original_filename).suffix or ".md"
-    if title and title != "(untitled)":
-        # Slugify the title
-        import re
-        slug = re.sub(r"[^A-Za-z0-9._-]+", "-", title.lower()).strip("-")
-        slug = re.sub(r"-+", "-", slug)[:60]  # cap length
-        filename = f"{slug}{ext}"
-    else:
-        # Fall back to original filename, strip canonical__ prefix
-        filename = original_filename
-        if filename.startswith("canonical__"):
-            filename = filename[len("canonical__"):]
-
-    dest = dest_dir / filename
-    # Skip if file already exists (idempotent install)
-    if dest.exists():
-        return None  # signal: already installed
-    dest.write_text(content, encoding="utf-8")
-    return dest
 
 if __name__ == "__main__":
-    # Demo: fetch the index and print stats
-    print("Fetching skills index...")
-    idx = fetch_index()
-    print(f"Total skills in index: {len(idx.get('skills', []))}")
-    print(f"Index version: {idx.get('version', 'unknown')}")
-    print(f"Generated at: {idx.get('generated_at', 'unknown')}")
-    # Sample
-    for s in idx.get("skills", [])[:3]:
-        print(f"  - {s.get('title')}: {s.get('kingdom')}/{s.get('frameworks')}")
+    idx, source = load_index()
+    stats = index_stats(idx)
+    print(f"index source: {source}")
+    print(f"generated at: {stats['generated_at']}")
+    print(f"skills:       {stats['total']}")
+    print(f"canonical:    {stats['canonical']}")

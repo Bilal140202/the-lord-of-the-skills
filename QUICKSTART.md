@@ -1,252 +1,114 @@
-# 🚀 Quickstart — *The Fellowship Sets Out*
+# Quick start
 
-> *"I will take the Ring, though I do not know the way."*
+Five minutes, from nothing to skills in your agent's folder.
 
-Welcome to The Lord of the Skills — 18,142 AI agent skills organized into 10 LOTR-themed kingdoms. This guide gets you productive in 60 seconds.
-
----
-
-## ⏱ The 60-Second Path (Option A: `lotr` CLI)
-
-### Step 1: Install the CLI
+## 1. Install
 
 ```bash
-# From PyPI (live!):
 pip install lotr-skills
+```
 
-# Or run from source (no install needed):
+Python 3.8 or newer. This gives you the `lotr` command.
+
+## 2. Go to a project that uses an agent
+
+```bash
+cd my-project/
+lotr detect
+```
+
+You will see something like:
+
+```
+[detect] Scanning /home/you/my-project
+  Framework:  cursor  (detected in this project)
+  Installs to: /home/you/my-project/.cursor/rules  (this project)
+  Language:   typescript
+  Stack:      ['react', 'next']
+```
+
+If it says `none found`, the tool's folder is not in this project. Name the tool
+once and lotr remembers:
+
+```bash
+lotr framework set cursor
+```
+
+`lotr frameworks` lists what it can install for.
+
+## 3. Install something
+
+```bash
+lotr starter                  # a safe default set for your tool
+lotr "write unit tests"       # or skills for one job
+```
+
+Each file is listed as it lands. Restart your agent so it picks them up.
+
+## 4. Look before you install
+
+```bash
+lotr search "code review"     # what exists, one line each
+lotr show "code review"       # the actual file
+lotr preview "write tests"    # what would install, and where
+```
+
+`lotr show` prints the id of the skill it showed you, and you can install that
+one on its own:
+
+```bash
+lotr install --skill rohan/cursor/anthropics__skills/canonical__SKILL.md
+```
+
+## 5. Keep it tidy
+
+```bash
+lotr status     # what lotr put here, and whether you edited it
+lotr update     # refresh those files, leaving your edits alone
+```
+
+## Where the files go
+
+| Tool | Folder |
+|:---|:---|
+| Claude Code | `~/.claude/skills/` (global) |
+| Cursor | `.cursor/rules/` |
+| Antigravity | `.antigravity/skills/` |
+| Cline | `.clinerules/` |
+| Roo Code | `.roo/rules/` |
+| Continue | `.continue/rules/` |
+| Goose | `.goose/extensions/` |
+| Aider | appended to `CONVENTIONS.md` |
+| Codex | appended to `AGENTS.md` |
+| GitHub Copilot | appended to `.github/copilot-instructions.md` |
+
+## If something goes wrong
+
+| What you see | What to do |
+|:---|:---|
+| `no agent tool detected` | `lotr framework set <tool>` |
+| `no kingdom matched` | `lotr search "<your words>"`, or `--kingdom <name>` |
+| `nothing was installed` | `lotr list --all`, or `--kingdom <name>` |
+| `could not download the catalogue index` | check your connection; after one successful run `--offline` works |
+| A file landed somewhere you did not want | `lotr status` shows the path; delete it |
+
+Nothing lotr writes is hard to undo: skill files are ordinary files in the
+folder your tool reads, and `lotr status` tells you which ones are its.
+
+## Without the CLI
+
+Clone the repo and copy what you want:
+
+```bash
 git clone https://github.com/Bilal140202/the-lord-of-the-skills.git
-cd the-lord-of-the-skills
-python3 cli/lotr.py --version
+cp -r the-lord-of-the-skills/skills/rohan/claude-code/* ~/.claude/skills/
 ```
 
-### Step 2: cd into your project
+Or browse and read everything in the browser, no install at all:
+[bilal140202.github.io/the-lord-of-the-skills](https://bilal140202.github.io/the-lord-of-the-skills/)
 
-```bash
-cd my-react-project/   # must have .cursor/, .claude/, .clinerules/, etc.
-```
+## Next
 
-### Step 3: Bootstrap (once per project)
-
-```bash
-lotr init
-# → creates .lotr/AGENTS.md (tells your agent about lotr)
-# → creates .lotr/config.json (detected framework + stack)
-```
-
-### Step 4: Install skills
-
-```bash
-# Safe defaults (if unsure what you need):
-lotr starter
-# → installs 9 canonical skills across 3 kingdoms (gondor, fangorn, mordor)
-
-# Single-task mode (auto-detected):
-lotr "write unit tests for the API"
-# → matches "unit tests" → rohan (testing)
-# → downloads 2 canonical skills → .cursor/rules/
-
-# Project kickoff mode (auto-detected):
-lotr "building a tauri app"
-# → plans 5 kingdoms (gondor, rohan, moria, fangorn, isengard)
-# → downloads 4 skills across all kingdoms → .cursor/rules/
-
-# Full usage guide:
-lotr guide
-```
-
-### Step 5: Restart your agent
-
-Restart Claude Code / Cursor / Cline — it'll scan the new skills on startup.
-
----
-
-## ⏱ The 60-Second Path (Option B: Manual Copy)
-
-### Step 1: Clone the Kingdom
-
-```bash
-git clone https://github.com/Bilal140202/the-lord-of-the-skills.git
-cd the-lord-of-the-skills
-```
-
-### Step 2: Pick Your Framework
-
-Pick the framework you use — copy-paste the right command:
-
-```bash
-# Claude Code (Anthropic)
-cp -r skills/gondor/claude-code/* ~/.claude/skills/
-cp -r skills/isengard/claude-code/* ~/.claude/skills/    # agents/orchestration
-cp -r skills/mordor/claude-code/* ~/.claude/skills/      # security
-
-# Cursor
-mkdir -p .cursor/rules/
-cp -r skills/gondor/cursor/* .cursor/rules/
-
-# Cline / Roo Code
-cp -r skills/gondor/cline/* .clinerules/
-cp -r skills/gondor/roo/*   .roo/rules/
-
-# Aider
-cp skills/gondor/aider/CONVENTIONS.md ./CONVENTIONS.md
-
-# OpenAI Codex (AGENTS.md convention)
-cp skills/isengard/codex/AGENTS.md ./AGENTS.md
-
-# Google Antigravity (NEW!)
-cp -r skills/gondor/antigravity/* ~/.antigravity/skills/
-
-# GitHub Copilot
-mkdir -p .github/
-cp skills/gondor/copilot/copilot-instructions.md .github/copilot-instructions.md
-```
-
-### Step 3: Verify It Worked
-
-```bash
-# Claude Code
-ls ~/.claude/skills/ | head
-
-# Cursor
-ls .cursor/rules/ | head
-
-# Cline
-ls .clinerules/ | head
-```
-
-You should see skill files like `SKILL.md`, `code-review.md`, `git-commit.md`, etc.
-
-### Step 4: Use It!
-
-Restart your agent (Claude Code, Cursor, Cline, etc.) and try:
-
-```
-# In Claude Code:
-> Use the code-review skill to review my latest commit
-
-# In Cursor:
-> Refactor this function using the refactor-typescript skill
-
-# In Cline:
-> Run the security-audit skill on this directory
-```
-
----
-
-## ⭐ Canonical-Only Mode (Recommended for Production)
-
-If you want just **one best skill per concept** (357 total, deduplicated):
-
-```bash
-# Copy only the ⭐ canonical representatives
-find skills/ -name 'canonical__*' -exec cp {} ~/.claude/skills/ \;
-```
-
-This gives you a clean, curated set without the duplicates. Read [`DEDUP.md`](DEDUP.md) to understand how canonical ⭐ skills are chosen.
-
----
-
-## 🏰 Browse the Kingdoms
-
-Each kingdom has its own README with stats, framework breakdown, and usage examples:
-
-| Kingdom | Domain | Browse |
-|:---|:---|:---|
-| ⚔ Gondor | Coding | [`skills/gondor/README.md`](skills/gondor/README.md) |
-| ✦ Rivendell | Research | [`skills/rivendell/README.md`](skills/rivendell/README.md) |
-| ⚙ Isengard | Agents | [`skills/isengard/README.md`](skills/isengard/README.md) |
-| ✎ The Shire | Writing | [`skills/the-shire/README.md`](skills/the-shire/README.md) |
-| ⛏ Moria | DevOps | [`skills/moria/README.md`](skills/moria/README.md) |
-| 🐴 Rohan | Testing | [`skills/rohan/README.md`](skills/rohan/README.md) |
-| 🌳 Fangorn | Memory | [`skills/fangorn/README.md`](skills/fangorn/README.md) |
-| ✿ Lothlórien | Data | [`skills/lothlorien/README.md`](skills/lothlorien/README.md) |
-| 👁 Mordor | Security | [`skills/mordor/README.md`](skills/mordor/README.md) |
-| 🕸 Mirkwood | Specialized | [`skills/mirkwood/README.md`](skills/mirkwood/README.md) |
-
----
-
-## 📄 Browse the Catalogs
-
-The repo ships with two pre-built catalogs:
-
-```bash
-# PDF catalog (33 pages, themed)
-open catalogs/Lord_of_the_Skills_Catalog.pdf
-
-# Excel index (6 sheets, filterable)
-open catalogs/Lord_of_the_Skills_Index.xlsx
-```
-
-- **PDF**: Cover, Fellowship Manifesto, map of kingdoms, Per-kingdom sections with top canonical skills, Credits
-- **Excel**: About, Artifacts (10,888+ filterable rows), Kingdoms, Frameworks, Canonical ⭐, Stats
-
----
-
-## 🕷 Run the Crawler Yourself
-
-Want to build your own kingdom from scratch, or refresh this one with the latest skills?
-
-```bash
-cd crawler/
-pip install -r requirements.txt
-
-# Full pipeline (resumable)
-python3 crawler.py            # 1. Spider GitHub (5-phase, ~1-2 hours)
-python3 classify.py           # 2. Tag each file with kingdom + skill type
-python3 dedup.py              # 3. Cluster + mark canonical ⭐
-python3 build_package.py      # 4. Build themed package
-python3 generate_excel.py     # 5. Generate Excel index
-python3 generate_pdf.py       # 6. Generate PDF catalog
-
-# Or — one-shot refresh script
-bash refresh_lord_of_skills.sh
-```
-
-📖 Full crawler docs: [`crawler/README.md`](crawler/README.md)
-
----
-
-## ❓ Common Issues
-
-**Q: I copied the skills but my agent doesn't see them.**
-A: Restart your agent (Claude Code / Cursor / Cline). Most agents only scan the skills directory at startup.
-
-**Q: The `canonical__` files have weird names. Can I rename them?**
-A: Yes! The `canonical__` prefix is just a marker. You can strip it:
-```bash
-find ~/.claude/skills/ -name 'canonical__*' | while read f; do
-  mv "$f" "$(echo $f | sed 's/canonical__//')"
-done
-```
-
-**Q: I want only skills for [specific framework].**
-A: Just copy that framework's subdirectory:
-```bash
-cp -r skills/gondor/claude-code/* ~/.claude/skills/    # only Claude Code
-```
-
-**Q: How do I find a specific skill?**
-A: Use the Excel index or `git grep`:
-```bash
-git grep -l "code-review" skills/
-```
-
-📖 More: [`FAQ.md`](FAQ.md)
-
----
-
-## 🎯 Next Steps
-
-1. ⭐ [Star the repo](https://github.com/Bilal140202/the-lord-of-the-skills/stargazers) — helps others discover it
-2. 🍴 [Fork it](https://github.com/Bilal140202/the-lord-of-the-skills/fork) — customize for your workflow
-3. 📖 Read [`KINGDOMS.md`](KINGDOMS.md) — explore the 10 kingdoms
-4. 🤝 [Contribute](CONTRIBUTING.md) — add a skill, fix a bug, improve docs
-
----
-
-<div align="center">
-
-*The road goes ever on and on, down from the door where it began...*
-
-</div>
+- [`cli/README.md`](cli/README.md) — every command and flag
+- [`README.md`](README.md) — what this project is and why
+- [`KINGDOMS.md`](KINGDOMS.md) — what each kingdom holds

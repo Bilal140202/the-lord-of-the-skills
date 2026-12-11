@@ -18,13 +18,15 @@ Writes _cache/manifest_final.json with each record augmented:
 
 from __future__ import annotations
 
+import os
+
 import json
 import re
 from pathlib import Path
 from collections import defaultdict, Counter
 from datetime import datetime, timezone
 
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 IN_PATH = ROOT / "_cache" / "manifest_classified.json"
 OUT_PATH = ROOT / "_cache" / "manifest_final.json"
 

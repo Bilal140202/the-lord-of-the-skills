@@ -46,17 +46,18 @@ import requests
 # ----------------------------------------------------------------------
 # Paths
 # ----------------------------------------------------------------------
-ROOT = Path("/home/z/my-project/the-lord-of-the-skills")
+ROOT = Path(os.environ.get("LOTR_ROOT") or Path(__file__).resolve().parent.parent)
 CACHE_DIR = ROOT / "_cache" / "repos"          # cloned repos live here
 RAW_DIR = ROOT / "_raw"                        # extracted skill files land here
 MANIFEST_PATH = ROOT / "_cache" / "manifest.json"
 STATE_PATH = ROOT / "_cache" / "crawler_state.json"
 LOG_PATH = ROOT / "_cache" / "crawler.log"
 
-ROOT.mkdir(parents=True, exist_ok=True)
-CACHE_DIR.mkdir(parents=True, exist_ok=True)
-RAW_DIR.mkdir(parents=True, exist_ok=True)
-( ROOT / "_cache").mkdir(parents=True, exist_ok=True)
+def ensure_dirs() -> None:
+    """Create the working folders. Called by main(), never on import: importing
+    this module must not write anywhere."""
+    for directory in (ROOT, CACHE_DIR, RAW_DIR, ROOT / "_cache"):
+        directory.mkdir(parents=True, exist_ok=True)
 
 # ----------------------------------------------------------------------
 # HTTP session with caching + retry
@@ -458,6 +459,7 @@ def github_search_repos(query: str, per_page: int = 30) -> list[str]:
 # Main orchestration
 # ----------------------------------------------------------------------
 def main():
+    ensure_dirs()
     log("=" * 70)
     log("THE LORD OF THE SKILLS — Master Crawler starting")
     log(f"Seeds: {len(SEEDS)} | Cache: {CACHE_DIR} | Raw: {RAW_DIR}")
