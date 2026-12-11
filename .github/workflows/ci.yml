@@ -62,8 +62,9 @@ jobs:
       - name: An unknown tool is a usage error, not a crash
         run: |
           cd /tmp/proj
-          if lotr install "x" --framework notareal; then exit 1; fi
-          test $? -eq 2 || true
+          code=0
+          lotr install "x" --framework notareal || code=$?
+          test "$code" -eq 2
 
   docs:
     name: Docs links
