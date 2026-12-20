@@ -331,8 +331,8 @@ with tab_browse:
 # ── Kingdoms tab ─────────────────────────────
 
 with tab_kingdoms:
-    st.markdown("## 🏰 The Eleven Kingdoms")
-    st.markdown("*Ten domains of agent capability, one catalog to rule them all.*")
+    st.markdown("## 🏰 The Twelve Kingdoms")
+    st.markdown("*Twelve domains of agent capability, one catalog to rule them all.*")
 
     # Kingdom cards
     cols = st.columns(3)
