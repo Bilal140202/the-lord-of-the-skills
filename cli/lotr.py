@@ -4,7 +4,8 @@
 Find the skill for what you are doing and put it where your agent reads it.
 
   lotr "write unit tests"          find + install for the task
-  lotr search "code review"        see what exists
+  lotr find "code review"          see what exists (alias: search)
+  lotr add "write unit tests"      install for the task (alias: install)
   lotr show "code review"          read a skill before installing it
   lotr frameworks                  what lotr can install for, and where
 
@@ -895,10 +896,10 @@ The Lord of the Skills catalogue into the folder your agent already reads.
 
 ```bash
 lotr starter                     # safe defaults for this project
-lotr search "code review"        # find skills for a job
+lotr find "code review"          # find skills for a job (alias: lotr search)
 lotr show "code review"          # read one before installing it
-lotr install "write unit tests"  # install the skills for a task
-lotr install --skill <id>        # install exactly the one you read
+lotr add "write unit tests"      # install the skills for a task (alias: lotr install)
+lotr add --skill <id>            # install exactly the one you read
 lotr kickoff "a tauri app"       # several kingdoms for a new project
 lotr status                      # what lotr has installed here
 lotr update                      # refresh them, leaving your edits alone
@@ -1022,10 +1023,10 @@ def cmd_guide(args):
     out("  lotr starter                    install safe defaults for that tool")
     out()
     out(c("GET A SKILL FOR A JOB", "gold"))
-    out("  lotr search \"code review\"       find skills, read the one-liners")
+    out("  lotr find \"code review\"         find skills, read the one-liners (alias: search)")
     out("  lotr show \"code review\"         read the actual file before installing")
-    out("  lotr install \"write tests\"      install what matches")
-    out("  lotr install --skill <id>       install exactly the one you read")
+    out("  lotr add \"write tests\"          install what matches (alias: install)")
+    out("  lotr add --skill <id>           install exactly the one you read")
     out("  lotr install --kingdom mordor   install a whole kingdom")
     out("  lotr kickoff \"a tauri app\"      several kingdoms for a new project")
     out()
@@ -1036,7 +1037,7 @@ def cmd_guide(args):
     out()
     out(c("LOOK AROUND", "gold"))
     out("  lotr frameworks                 the tools lotr can install for")
-    out("  lotr kingdoms                   the eleven kingdoms")
+    out("  lotr kingdoms                   the twelve kingdoms")
     out("  lotr detect                     what lotr sees in this folder")
     out()
     out(c("Catalogue: %s" % SITE_URL, "gray"))
@@ -1068,7 +1069,7 @@ def build_parser():
     p.add_argument("--project-root", default=".")
     p.add_argument("--framework")
 
-    p = p_init.add_parser("install", help="install the skills for a task")
+    p = p_init.add_parser("install", aliases=["add"], help="install the skills for a task")
     p.add_argument("intent", nargs="?", help="what you are doing, in your own words")
     p.add_argument("--project-root", default=".")
     p.add_argument("--framework")
@@ -1117,7 +1118,7 @@ def build_parser():
     p.add_argument("--force", action="store_true")
     catalogue_flags(p)
 
-    p = p_init.add_parser("search", help="search the catalogue")
+    p = p_init.add_parser("search", aliases=["find"], help="search the catalogue")
     p.add_argument("query")
     p.add_argument("--kingdom")
     p.add_argument("--framework")
@@ -1177,11 +1178,13 @@ def build_parser():
 COMMANDS = {
     "init": cmd_init,
     "install": cmd_install,
+    "add": cmd_install,
     "preview": cmd_preview,
     "kickoff": cmd_kickoff,
     "starter": cmd_starter,
     "design": cmd_design,
     "search": cmd_search,
+    "find": cmd_search,
     "show": cmd_show,
     "list": cmd_list,
     "status": cmd_status,

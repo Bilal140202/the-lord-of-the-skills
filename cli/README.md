@@ -60,6 +60,9 @@ lotr "building a tauri app"
 
 ### `lotr install "<task>"`
 
+`lotr add "<task>"` is the same command under its find-skills name — every
+flag below works identically with either spelling.
+
 Matches the task to a kingdom, ranks that kingdom's skills against what you
 typed (and against your project's language), and installs the best few.
 
@@ -77,6 +80,12 @@ Options: `--framework`, `--kingdom`, `--skill`, `--limit` (default 6), `--all`,
 
 Default is 6 files. If fewer than that actually match your words, you get
 fewer — a short list of the right skills beats a long list of the wrong ones.
+
+### `lotr find "<words>"`
+
+Alias of `lotr search`, named for the find-skills vocabulary: agents and
+people arriving from skills.sh ask to "find" a skill, so the command answers
+to that name too. Same flags, same results.
 
 ### `lotr search "<words>"`
 

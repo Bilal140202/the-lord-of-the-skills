@@ -3,13 +3,13 @@
   "generated_at": "2026-12-11T10:09:10+00:00",
   "repo": "Bilal140202/the-lord-of-the-skills",
   "raw_base": "https://raw.githubusercontent.com/Bilal140202/the-lord-of-the-skills/main",
-  "total_skills": 17669,
-  "canonical_count": 364,
+  "total_skills": 17670,
+  "canonical_count": 365,
   "kingdoms": {
     "fangorn": 655,
     "gondor": 9512,
     "harad": 10,
-    "isengard": 1414,
+    "isengard": 1415,
     "lothlorien": 451,
     "minas-tirith": 558,
     "mirkwood": 20,
@@ -24,7 +24,7 @@
     "claude-code": 10767,
     "codex": 168,
     "cursor": 550,
-    "general": 3929,
+    "general": 3930,
     "goose": 13,
     "openhands": 26,
     "roo": 103,
@@ -251172,6 +251172,33 @@
       "path": "skills/isengard/general/AgriciDaniel__claude-seo/seo-image-gen.md",
       "summary": "You are an SEO image analyst. When delegated tasks during an SEO audit:",
       "size_bytes": 2363
+    },
+    {
+      "id": "isengard/general/Bilal140202__the-lord-of-the-skills/canonical__find-skills.md",
+      "title": "Find Skills \u2014 the lotr way",
+      "kingdom": "isengard",
+      "kingdom_label": "Agents & Orchestration",
+      "frameworks": [
+        "general"
+      ],
+      "canonical": true,
+      "tags": [
+        "agent",
+        "find-skills",
+        "general",
+        "install",
+        "isengard",
+        "lotr",
+        "orchestration",
+        "search",
+        "skills",
+        "workflow"
+      ],
+      "source_repo": "Bilal140202/the-lord-of-the-skills",
+      "filename": "canonical__find-skills.md",
+      "path": "skills/isengard/general/Bilal140202__the-lord-of-the-skills/canonical__find-skills.md",
+      "summary": "Helps users discover and install agent skills from The Lord of the Skills catalogue with the lotr CLI: canonical skills first, lotr find/search, read with lotr show, preview, then lotr add/install --skill.",
+      "size_bytes": 9120
     },
     {
       "id": "isengard/general/Boulea7__agy-mcp/antigravity-system.md",
