@@ -4,7 +4,7 @@ The Lord of the Skills — Excel Index Generator
 ================================================
 Reads _cache/manifest_final.json, writes a polished .xlsx with:
   - Sheet "Artifacts": every skill file, filterable
-  - Sheet "Kingdoms": 10 kingdoms + counts
+  - Sheet "Kingdoms": 12 kingdoms + counts
   - Sheet "Frameworks": framework breakdown
   - Sheet "Canonical": only ⭐ canonical entries
   - Sheet "Stats": aggregate stats
@@ -123,7 +123,7 @@ def write_artifacts_sheet(wb, files):
 
 def write_kingdoms_sheet(wb, files):
     ws = wb.create_sheet("Kingdoms")
-    ws["A1"] = "The Ten Kingdoms"
+    ws["A1"] = "The Twelve Kingdoms"
     ws["A1"].font = TITLE_FONT
     ws.merge_cells("A1:E1")
     headers = ["Kingdom", "Domain", "Artifacts", "Canonical", "Motto"]
