@@ -128,7 +128,7 @@ PyPI page: https://pypi.org/project/lotr-skills/
 **A:**
 - **`lotr init`** — One-time setup. Creates `.lotr/AGENTS.md` so your agent knows about lotr. Run once per project.
 - **`lotr starter`** — Safe defaults. No task description needed. Installs 9 canonical skills across 3 kingdoms (gondor + fangorn + mordor). Perfect when you're unsure what you need.
-- **`lotr install`** — Single-task mode. Maps your intent to ONE kingdom and installs 2-10 skills for that task. Example: `lotr "write unit tests"` → rohan only.
+- **`lotr install`** (alias `lotr add`, since 1.6.0) — Single-task mode. Maps your intent to ONE kingdom and installs 2-10 skills for that task. Example: `lotr "write unit tests"` → rohan only.
 - **`lotr kickoff`** — Project kickoff mode. Maps your project description to MULTIPLE kingdoms (5-6) and installs skills across all of them. Example: `lotr "building a tauri app"` → gondor + rohan + moria + fangorn + isengard.
 
 The CLI **auto-detects** install vs kickoff based on your phrasing. `lotr starter` and `lotr init` are explicit commands.
@@ -141,7 +141,7 @@ The CLI **auto-detects** install vs kickoff based on your phrasing. `lotr starte
 
 If a kickoff signal is present → kickoff mode. If a compound phrase dominates (score ≥ 2) → install mode. See `is_kickoff_intent()` in `cli/match.py`.
 
-### Q: Does the CLI download all 18,000 skills?
+### Q: Does the CLI download all 17,670 skills?
 
 **A:** No. The CLI downloads `skills/index.json` once (it is cached for an hour) to find the handful of skills that match, then downloads only those from GitHub raw URLs. A normal install is a few files, tens of KB.
 
@@ -164,7 +164,7 @@ chcp 65001
 ```bash
 lotr framework set antigravity
 ```
-This writes to `.lotr/config.json` directly — no manual file editing needed. It validates the framework name against all 11 supported frameworks.
+This writes to `.lotr/config.json` directly — no manual file editing needed. It validates the framework name against all 10 supported frameworks.
 
 ### Q: Can I preview skills for a specific kingdom without typing an intent?
 
