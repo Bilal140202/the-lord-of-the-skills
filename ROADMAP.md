@@ -74,6 +74,14 @@ This document tracks the future direction of The Lord of the Skills.
 - [x] `PUBLISHING.md` with twine upload instructions
 - [x] 21 new kickoff tests (194 total, all passing)
 
+### v1.5.0 / v1.5.1 — *The Straight Road* (2026-12-11)
+- [x] Current CLI and catalogue (17,670 skills, 365 canonical, twelve kingdoms) on PyPI as `lotr-skills`
+
+### v1.6.0 — *Find Skills* (2026-12-20)
+- [x] `lotr find` (alias of `search`) and `lotr add` (alias of `install`)
+- [x] `skills/find-skills/SKILL.md`, installable via `npx skills add Bilal140202/the-lord-of-the-skills --skill find-skills`
+- [x] Tokenless Trusted Publishing to PyPI
+
 ---
 
 ## 🚧 In Progress
@@ -87,12 +95,12 @@ This document tracks the future direction of The Lord of the Skills.
 
 ## 📋 Planned
 
-### v1.5.0 — *The Versioned Kingdom* (target: Q4 2026)
+### *The Versioned Kingdom* (target: Q4 2026)
 - [ ] **Versioned artifacts** — `skills/v1.0/`, `skills/v1.1/` etc. to track changes over time
 - [ ] **Diff viewer** — Show what changed between versions
 - [ ] **Skill ratings** — Community upvote/downvote on canonical skills
 
-### v1.6.0 — *The Expanding Fellowship* (target: Q4 2026)
+### *The Expanding Fellowship* (target: Q4 2026)
 - [ ] **5 more frameworks** — Windsurf, Codeium, Devin, Gemini, Copilot Workspace
 - [ ] **Multi-language docs** — Translate README to Spanish, French, Japanese, Chinese
 - [ ] **Video walkthrough** — 5-minute YouTube demo
