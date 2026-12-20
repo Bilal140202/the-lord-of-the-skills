@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0] — 2026-12-20 — *Find Skills*
+
+The find-skills flow, adapted to this catalogue. The `find-skills` skill from
+[vercel-labs/skills](https://github.com/vercel-labs/skills) (MIT) teaches an
+agent to discover and install skills; every step now points at lotr instead
+of skills.sh.
+
+### Added
+
+- **`skills/find-skills/SKILL.md`** — the adapted skill: understand the need,
+  check the canonical (⭐) skills first instead of a leaderboard, search with
+  `lotr find`, verify by reading the actual file with `lotr show --full`
+  (canonical status, source repo, and what the skill asks the agent to do —
+  instead of install counts), present options, then `lotr preview` before
+  `lotr add --skill <id>`. No blind global installs and no skip-confirmation
+  flag: the preview is the confirmation. Installable via
+  `npx skills add Bilal140202/the-lord-of-the-skills --skill find-skills`.
+- **The same skill in the catalogue** as a canonical Isengard skill
+  (`isengard/general/Bilal140202__the-lord-of-the-skills/canonical__find-skills.md`),
+  indexed in `skills/index.json` (17,670 skills, 365 canonical), so
+  `lotr find "find skills"` and `lotr add --skill …` work on it directly.
+- **`lotr find` and `lotr add`** — aliases of `lotr search` and
+  `lotr install`, so the find-skills vocabulary works natively. Same flags,
+  same behaviour, same exit codes.
+- `lotr init`'s bootstrap and `lotr guide` now teach the `find`/`add`
+  spellings.
+
+### Fixed
+
+- `lotr kingdoms --help` and `lotr guide` said "the eleven kingdoms"; there
+  are twelve.
+
+---
+
 ## [1.5.1] — 2026-12-11 — *Documentation only*
 
 No code changes. The 1.5.0 wheel was built while the README still carried a

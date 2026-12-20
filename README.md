@@ -110,9 +110,11 @@ lotr says so, in the terminal, whenever a destination is global. It never writes
 |:---|:---|
 | `lotr "a task"` | shorthand for `install`, or `kickoff` if it reads like a new project |
 | `lotr install "<task>"` | install the skills for one job |
+| `lotr add "<task>"` | alias of `install`, for find-skills vocabulary |
 | `lotr install --kingdom mordor` | install a whole kingdom |
 | `lotr install --skill <id>` | install one exact skill |
 | `lotr search "<words>"` | search the catalogue |
+| `lotr find "<words>"` | alias of `search`, for find-skills vocabulary |
 | `lotr show "<words>"` | read a skill before installing it |
 | `lotr preview "<task>"` | show what would be installed, write nothing |
 | `lotr kickoff "<project>"` | several kingdoms for a new project |
@@ -128,6 +130,21 @@ lotr says so, in the terminal, whenever a destination is global. It never writes
 | `lotr guide` | all of the above on one screen |
 
 Full detail for every flag: [`cli/README.md`](cli/README.md).
+
+### Let your agent find skills itself
+
+[`skills/find-skills/SKILL.md`](skills/find-skills/SKILL.md) is a skill that
+teaches an agent this whole flow — understand the need, check the canonical
+skills first, `lotr find`, read with `lotr show`, preview, then
+`lotr add --skill <id>` — adapted from the `find-skills` skill in
+[vercel-labs/skills](https://github.com/vercel-labs/skills) (MIT), re-pointed
+at this catalogue instead of skills.sh. Install it into your agent with:
+
+```bash
+npx skills add Bilal140202/the-lord-of-the-skills --skill find-skills
+# or, from the catalogue itself:
+lotr add --skill isengard/general/Bilal140202__the-lord-of-the-skills/canonical__find-skills.md
+```
 
 ## When it guesses wrong
 
