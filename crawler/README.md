@@ -63,7 +63,7 @@ The crawler's `SKILL_FILE_PATTERNS` regex matches:
 
 ### LOTR Kingdom Classifier
 
-The classifier (`classify.py`) uses weighted keyword voting to assign each file to one of 10 kingdoms:
+The classifier (`classify.py`) uses weighted keyword voting to assign each file to one of 12 kingdoms:
 
 | Kingdom | Domain | Sample Keywords |
 |:---|:---|:---|
@@ -77,6 +77,8 @@ The classifier (`classify.py`) uses weighted keyword voting to assign each file 
 | 🐴 Rohan | Testing & Verification | test, verify, assert, coverage, lint |
 | 🌳 Fangorn | Documentation & Memory | memory, context, rag, embedding |
 | 🕸 Mirkwood | Specialized & Niche | (fallback bucket) |
+| 🏰 Minas Tirith | UI & Design | design, ui, ux, figma, tailwind, css |
+| 🐘 Harad | Video & Motion | video, ffmpeg, storyboard, voiceover, thumbnail |
 
 ### Deduplication + Canonical Marking
 
