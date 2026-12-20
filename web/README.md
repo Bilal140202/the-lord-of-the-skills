@@ -46,7 +46,7 @@ streamlit run web/app.py
 ## ✨ Features
 
 - **Search** — keyword search across title, summary, tags
-- **Filter** — by kingdom (11), framework (14), canonical ⭐
+- **Filter** — by kingdom (12), framework (14), canonical ⭐
 - **Preview** — view full skill content without leaving the browser
 - **Kingdoms dashboard** — visual cards + bar chart per kingdom
 - **Frameworks table** — coverage stats + detection patterns
@@ -64,5 +64,5 @@ The app fetches `skills/index.json` from GitHub raw (with 1-hour cache) and disp
 
 ## 📊 Data Source
 
-The app reads from [`skills/index.json`](../skills/index.json) — a 7 MB manifest containing all 17,126 skills with titles, summaries, tags, kingdom, framework, and source repo.
+The app reads from [`skills/index.json`](../skills/index.json) — a 7 MB manifest containing all 17,670 skills with titles, summaries, tags, kingdom, framework, and source repo.
 
