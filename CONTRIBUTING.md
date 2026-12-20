@@ -29,11 +29,11 @@ Have a skill file (SKILL.md, AGENTS.md, .cursorrules, etc.) that should be in th
 4. Open a PR with the new artifacts + updated manifest.
 
 ### 2. Propose a New Kingdom
-Have an idea for an 11th kingdom? Open an issue with:
+Have an idea for a 13th kingdom? Open an issue with:
 - The Kingdom name (LOTR-themed).
 - The domain(s) it covers.
 - Example skills that would belong there.
-- Why the existing 10 kingdoms don't cover it.
+- Why the existing 12 kingdoms don't cover it.
 
 ### 3. Improve the Crawler
 The crawler is in `crawler/crawler.py`. Common improvements:
