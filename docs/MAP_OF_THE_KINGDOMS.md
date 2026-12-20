@@ -1,6 +1,6 @@
 # 🗺 Map of the Kingdoms
 
-The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capability. Below is the full taxonomy with artifact counts per kingdom and per framework.
+The Twelve Kingdoms of the Lord of the Skills, each ruling a domain of agent capability. Below is the full taxonomy with artifact counts per kingdom and per framework (17,670 skills, 365 canonical, as of v1.6.0; live counts in [`skills/index.json`](../skills/index.json)).
 
 ---
 
@@ -8,22 +8,23 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Gondor sees, Gondor codes."*
 
-**Artifacts:** 5631
+**Artifacts:** 9512
 
 | Framework | Count |
 |---|---:|
-| claude-code | 4352 |
-| general | 654 |
-| cursor | 475 |
-| codex | 71 |
-| continue | 28 |
-| openhands | 18 |
-| cline | 16 |
-| roo | 5 |
+| claude-code | 5074 |
+| general | 2439 |
+| antigravity | 1277 |
+| cursor | 424 |
+| codex | 142 |
+| roo | 59 |
+| continue | 33 |
+| cline | 22 |
+| openhands | 17 |
+| copilot | 11 |
+| aider | 8 |
 | goose | 4 |
-| copilot | 3 |
-| aider | 2 |
-| crewai | 2 |
+| crewai | 1 |
 | langgraph | 1 |
 
 ---
@@ -32,14 +33,17 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Knowledge flows from the Last Homely House."*
 
-**Artifacts:** 1521
+**Artifacts:** 1765
 
 | Framework | Count |
 |---|---:|
-| claude-code | 1430 |
-| general | 85 |
-| cursor | 5 |
-| continue | 1 |
+| claude-code | 1475 |
+| general | 197 |
+| antigravity | 78 |
+| cursor | 6 |
+| roo | 6 |
+| continue | 2 |
+| codex | 1 |
 
 ---
 
@@ -47,15 +51,19 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Speak, friend, and enter the deploy."*
 
-**Artifacts:** 703
+**Artifacts:** 948
 
 | Framework | Count |
 |---|---:|
-| claude-code | 521 |
-| general | 150 |
-| cursor | 28 |
-| openhands | 2 |
+| claude-code | 619 |
+| general | 225 |
+| antigravity | 69 |
+| cursor | 24 |
+| codex | 3 |
+| roo | 3 |
 | continue | 2 |
+| openhands | 2 |
+| copilot | 1 |
 
 ---
 
@@ -63,16 +71,19 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Where data roots run deep."*
 
-**Artifacts:** 305
+**Artifacts:** 451
 
 | Framework | Count |
 |---|---:|
-| claude-code | 259 |
-| general | 36 |
+| claude-code | 293 |
+| general | 99 |
+| antigravity | 44 |
 | cursor | 7 |
-| goose | 1 |
+| roo | 3 |
+| continue | 2 |
 | cline | 1 |
-| continue | 1 |
+| copilot | 1 |
+| goose | 1 |
 
 ---
 
@@ -80,15 +91,17 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"One audit to rule them all."*
 
-**Artifacts:** 272
+**Artifacts:** 403
 
 | Framework | Count |
 |---|---:|
-| claude-code | 226 |
-| general | 38 |
-| cursor | 6 |
-| openhands | 1 |
+| claude-code | 259 |
+| general | 95 |
+| antigravity | 33 |
+| cursor | 11 |
+| roo | 3 |
 | continue | 1 |
+| openhands | 1 |
 
 ---
 
@@ -96,18 +109,20 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Quiet writing, deep roots."*
 
-**Artifacts:** 712
+**Artifacts:** 1240
 
 | Framework | Count |
 |---|---:|
-| claude-code | 619 |
-| general | 67 |
-| cursor | 17 |
-| continue | 5 |
-| roo | 1 |
-| codex | 1 |
+| claude-code | 691 |
+| general | 256 |
+| antigravity | 237 |
+| cursor | 25 |
+| roo | 14 |
+| continue | 7 |
+| cline | 4 |
+| codex | 4 |
+| copilot | 1 |
 | goose | 1 |
-| cline | 1 |
 
 ---
 
@@ -115,16 +130,20 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Industry wakes the deep."*
 
-**Artifacts:** 968
+**Artifacts:** 1415
 
 | Framework | Count |
 |---|---:|
-| claude-code | 920 |
-| general | 37 |
+| claude-code | 1087 |
+| general | 214 |
+| antigravity | 96 |
+| codex | 4 |
 | openhands | 4 |
 | goose | 3 |
 | cline | 2 |
 | continue | 2 |
+| roo | 2 |
+| cursor | 1 |
 
 ---
 
@@ -132,14 +151,16 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Ride now, ride to verify."*
 
-**Artifacts:** 450
+**Artifacts:** 693
 
 | Framework | Count |
 |---|---:|
-| claude-code | 362 |
-| general | 64 |
-| cursor | 21 |
-| roo | 1 |
+| claude-code | 399 |
+| general | 189 |
+| antigravity | 58 |
+| cursor | 38 |
+| codex | 4 |
+| roo | 3 |
 | cline | 1 |
 | continue | 1 |
 
@@ -149,17 +170,18 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"The old forest remembers."*
 
-**Artifacts:** 322
+**Artifacts:** 655
 
 | Framework | Count |
 |---|---:|
-| claude-code | 250 |
-| general | 49 |
+| claude-code | 301 |
+| general | 206 |
+| antigravity | 110 |
 | cursor | 13 |
-| codex | 4 |
+| codex | 10 |
+| roo | 10 |
 | goose | 3 |
 | openhands | 2 |
-| roo | 1 |
 
 ---
 
@@ -167,13 +189,40 @@ The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capabi
 
 > *"Strange paths through the wood."*
 
-**Artifacts:** 4
+**Artifacts:** 20
 
 | Framework | Count |
 |---|---:|
-| goose | 1 |
-| general | 1 |
+| general | 10 |
+| antigravity | 5 |
+| claude-code | 1 |
 | cline | 1 |
 | continue | 1 |
+| cursor | 1 |
+| goose | 1 |
+
+---
+
+## 🏰 Minas Tirith — *UI & Design*
+
+> *"The White City, where every surface is crafted with intention."*
+
+**Artifacts:** 558
+
+| Framework | Count |
+|---|---:|
+| claude-code | 558 |
+
+---
+
+## 🐘 Harad — *Video & Motion*
+
+> *"From the southern sands come the great beasts that carry the story."*
+
+**Artifacts:** 10
+
+| Framework | Count |
+|---|---:|
+| claude-code | 10 |
 
 ---

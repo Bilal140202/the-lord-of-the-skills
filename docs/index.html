@@ -612,7 +612,7 @@ table.fw tbody tr:hover{background:var(--bg-hover)}
   <div class="wrap">
     <span class="eyebrow reveal"><span class="dot"></span>The Lord of the Skills</span>
     <h1 class="reveal">One skill to <em>rule them all.</em></h1>
-    <p class="lead reveal"><b id="leadTotal">Thousands of</b> AI agent skills that people published in public repos, sorted into <b id="leadKingdoms">11</b> kingdoms and matched to the <b id="leadFrameworks">14</b> agent tools they are written for. Read any of them here before you install it.</p>
+    <p class="lead reveal"><b id="leadTotal">Thousands of</b> AI agent skills that people published in public repos, sorted into <b id="leadKingdoms">12</b> kingdoms and matched to the <b id="leadFrameworks">14</b> agent tools they are written for. Read any of them here before you install it.</p>
 
     <div class="install-row reveal">
       <div class="install" id="installPill">
@@ -912,7 +912,7 @@ function populateStats(){
   const m=S.meta||{};
   const total=m.total_skills||S.skills.length;
   const canon=m.canonical_count||S.skills.filter(s=>s.canonical).length;
-  const nk=Object.keys(S.kingdomsCount).length||11;
+  const nk=Object.keys(S.kingdomsCount).length||12;
   const nf=Object.keys(S.frameworksCount).length||14;
   $("#stTotal").textContent=fmt(total);
   $("#stCanon").textContent=fmt(canon);
@@ -1146,12 +1146,12 @@ function renderFrameworks(){
   entries.forEach(([f,c])=>{
     const pct=Math.round(c/max*100);
     const kings=(fwKings[f]&&Array.from(fwKings[f]))||[];
-    const dots=kings.slice(0,11).map(k=>{const kc=KC[k]||{c:"#9A9A93"};return '<span class="fw-kdom" style="background:'+kc.c+'" title="'+kLabel(k)+'"></span>'}).join("");
+    const dots=kings.slice(0,12).map(k=>{const kc=KC[k]||{c:"#9A9A93"};return '<span class="fw-kdom" style="background:'+kc.c+'" title="'+kLabel(k)+'"></span>'}).join("");
     const tr=document.createElement("tr");
     tr.innerHTML=
       '<td><span class="fw-name">'+esc(f)+'</span></td>'+
       '<td><span class="fw-count">'+fmt(c)+'</span></td>'+
-      '<td><div class="fw-kdoms" title="'+kings.length+' kingdoms">'+dots+(kings.length>11?'<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);align-self:center">+'+(kings.length-11)+'</span>':'')+'</div></td>'+
+      '<td><div class="fw-kdoms" title="'+kings.length+' kingdoms">'+dots+(kings.length>12?'<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);align-self:center">+'+(kings.length-12)+'</span>':'')+'</div></td>'+
       '<td class="fw-bar-cell"><div class="fw-bar-track"><div class="fw-bar-fill" style="width:0%" data-w="'+pct+'"></div></div></td>';
     tr.style.cursor="pointer";
     tr.addEventListener("click",()=>{

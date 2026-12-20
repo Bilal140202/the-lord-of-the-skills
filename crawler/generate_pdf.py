@@ -7,7 +7,7 @@ Builds a LOTR-themed PDF catalog using ReportLab.
 Structure:
   1. Cover page (LOTR themed, dark background, gold title)
   2. Fellowship Manifesto (intro)
-  3. Map of the Kingdoms (10 kingdoms overview)
+  3. Map of the Kingdoms (12 kingdoms overview)
   4. Per-kingdom sections (top canonical skills with summaries)
   5. Framework coverage table
   6. Credits summary
@@ -321,7 +321,7 @@ def build_manifesto(styles, manifest):
         f"<b>{manifest.get('total_discovered_repos', 0)}</b> GitHub repositories, cloned "
         f"<b>{manifest.get('total_cloned_repos', 0)}</b> of them, and extracted "
         f"<b>{manifest.get('total_extracted_files', 0)}</b> skill, agent, and rule files. "
-        f"Each artifact was sorted into one of ten kingdoms, tagged by its source framework, "
+        f"Each artifact was sorted into one of twelve kingdoms, tagged by its source framework, "
         f"classified by skill type, and deduplicated with a canonical representative chosen per concept. "
         f"The result is a portable library you can drop into any agentic AI tool — Claude Code, Cursor, "
         f"Cline, Roo, Aider, OpenHands, Continue, Goose, Copilot, or any future fellowship.",
@@ -344,7 +344,7 @@ def build_map_of_kingdoms(styles, files):
     flow.append(HRFlowable(width="100%", thickness=1, color=COLOR_GOLD,
                             spaceBefore=4, spaceAfter=12))
     flow.append(Paragraph(
-        "The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent capability. "
+        "The Twelve Kingdoms of the Lord of the Skills, each ruling a domain of agent capability. "
         "Artifacts were assigned to kingdoms by weighted keyword matching against their content, "
         "with framework bias for agent-orchestration skills. The table below shows the distribution.",
         styles["Body"]))

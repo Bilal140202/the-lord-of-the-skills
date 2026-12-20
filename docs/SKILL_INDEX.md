@@ -1,6 +1,6 @@
 # 📚 Skill Index
 
-Flat browseable index of every artifact in The Lord of the Skills. ⭐ marks canonical representatives. Total: **10888** artifacts.
+Flat browseable index of artifacts in The Lord of the Skills. ⭐ marks canonical representatives. This file is a snapshot listing **10888** artifacts; the current catalogue — **17,670 skills, 365 canonical, twelve kingdoms** — lives in [`skills/index.json`](../skills/index.json) and on the [catalogue site](https://bilal140202.github.io/the-lord-of-the-skills/).
 
 ---
 

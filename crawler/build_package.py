@@ -124,13 +124,13 @@ def build_readme(manifest: dict) -> str:
         "**The Lord of the Skills** is that gathering. A reusable Python crawler "
         f"spidered {n_discovered} GitHub repositories, cloned {n_repos} of them, and "
         f"extracted {len(files)} skill, agent, and rule files. Each artifact was sorted "
-        "into one of ten kingdoms, tagged by its source framework, classified by skill "
+        "into one of twelve kingdoms, tagged by its source framework, classified by skill "
         "type, and deduplicated with a canonical representative chosen per concept. The "
         "result is a portable library you can drop into any agentic AI tool — Claude "
         "Code, Cursor, Cline, Roo, Aider, OpenHands, Continue, Goose, Copilot, or any "
         "future fellowship.\n"
     )
-    lines.append("## 🗺 The Ten Kingdoms\n")
+    lines.append("## 🗺 The Twelve Kingdoms\n")
     lines.append("| Kingdom | Domain | Artifacts | Motto |")
     lines.append("|---|---|---:|---|")
     for k, info in KINGDOMS.items():
@@ -267,7 +267,7 @@ def build_map(manifest: dict) -> str:
     lines = []
     lines.append("# 🗺 Map of the Kingdoms\n")
     lines.append(
-        "The Ten Kingdoms of the Lord of the Skills, each ruling a domain of agent "
+        "The Twelve Kingdoms of the Lord of the Skills, each ruling a domain of agent "
         "capability. Below is the full taxonomy with artifact counts per kingdom and "
         "per framework.\n"
     )

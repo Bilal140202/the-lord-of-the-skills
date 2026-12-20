@@ -1156,7 +1156,7 @@ def build_parser():
     p = p_init.add_parser("detect", help="what lotr sees in this folder")
     p.add_argument("--project-root", default=".")
 
-    p = p_init.add_parser("kingdoms", help="the eleven kingdoms")
+    p = p_init.add_parser("kingdoms", help="the twelve kingdoms")
 
     p = p_init.add_parser("frameworks", help="the agent tools lotr can install for")
 
