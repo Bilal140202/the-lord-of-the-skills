@@ -60,6 +60,9 @@ one on its own:
 lotr install --skill rohan/cursor/anthropics__skills/canonical__SKILL.md
 ```
 
+Since 1.6.0, `lotr find` is an alias of `lotr search` and `lotr add` is an
+alias of `lotr install` — the find-skills vocabulary, same commands.
+
 ## 5. Keep it tidy
 
 ```bash
