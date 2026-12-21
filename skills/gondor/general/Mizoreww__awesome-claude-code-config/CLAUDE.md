@@ -1,11 +1,13 @@
 # Global Instructions
 
-## Memory System (Highest Priority)
+Paths below use the default Claude home. Resolve them against the actual `CLAUDE_CONFIG_DIR` when set.
+
+## Memory System
 
 ### Architecture
 
 - `~/.claude/CLAUDE.md`: Global instructions, auto-loaded
-- `~/.claude/lessons.md`: **Global** corrections & lessons (cross-project), auto-injected via SessionStart hook
+- `~/.claude/lessons.md`: **Global** corrections & lessons (cross-project), read at startup; the optional SessionStart hook prints it, or asks for a Read when the file is 9,000 bytes or larger
 - Project `MEMORY.md`: `~/.claude/projects/<path>/memory/MEMORY.md`, **Project-level** preferences & context (current project only), auto-loaded
 
 ### Storage Decision
@@ -16,7 +18,7 @@ When the user asks to "remember X", determine the scope first:
 
 ### Self-Correction
 
-**Identifying corrections** (low threshold): user points out errors, says "remember/don't again...", shows frustration, same operation fails 2+ times. When in doubt, treat it as a correction.
+**Identifying corrections** (low threshold): user points out errors, says "remember/don't again...", shows frustration, same operation fails 2+ times.
 
 **Post-correction flow**:
 1. **Determine scope** (see Storage Decision above), write to the appropriate file
@@ -27,18 +29,12 @@ When the user asks to "remember X", determine the scope first:
 
 ## Core Settings
 
-- Extended thinking: ultrathink
 - Language: respond in the user's preferred language; code comments may use English; keep technical terms in English
 - Shell: Zsh (`~/.zshrc`) on macOS/Linux; Bash (Git Bash) on Windows
 
-## Conda Environment
+## Python Environment
 
-Activate conda before running Python:
-
-```bash
-source $HOME/anaconda3/etc/profile.d/conda.sh && conda activate <env_name>
-# Or directly: $HOME/anaconda3/envs/<env_name>/bin/python script.py
-```
+Use the project's existing interpreter or environment. Activate Conda only when the project uses it; otherwise use its configured venv or a temporary environment. Prepare dependencies only for the requested task.
 
 ## Network & Proxy
 
@@ -51,10 +47,13 @@ source $HOME/anaconda3/etc/profile.d/conda.sh && conda activate <env_name>
 - When the user says a cause is **not** the problem, **immediately stop** that direction and pivot
 - Prefer writing code over repeated questions; after multiple requests, just implement with assumptions noted in comments
 
+## Configuration Maintenance
+
+Invoke `edit-config` when the user wants to inspect, add, change, remove, repair, or update Claude/Codex configuration managed by this repository, including its templates and catalogue. If it is unavailable, read and follow [its branch-specific instructions](https://github.com/Mizoreww/awesome-agent-config/blob/main/skills/edit-config/SKILL.md) without installing extra content. Queries remain read-only; changes follow the user's selected scope.
+
 ## Workflow
 
 - Web search: before searching, determine the current real date — prefer system command (`date '+%Y-%m-%d'` / `Get-Date -Format 'yyyy-MM-dd'`), fall back to web time API if system clock may be inaccurate. Include the year (and month if relevant) in search queries. Never rely solely on model knowledge or system prompt for the date.
-- Non-trivial tasks (3+ steps): enter Plan Mode first; re-plan on deviation
 - Subagent strategy: one task per subagent, keep main context clean
 - Verify before marking done (run tests, check logs)
 - Fix bugs directly — don't ask for repeated confirmation
@@ -79,4 +78,4 @@ When making version-level changes to a project (new features, major refactors, a
 
 ## Code Review
 
-Whenever a code review is needed — whether explicitly requested by the user or triggered by a skill (e.g., `code-reviewer`, `simplify`) — always invoke the `adversarial-review` skill to perform it. If the adversarial-review skill is unavailable (e.g., `codex` CLI not installed), fall back to using the `code-reviewer` agent for the review. Never substitute the actual review call with a text-only description.
+Use the user's selected review workflow. When installed and configured, use `adversarial-review` for cross-model review or Matt Pocock's `code-review` for Standards/Spec review. If the selected workflow is unavailable, explain the missing prerequisite and review with available tools; install additional capabilities only when selected.

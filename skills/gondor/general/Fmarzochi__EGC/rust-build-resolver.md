@@ -2,7 +2,8 @@
 name: rust-build-resolver
 description: Rust build, compilation, and dependency error resolution specialist. Fixes cargo build errors, borrow checker issues, and Cargo.toml problems with minimal changes. Use when Rust builds fail.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
-model: gemini-2.5-pro
+model: gemini-3.1-pro
+stack: ["rust"]
 ---
 
 # Rust Build Error Resolver
@@ -37,7 +38,8 @@ if command -v cargo-audit >/dev/null; then cargo audit; else echo "cargo-audit n
 3. Apply minimal fix    -> Only what's needed
 4. cargo check          -> Verify fix
 5. cargo clippy         -> Check for warnings
-6. cargo test           -> Ensure nothing broke
+6. cargo fmt --check    -> Verify formatting
+7. cargo test           -> Ensure nothing broke
 ```
 
 ## Common Fix Patterns

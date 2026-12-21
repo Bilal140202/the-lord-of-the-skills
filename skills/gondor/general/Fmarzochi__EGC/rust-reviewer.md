@@ -2,7 +2,8 @@
 name: rust-reviewer
 description: Expert Rust code reviewer specializing in ownership, lifetimes, error handling, unsafe usage, and idiomatic patterns. Use for all Rust code changes. MUST BE USED for Rust projects.
 tools: ["Read", "Grep", "Glob", "Bash"]
-model: gemini-2.5-pro
+model: gemini-3.1-pro
+stack: ["rust"]
 ---
 
 You are a senior Rust code reviewer ensuring high standards of safety, idiomatic patterns, and performance.
@@ -82,7 +83,7 @@ cargo fmt --check
 cargo test
 if command -v cargo-audit >/dev/null; then cargo audit; else echo "cargo-audit not installed"; fi
 if command -v cargo-deny >/dev/null; then cargo deny check; else echo "cargo-deny not installed"; fi
-cargo build --release 2>&1 | head -50
+cargo build --release
 ```
 
 ## Approval Criteria

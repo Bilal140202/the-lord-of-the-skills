@@ -1,423 +1,164 @@
+---
 # SPDX-FileCopyrightText: 2026 Hari Srinivasan <harisrini21@gmail.com>
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
+name: release
+description: Cut and maintain Agentic Resource Registry release branches, prepare alpha, beta, RC, stable, and patch releases, backport merged main PRs, inspect release status, verify published artifacts, and recover failed release operations. Use for Agentic Resource Registry maintainer release tasks and release-process changes, not for installing or upgrading an existing Agentic Resource Registry deployment.
+license: Apache-2.0
+metadata:
+  repository: AgenticResourceRegistry/AgenticResourceRegistry
+  policy: docs/self-hosting/releasing.md
+---
 
-# Automated release pipeline for Observal.
-#
-# Triggered automatically when a release PR merges to main (detected by
-# bump(release) commit), or manually via workflow_dispatch with a version input.
-# Creates the git tag, then builds: CLI binaries (6 platforms), Docker images
-# (GHCR), server tarball, PyPI package. All releases require approval.
+# Agentic Resource Registry release operations
 
-name: Release
+This is a repository-local maintainer skill, not a bundled end-user skill or an `observal` CLI command. Read the [release guide](../../../docs/self-hosting/releasing.md) completely before acting. Use the existing [release tool](../../../tools/release.py); do not implement a second release pipeline.
 
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version to release (e.g. 0.3.2). Leave empty to auto-detect from commit."
-        required: false
-        type: string
+Resolve these links from the skill directory. Run commands from the Agentic Resource Registry checkout root. Examples use `release/1.14` and PR `123`; substitute the explicitly requested line and PR, never treat examples as authorization.
 
-concurrency:
-  group: release
-  cancel-in-progress: false
+## Safety and authority
 
-permissions:
-  contents: write
-  packages: write
-  id-token: write
-  attestations: write
+- Obtain approval before remote branch creation, pushes, PR creation, merges, workflow retries, or publishing, unless the current request explicitly authorizes that action. Preparing a PR does not authorize merging it or approving a production environment.
+- Explain before merging a preparation PR that it triggers publication, subject to the workflow approval gate. The newest verified stable release also triggers hosted deployment.
+- Never publish from `main`, merge a release branch back into `main`, rebase a release line onto `main`, force-push published history, or move an existing tag.
+- `main` carries the next minor `X.Y.0-dev.0` version, never a published release version. Release versions, changelog, and `.release.toml` live only on release branches.
+- Land ordinary fixes on `main` first. Each affected release line gets its own reviewed backport PR with `cherry-pick -x` provenance.
+- Never bypass failed checks, reviews, signing, or checksum verification. Never expose tokens, environment files, GitHub App keys, or OIDC material.
+- Production rulesets, environment restrictions, trusted publishers, deployment changes, and Terraform apply require separate authorization. This skill does not change infrastructure or provision resources.
+- Do not run `uv publish`, `gh release create`, or `git tag` as a substitute for the release workflow.
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_PREFIX: ghcr.io/blazeup-ai/observal
+## Inspect first
 
-jobs:
-  # ── Preflight: detect release commit and create tag ────────
-  preflight:
-    name: Preflight checks
-    if: github.repository == 'BlazeUp-AI/Observal'
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      bump_type: ${{ steps.version.outputs.bump_type }}
-      is_release: ${{ steps.version.outputs.is_release }}
-    steps:
-      - name: Generate release app token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+Read repository instructions, the release guide, and the [release workflow](../../../.github/workflows/release.yml). Confirm Git, GitHub CLI, and `uv` are available:
 
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token }}
+```bash
+git status --short --branch
+git remote
+gh auth status
+uv --version
+uv run python tools/release.py --help
+```
 
-      - name: Detect release version
-        id: version
-        run: |
-          # Manual dispatch with explicit version takes priority
-          if [ -n "${{ inputs.version }}" ]; then
-            VERSION="${{ inputs.version }}"
-            echo "is_release=true" >> "$GITHUB_OUTPUT"
-            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          else
-            COMMIT_MSG=$(git log -1 --pretty=%s)
-            if [[ "$COMMIT_MSG" =~ ^bump\(release\):\ v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
-              VERSION="${BASH_REMATCH[1]}"
-              echo "is_release=true" >> "$GITHUB_OUTPUT"
-              echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-            else
-              echo "is_release=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          fi
+Verify remote destinations without printing embedded credentials. By default, `upstream` is `AgenticResourceRegistry/AgenticResourceRegistry` and `origin` is the maintainer fork. For a canonical-only clone, append `--upstream origin --fork origin` where appropriate. Confirm the destination before any write; a sandbox is not the production repository.
 
-          # Validate version matches pyproject.toml
-          PKG_VERSION=$(python3 -c "import re, pathlib; m = re.search(r'^version\s*=\s*\"([^\"]+)\"', pathlib.Path('pyproject.toml').read_text(), re.M); print(m.group(1))")
-          if [ "$VERSION" != "$PKG_VERSION" ]; then
-            echo "::error::Release version v$VERSION does not match pyproject.toml ($PKG_VERSION)"
-            exit 1
-          fi
+Cutting and backporting require a clean local `main` matching canonical `main`. Preparation requires a clean local `release/X.Y` matching that canonical release branch. Do not stash, reset, discard changes, or switch a dirty worktree automatically.
 
-          # Validate version matches web/package.json
-          WEB_VERSION=$(python3 -c "import json, pathlib; print(json.loads(pathlib.Path('web/package.json').read_text())['version'])")
-          if [ "$VERSION" != "$WEB_VERSION" ]; then
-            echo "::error::Release version v$VERSION does not match web/package.json ($WEB_VERSION)"
-            exit 1
-          fi
+For the first release under this process, verify the guide's one-time rollout checklist. The checked-in ruleset template is not proof that protections are installed. Confirm `release/*` is permitted in the production environment and publishing identities remain valid. Stop and report missing configuration instead of changing it implicitly.
 
-          # Validate version matches packages/pi-extension/package.json
-          NPM_VERSION=$(python3 -c "import json, pathlib; print(json.loads(pathlib.Path('packages/pi-extension/package.json').read_text())['version'])")
-          if [ "$VERSION" != "$NPM_VERSION" ]; then
-            echo "::error::Release version v$VERSION does not match packages/pi-extension/package.json ($NPM_VERSION)"
-            exit 1
-          fi
+## Choose the operation
 
-          # Detect bump type by comparing to previous tag
-          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "v0.0.0")
-          PREV="${PREV_TAG#v}"
-          IFS='.' read -r PM PMI PP <<< "$PREV"
-          IFS='.' read -r CM CMI CP <<< "$VERSION"
-          if [ "$CM" != "$PM" ]; then
-            echo "bump_type=major" >> "$GITHUB_OUTPUT"
-          elif [ "$CMI" != "$PMI" ]; then
-            echo "bump_type=feature" >> "$GITHUB_OUTPUT"
-          else
-            echo "bump_type=patch" >> "$GITHUB_OUTPUT"
-          fi
+### Inspect status
 
-      - name: Create release tag
-        if: steps.version.outputs.is_release == 'true'
-        run: |
-          VERSION="v${{ steps.version.outputs.version }}"
-          git config user.name "observal-release[bot]"
-          git config user.email "observal-release[bot]@users.noreply.github.com"
-          git tag -a "$VERSION" -m "Release $VERSION"
-          git push origin "$VERSION"
+```bash
+uv run python tools/release.py --status
+```
 
-  # ── Job 1: Build CLI binaries (5-platform matrix) ──────────
-  cli-binaries:
-    name: CLI (${{ matrix.os }}-${{ matrix.arch }})
-    needs: preflight
-    if: needs.preflight.outputs.is_release == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: linux
-            arch: x64
-            runner: ubuntu-latest
-            artifact: observal-linux-x64
-          - os: linux
-            arch: arm64
-            runner: ubuntu-24.04-arm
-            artifact: observal-linux-arm64
-          - os: macos
-            arch: arm64
-            runner: macos-15
-            artifact: observal-macos-arm64
-          - os: windows
-            arch: x64
-            runner: windows-latest
-            artifact: observal-windows-x64.exe
-          - os: windows
-            arch: arm64
-            runner: windows-latest
-            artifact: observal-windows-arm64.exe
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v6
+On `main`, this lists canonical release lines. On a release branch, it shows the latest reachable tag and unreleased commits. Status fetches remote Git metadata but does not publish.
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-          cache: pip
+### Cut a new minor line
 
-      - name: Install dependencies
-        run: |
-          pip install pyinstaller
-          pip install -e .
+After approval, update local `main` by fast-forward only, then run:
 
-      - name: Build binary
-        run: |
-          pyinstaller observal_cli/pyinstaller.spec --noconfirm
-        env:
-          TARGET_ARCH: ${{ matrix.arch }}
+```bash
+uv run python tools/release.py --cut 1.14
+```
 
-      - name: Rename artifact (Unix)
-        if: matrix.os != 'windows'
-        run: mv dist/observal dist/${{ matrix.artifact }}
+The tool creates `release/1.14` at exact canonical `main`. It rejects existing or older series and does not publish a release. It then opens a PR on `main` titled `chore: start 1.15 development`, advancing the version files and lockfiles to `1.15.0-dev.0` so `main` never looks older than the line it feeds. That PR needs the same approval as any `main` PR, is never backported, and the release branch is never merged into `main` to achieve it. If the bump PR step fails after the branch is created, the line still exists; rerun nothing blindly, inspect the preserved `.worktrees/main-1.15.0-dev.0` and open the PR from it. Verify the resulting remote SHA and branch protection. Fetch and check out that line before preparing a release. Maintain old lines in place rather than recutting them from current `main`.
 
-      - name: Rename artifact (Windows)
-        if: matrix.os == 'windows'
-        run: mv dist/observal.exe dist/${{ matrix.artifact }}
+### Backport a fix
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}
+From current canonical `main`, after the source PR has been rebase-merged:
 
-  # ── Job 2: Docker images to GHCR (native per-arch builds) ──
-  docker-build:
-    name: Docker (${{ matrix.image }}-${{ matrix.arch }})
-    needs: preflight
-    if: needs.preflight.outputs.is_release == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [api, web]
-        arch: [amd64, arm64]
-        include:
-          - arch: amd64
-            runner: ubuntu-latest
-            platform: linux/amd64
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-            platform: linux/arm64
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v6
+```bash
+uv run python tools/release.py --backport 123 --to release/1.14
+```
 
-      - uses: docker/setup-buildx-action@v4
+The tool creates `backport/1.14/123` in an isolated worktree, identifies the merged mainline commits, cherry-picks them with `-x`, and opens a PR against `release/1.14`.
 
-      - uses: docker/login-action@v4
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+Review `Backport-of`, destination, original SHAs, DCO trailers, the actual diff, and line compatibility. PR linkage matters because rebase merges change commit hashes. Compare patch IDs when useful, but matching provenance alone does not prove semantic equivalence. Required reviewers must examine conflict adaptations.
 
-      - name: Build and push by digest
-        id: build
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: docker/Dockerfile.${{ matrix.image }}
-          platforms: ${{ matrix.platform }}
-          provenance: false
-          outputs: type=image,name=${{ env.IMAGE_PREFIX }}-${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }}
-          cache-to: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }},mode=max
+For several affected lines, backport independently from newest to oldest. A backport is complete only when its destination PR is merged and required checks pass. Never copy an entire newer branch into an older one.
 
-      - name: Export digest
-        run: |
-          mkdir -p /tmp/digests
-          digest="${{ steps.build.outputs.digest }}"
-          touch "/tmp/digests/${digest#sha256:}"
+### Prepare or promote a release
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: docker-digest-${{ matrix.image }}-${{ matrix.arch }}
-          path: /tmp/digests/*
-          if-no-files-found: error
-          retention-days: 1
+On the exact, current release branch, preview the requested channel first:
 
-  docker-merge:
-    name: Docker manifest (${{ matrix.image }})
-    needs: [preflight, docker-build]
-    if: needs.preflight.outputs.is_release == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        image: [api, web]
-    steps:
-      - name: Download digests
-        uses: actions/download-artifact@v8
-        with:
-          path: /tmp/digests
-          pattern: docker-digest-${{ matrix.image }}-*
-          merge-multiple: true
+```bash
+uv run python tools/release.py --preview --channel beta
+```
 
-      - uses: docker/setup-buildx-action@v4
+After approval, prepare interactively or specify the requested stage:
 
-      - uses: docker/login-action@v4
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+```bash
+uv run python tools/release.py
+uv run python tools/release.py --channel alpha
+uv run python tools/release.py --channel beta
+uv run python tools/release.py --channel rc
+uv run python tools/release.py --channel stable
+```
 
-      - name: Create manifest list and push
-        run: |
-          IMAGE="${{ env.IMAGE_PREFIX }}-${{ matrix.image }}"
-          VERSION="${{ needs.preflight.outputs.version }}"
-          docker buildx imagetools create \
-            -t "$IMAGE:$VERSION" \
-            -t "$IMAGE:latest" \
-            $(printf "$IMAGE@sha256:%s " $(ls /tmp/digests/))
+These are alternatives, not a batch of commands to execute. Use `--version` only for an approved explicit version within the line. Use `--yes` only when the channel and default public-note selection have been approved; it creates and pushes a PR without prompting. Adjust public notes non-interactively with repeatable `--include-pr N`, `--exclude-pr N`, and `--highlight-pr N`, `--breaking-pr N`, `--title-pr N=TITLE`, and `--category-pr N=CATEGORY` (database migration PRs must be included). Never combine preparation flags with `--cut`, `--backport`, or `--status`.
 
-  # ── Job 3: Server deployment tarball ───────────────────────
-  server-package:
-    name: Server package
-    needs: preflight
-    if: needs.preflight.outputs.is_release == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
+All code on the release branch ships. The picker curates public notes, not a code cutoff. Include database migrations in the notes. Do not manually change generated versions, lockfiles, or the release manifest to evade validation.
 
-      - name: Build server tarball
-        run: |
-          VERSION="${{ needs.preflight.outputs.version }}"
-          STAGING="observal-server-v${VERSION}"
-          mkdir -p "$STAGING/clickhouse"
-          mkdir -p "$STAGING/grafana"
+## Channels and aliases
 
-          # Standalone compose (pre-built images, no source needed)
-          cp docker/server-package/docker-compose.yml "$STAGING/"
-          cp docker/server-package/setup.sh "$STAGING/"
-          cp docker/server-package/env.template "$STAGING/"
-          cp docker/nginx.conf "$STAGING/nginx.conf"
-          cp prometheus.yml "$STAGING/"
-          cp .env.example "$STAGING/"
+| Stage | Version | Shared Docker alias |
+| --- | --- | --- |
+| Alpha | `1.14.0-alpha.1` | `alpha` |
+| Beta | `1.14.0-beta.1` | `beta` |
+| RC | `1.14.0-rc.1` | `next` |
+| Stable | `1.14.0` | `latest`, only if newest stable |
 
-          # Supporting configs
-          cp -r docker/clickhouse/config.d "$STAGING/clickhouse/config.d"
-          cp -r docker/clickhouse/users.d "$STAGING/clickhouse/users.d"
-          cp -r grafana/provisioning "$STAGING/grafana/provisioning"
-          cp -r grafana/dashboards "$STAGING/grafana/dashboards"
+Repeated stages increment their serial. Alpha to beta to RC to stable is forward movement; going backward within the same version core is rejected. After stable, preparation starts the next patch. An RC-to-stable promotion creates a new version, never moves an existing tag.
 
-          tar -czf "observal-server-v${VERSION}.tar.gz" "$STAGING"
+Older stable lines use `lts-X.Y`. Older prereleases use aliases such as `next-X.Y` or `beta-X.Y` when a newer version exists in the same channel. No old line may move a shared alias backward. PyPI uses PEP 440 versions and has no dist-tags; Helm publishes exact chart versions, not aliases.
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: observal-server-v${{ needs.preflight.outputs.version }}.tar.gz
-          path: observal-server-v${{ needs.preflight.outputs.version }}.tar.gz
+For a stable bug: merge the main fix, merge its backport, prepare a patch RC if requested, then prepare stable when approved. For a beta bug: merge the main fix and backport, then prepare another beta. Do not skip straight to stable merely because checks pass.
 
-  # ── Approval gate (all releases) ────────────────────────────
-  approve:
-    name: Approval gate
-    needs: [preflight, cli-binaries, docker-merge, server-package]
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - run: echo "${{ needs.preflight.outputs.bump_type }} release v${{ needs.preflight.outputs.version }} approved"
+## Review the preparation PR
 
-  # ── Job 4: PyPI publish (after approval) ───────────────────
-  pypi:
-    name: Publish to PyPI
-    needs: [preflight, approve]
-    if: needs.approve.result == 'success'
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/checkout@v6
+The tool creates `prepare/vX.Y.Z[-channel.N]` targeting `release/X.Y`, never `main`. Inspect:
 
-      - uses: astral-sh/setup-uv@v8.1.0
-        with:
-          enable-cache: true
+- `.release.toml`: branch, version, channel, previous reachable tag, and `source_sha` matching the preparation commit's only parent.
+- Only the tool's `RELEASE_FILES` changed: package versions, Python lockfiles, changelog, manifest, and release notes.
+- Intended backports are merged, notes and comparison links are accurate, migrations are documented, and changelog history is preserved.
+- Required checks and reviews pass. Rebase-merge only after explicit approval.
 
-      - name: Build sdist and wheel
-        run: uv build
+If the destination advances, regenerate preparation from its new tip. Simply rebasing stale metadata is not sufficient. Preserve existing worktrees and branches for inspection before any explicitly authorized cleanup.
 
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+For release-process changes, run the focused tests first, then repository checks as warranted:
 
-  # ── Job 5: npm publish (after approval) ────────────────────
-  npm:
-    name: Publish to npm
-    needs: [preflight, approve]
-    if: needs.approve.result == 'success'
-    runs-on: ubuntu-latest
-    environment: npm
-    steps:
-      - uses: actions/checkout@v6
+```bash
+uv run pytest tests/test_release.py tests/test_helm_oci_release.py tests/release -q
+make lint
+make test
+```
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+For an actual release, require the destination PR's CI and reviews. Never infer readiness from tests run on a different branch or from sandbox success.
 
-      - name: Sync version from release
-        run: |
-          VERSION="${{ needs.preflight.outputs.version }}"
-          cd packages/pi-extension
-          npm version "$VERSION" --no-git-tag-version --allow-same-version
+## Publication and verification
 
-      - name: Publish observal-pi
-        run: |
-          cd packages/pi-extension
-          npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+Merging the preparation PR triggers `release.yml`. It validates the exact commit, builds artifacts, waits for approval, signs the tag with the release-branch identity, publishes registries, verifies public artifacts, and promotes eligible stable releases. Cutting a line or merging an ordinary backport does not publish.
 
-  # ── Final: Create GitHub Release with all artifacts ────────
-  release:
-    name: GitHub Release
-    needs: [preflight, cli-binaries, docker-merge, server-package, pypi, npm, approve]
-    if: needs.approve.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
+Inspect the run associated with the exact release commit:
 
-      - name: Download release artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-          pattern: observal-*
+```bash
+gh run list --repo AgenticResourceRegistry/AgenticResourceRegistry --workflow release.yml --branch release/1.14 --limit 5
+gh release view v1.14.0 --repo AgenticResourceRegistry/AgenticResourceRegistry
+```
 
-      - name: Flatten artifacts
-        run: |
-          mkdir -p release
-          find artifacts -type f \( -name 'observal-*' -o -name '*.tar.gz' \) -exec cp {} release/ \;
+Follow the [verification guide](../../../docs/security/release-verification.md) for downloaded checksums, provenance, and the signed tag. Download into a fresh directory outside the checkout. Verify the expected Python, npm, Docker, and Helm versions, and smoke-test the downloaded or installed artifact when execution is authorized. Never substitute a source-only test for an artifact check.
 
-      - name: Generate checksums
-        run: |
-          cd release
-          sha256sum * > checksums.txt
+Check promotion eligibility and the actual shared aliases after publication. For the newest stable release, report the deployment job too; for maintenance or prerelease versions, confirm they did not replace the newer stable release. Production registry credentials and deployments remain unverified by a dummy repository test.
 
-      - name: Generate release notes
-        run: |
-          pip install git-cliff
-          git-cliff --config cliff.toml --latest --strip header > release/RELEASE_NOTES.md
+## Recovery
 
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: "release/observal-*"
+- **Preparation failure:** inspect the preserved `.worktrees/release-vX.Y.Z[-channel.N]`. Do not blindly rerun or delete it.
+- **Backport conflict:** inspect `.worktrees/backport-X.Y-PR`, resolve the exact sequence with review, run relevant tests, and continue the cherry-pick. Never silently skip a commit. Inspect remote state before pushing or creating a PR after an interrupted operation.
+- **Publication failure:** inspect the failed job and existing tag, assets, and registry versions before requesting a retry. Never overwrite a published version or tag. A tag must identify the validated commit and verify with its exact branch signing identity.
+- **Manual recovery:** select the same `release/X.Y` branch for `release.yml` and supply the full validated release commit SHA as `target`. Obtain approval before dispatching. Never retry on `main` or substitute a newer branch tip.
+- **Newer version already released:** do not force an old preparation through progression checks or move aliases manually. Report the state and prepare an approved correction as a new version.
 
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION="v${{ needs.preflight.outputs.version }}"
+## Completion report
 
-          gh release create "$VERSION" \
-            --draft \
-            --title "Observal $VERSION" \
-            --notes-file release/RELEASE_NOTES.md \
-            --latest \
-            release/*
-
-      - name: Publish release (remove draft)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION="v${{ needs.preflight.outputs.version }}"
-          gh release edit "$VERSION" --draft=false
+Report the branch, version/channel, main and backport PRs, preparation PR, exact release commit/tag, workflow and release URLs, actual registry aliases, checks and artifact verification performed, and promotion/deployment outcomes where applicable. State anything skipped, blocked, or unverified. Do not call a preparation PR a published release.

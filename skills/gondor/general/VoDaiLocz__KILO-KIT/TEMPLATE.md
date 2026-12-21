@@ -1,88 +1,185 @@
 ---
-name: electron-desktop
-description: Electron desktop app template principles. Cross-platform, React, TypeScript.
+name: skill-template
+description: >-
+  Template for creating new Kilo-Kit skills.
+  Copy this folder and customize for your skill.
+  Keywords: template, new, create, skill
+version: 1.0.0
+behaviors: []
+dependencies: []
+token_estimate:
+  min: 500
+  typical: 1500
+  max: 5000
 ---
 
-# Electron Desktop App Template
+# 📋 Skill Template
 
-## Tech Stack
+> **Replace this with your skill name**
 
-| Component | Technology |
-|-----------|------------|
-| Framework | Electron 28+ |
-| UI | React 18 |
-| Language | TypeScript |
-| Styling | Tailwind CSS |
-| Bundler | Vite + electron-builder |
-| IPC | Type-safe communication |
+## When to Use
+
+Use this skill when:
+- [Trigger condition 1]
+- [Trigger condition 2]
+- [Trigger condition 3]
+
+**Do NOT use this skill when:**
+- [Wrong condition 1]
+- [Wrong condition 2]
 
 ---
 
-## Directory Structure
+## Prerequisites
+
+Before using this skill, ensure:
+- [ ] [Prerequisite 1]
+- [ ] [Prerequisite 2]
+- [ ] [Prerequisite 3]
+
+---
+
+## Process
+
+### Phase 1: [Phase Name]
+
+**Goal:** [What this phase achieves]
+
+**Steps:**
+1. [Step 1]
+2. [Step 2]
+3. [Step 3]
+
+**Output:** [What this phase produces]
+
+### Phase 2: [Phase Name]
+
+**Goal:** [What this phase achieves]
+
+**Steps:**
+1. [Step 1]
+2. [Step 2]
+3. [Step 3]
+
+**Output:** [What this phase produces]
+
+### Phase 3: [Phase Name]
+
+**Goal:** [What this phase achieves]
+
+**Steps:**
+1. [Step 1]
+2. [Step 2]
+3. [Step 3]
+
+**Output:** [What this phase produces]
+
+---
+
+## Guidelines
+
+### DO ✅
+- [Guideline 1]
+- [Guideline 2]
+- [Guideline 3]
+
+### DON'T ❌
+- [Anti-pattern 1]
+- [Anti-pattern 2]
+- [Anti-pattern 3]
+
+---
+
+## Common Patterns
+
+### Pattern 1: [Pattern Name]
+
+**When:** [Condition]
+
+**Action:** [What to do]
 
 ```
-project-name/
-├── electron/
-│   ├── main.ts          # Main process
-│   ├── preload.ts       # Preload script
-│   └── ipc/             # IPC handlers
-├── src/
-│   ├── App.tsx
-│   ├── components/
-│   │   ├── TitleBar.tsx # Custom title bar
-│   │   └── ...
-│   └── hooks/
-├── public/
-└── package.json
+[Example code or pseudo-code]
+```
+
+### Pattern 2: [Pattern Name]
+
+**When:** [Condition]
+
+**Action:** [What to do]
+
+```
+[Example code or pseudo-code]
 ```
 
 ---
 
-## Process Model
+## Anti-Patterns (AVOID)
 
-| Process | Role |
-|---------|------|
-| Main | Node.js, system access |
-| Renderer | Chromium, React UI |
-| Preload | Bridge, context isolation |
+### Anti-Pattern 1: [Name]
 
----
+**Problem:** [What goes wrong]
 
-## Key Concepts
+**Instead:** [What to do instead]
 
-| Concept | Purpose |
-|---------|---------|
-| contextBridge | Safe API exposure |
-| ipcMain/ipcRenderer | Process communication |
-| nodeIntegration: false | Security |
-| contextIsolation: true | Security |
+### Anti-Pattern 2: [Name]
+
+**Problem:** [What goes wrong]
+
+**Instead:** [What to do instead]
 
 ---
 
-## Setup Steps
+## Error Handling
 
-1. `npm create vite {{name}} -- --template react-ts`
-2. Install: `npm install -D electron electron-builder vite-plugin-electron`
-3. Create electron/ directory
-4. Configure main process
-5. `npm run electron:dev`
-
----
-
-## Build Targets
-
-| Platform | Output |
-|----------|--------|
-| Windows | NSIS, Portable |
-| macOS | DMG, ZIP |
-| Linux | AppImage, DEB |
+| Error Type | Cause | Solution |
+|------------|-------|----------|
+| [Error 1] | [Cause] | [Solution] |
+| [Error 2] | [Cause] | [Solution] |
+| [Error 3] | [Cause] | [Solution] |
 
 ---
 
-## Best Practices
+## Success Criteria
 
-- Use preload script for main/renderer bridge
-- Type-safe IPC with typed handlers
-- Custom title bar for native feel
-- Handle window state (maximize, minimize)
-- Auto-updates with electron-updater
+Before claiming completion, verify:
+
+- [ ] [Criterion 1]
+- [ ] [Criterion 2]
+- [ ] [Criterion 3]
+- [ ] [Criterion 4]
+- [ ] User request fully addressed
+
+---
+
+## References
+
+- `references/detailed-guide.md` - In-depth documentation
+- `scripts/helper.py` - Automation scripts
+- `assets/template.md` - Template files
+
+---
+
+## Related Skills
+
+- `skills/[related-skill-1]/` - [Why related]
+- `skills/[related-skill-2]/` - [Why related]
+
+---
+
+## Feedback Integration
+
+If this skill was:
+
+**Successful:**
+- Record successful patterns for future reference
+- Note any optimizations discovered
+
+**Unsuccessful:**
+- Document what went wrong
+- Identify what should be tried differently
+- Flag for skill improvement
+
+---
+
+*Skill Template v1.0.0*

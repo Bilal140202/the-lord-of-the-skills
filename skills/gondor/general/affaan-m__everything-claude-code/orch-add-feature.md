@@ -1,36 +1,45 @@
 ---
-description: Orchestrate building a brand-new feature end to end — research, plan, TDD, review, gated commit. Wrapper that kicks off the orch-add-feature skill.
+name: orch-add-feature
+description: Orchestrate building a brand-new feature end to end — research, plan, TDD implementation, review, and gated commit — by delegating each phase to the matching ECC agent. Use when adding a capability that does not exist yet.
+metadata:
+  origin: ECC
 ---
 
-# /orch-add-feature
+# orch-add-feature
 
-Manually launch the **orch-add-feature** orchestrator: a gated
-Research → Plan → TDD → Review → Commit pipeline for net-new capability.
+Actor · action · target: **orch · add · feature**. Thin wrapper over the shared
+engine in [`orch-pipeline`](../orch-pipeline/SKILL.md).
 
-## Usage
+## When to Use
+
+- The user wants a capability that does **not exist yet** ("add", "build",
+  "implement", "support …").
+- It is net-new behavior — not a correction (`orch-fix-defect`) and not an
+  alteration of existing behavior (`orch-change-feature`).
+
+## Operation settings
+
+- **Default size floor:** standard — run Research + Plan unless clearly small.
+- **Phase mask:** 0 → 1 → 2 → 4 → 5 → 6 (skip 3 Scaffold; that is MVP-only).
+- **First move (phase 4):** write *new* failing tests for the new behavior, then
+  implement to green.
+
+## How It Works
+
+1. Run the `orch-pipeline` engine with the settings above.
+2. Classify size first; small / trivial features collapse toward 4 → 5 → 6.
+3. Stop at **Gate 1** (plan approval) and **Gate 2** (pre-commit).
+4. Add `security-reviewer` if the feature touches a security trigger.
+
+> Related: `/feature-dev` is a standalone version of this flow. `orch-add-feature`
+> differs by sharing the `orch-pipeline` engine — the size classifier and the two
+> gates — with the rest of the family, so it right-sizes trivial features to 4 → 5 → 6.
+
+## Example
 
 ```
-/orch-add-feature <what to add>
+orch-add-feature: add OAuth2 login to nws-poller
+→ research existing auth libs → plan task_list  [GATE 1: approve]
+→ TDD each task → code-review (+ security-reviewer: auth path)
+→ commit  [GATE 2: confirm]
 ```
-
-Examples:
-
-```
-/orch-add-feature add OAuth2 login to nws-poller
-/orch-add-feature support CSV export in the dashboard
-```
-
-## What It Does
-
-Invoke the `orch-add-feature` skill with `$ARGUMENTS` as the request. The skill
-(via the shared `orch-pipeline` engine) will:
-
-1. Classify size and state the tier in one line.
-2. Research existing libraries/patterns, then plan a `task_list`. → **GATE 1** (approve plan).
-3. TDD each task (new failing tests → green), then `code-reviewer`
-   (+ `security-reviewer` if a security trigger is touched).
-4. Commit as conventional `feat:` commits. → **GATE 2** (confirm before commit).
-
-Honor both gates — do not write implementation before Gate 1, do not commit before Gate 2.
-
-If `$ARGUMENTS` is empty, ask the user what capability to add.

@@ -1,24 +1,28 @@
-# Fluxo de Trabalho Git
+---
+description: "Git workflow: conventional commits, PR process"
+alwaysApply: true
+---
+# Git Workflow
 
-## Formato de Mensagem de Commit
+## Commit Message Format
 ```
-<tipo>: <descrição>
+<type>: <description>
 
-<corpo opcional>
+<optional body>
 ```
 
-Tipos: feat, fix, refactor, docs, test, chore, perf, ci
+Types: feat, fix, refactor, docs, test, chore, perf, ci
 
-Nota: Atribuição desabilitada globalmente via ~/.claude/settings.json.
+Note: ECC-managed installs set `"includeCoAuthoredBy": false` in `~/.claude/settings.json`, so commits carry no `Co-Authored-By` trailer by default. To keep Claude attribution, set `"includeCoAuthoredBy": true` or configure `attribution`; ECC never overwrites an explicit choice.
 
-## Fluxo de Trabalho de Pull Request
+## Pull Request Workflow
 
-Ao criar PRs:
-1. Analisar o histórico completo de commits (não apenas o último commit)
-2. Usar `git diff [branch-base]...HEAD` para ver todas as alterações
-3. Rascunhar resumo abrangente do PR
-4. Incluir plano de teste com TODOs
-5. Fazer push com a flag `-u` se for uma nova branch
+When creating PRs:
+1. Analyze full commit history (not just latest commit)
+2. Use `git diff [base-branch]...HEAD` to see all changes
+3. Draft comprehensive PR summary
+4. Include test plan with TODOs
+5. Push with `-u` flag if new branch
 
-> Para o processo de desenvolvimento completo (planejamento, TDD, revisão de código) antes de operações git,
-> veja [development-workflow.md](./development-workflow.md).
+> For the full development process (planning, TDD, code review) before git operations,
+> see the development workflow rule.

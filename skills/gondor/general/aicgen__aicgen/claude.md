@@ -30,14 +30,14 @@ This project follows structured coding guidelines organized by category:
 
 Use these slash commands for structured SDLC delivery:
 
-Flow: `/spec` → `/research` → `/plan` → `/build` → `/check` → `/ship`
+Flow: `/acg-spec` → `/acg-research` → `/acg-plan` → `/acg-build` → `/acg-check` → `/acg-ship`
 
-- `/spec` — Capture the full specification for a feature or task before any code is written.
-- `/research` — Analyze the active spec with internal codebase scanning and external web research.
-- `/plan` — Produce a phased, checkpoint-driven implementation plan based on the spec and research findings.
-- `/build` — Execute the next (or a specified) phase of the current implementation plan.
-- `/check` — Verify the current implementation against the active spec — tests, code review, and regression check.
-- `/ship` — Pre-flight wrap-up — verify everything is ready, then draft a PR description.
+- `/acg-spec` — Capture the full specification for a feature or task before any code is written.
+- `/acg-research` — Analyze the active spec with internal codebase scanning and external web research.
+- `/acg-plan` — Produce a phased, checkpoint-driven implementation plan based on the spec and research findings.
+- `/acg-build` — Execute the next (or a specified) phase of the current implementation plan.
+- `/acg-check` — Verify the current implementation against the active spec — tests, code review, and regression check.
+- `/acg-ship` — Pre-flight wrap-up — verify everything is ready, then draft a PR description.
 
 ## Agentic Profile
 
@@ -45,7 +45,7 @@ Flow: `/spec` → `/research` → `/plan` → `/build` → `/check` → `/ship`
 
 Enabled surfaces:
 - Project memory: CLAUDE.md (passive, stable)
-- Slash commands: .claude/commands/*.md (guided, stable)
+- Workflow skills: .claude/skills/acg-*/SKILL.md (guided, stable)
 - Project subagents: .claude/agents/*.md (agentic, stable)
 - Project skills: .claude/skills/*/SKILL.md (agentic, stable)
 - Lifecycle hooks: .claude/settings.json (side-effecting, stable)
