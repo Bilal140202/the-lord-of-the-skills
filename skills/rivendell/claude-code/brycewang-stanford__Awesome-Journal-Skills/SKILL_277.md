@@ -1,6 +1,6 @@
 ---
 name: jde-submission
-description: Use when running the final pre-submission preflight for the Journal of Development Economics (JDE) via Editorial Manager — route selection, single-anonymized review, no-fee policy, replication readiness, language consistency, and route-specific length caps. Final checks; it does not draft content.
+description: Use when running the final pre-submission preflight for the Journal of Development Economics (JDE) via Editorial Manager — route selection, single-anonymized review, USD 50 submission fee, replication readiness, language consistency, and route-specific length caps. Final checks; it does not draft content.
 ---
 
 # Submission Preflight (jde-submission)
@@ -12,13 +12,20 @@ description: Use when running the final pre-submission preflight for the Journal
 - Confirming the chosen route's limits (full-length / short-paper / pre-results) are met
 - Checking the replication package, declarations, and language consistency
 
-## Process facts (verify volatile items on the official page)
+## Process facts (verified 2026-06-20; editors + fees re-verified 2026-06-22; re-confirm volatile items on the official page)
 
-- JDE is published by **Elsevier** and submitted through **Editorial Manager**. It is the **leading field journal in development economics**, edited by Lead Editor **Andrew Foster** (with Dean Karlan among the editors).
-- Review is **single-anonymized** (referees know the author; the author does not know referees) — 待核实 on the live page, but high-confidence. **Do not anonymize** the manuscript as if it were double-blind unless the current guidance says so.
-- **There is no submission fee.** Open access is optional and charged only after acceptance (APC figure 待核实 — confirm on the official open-access page).
+- JDE is published by **Elsevier** and submitted through **Editorial Manager**. It is the **leading field
+  journal in development economics**, edited by Editor-in-Chief **K. Macours**
+  (Paris School of Economics) — re-verified 2026-11-24 (A. Foster is no longer listed as Editor-in-Chief); re-confirm on the ScienceDirect editorial-board page before naming them in a cover letter.
+- Review is **single-anonymized** (referees know the author; the author does not know referees).
+  **Do not anonymize** the manuscript as if it were double-blind unless the current guidance changes.
+- A **USD 50 non-refundable submission fee** applies to original manuscripts (**USD 25** for full-time students;
+  waived for corresponding authors in low- and middle-income economies per the AEA country designation, via a
+  discount code from Elsevier support). Open access is optional and charged only after acceptance; the current
+  APC is **USD 4,400** excluding taxes (as captured 2026-10-17).
 - **Submission cap:** no more than **three papers per author within any 12-month period**.
-- **Replication readiness:** data, programs, and computational details can be requested **at the review stage**, so the package must be ready at submission (see jde-replication-and-data-policy).
+- **Replication readiness:** data, programs, and computational details can be requested **at the review
+  stage**, so the package must be ready at submission (see jde-replication-and-data-policy).
 - **Language:** the manuscript must be in **either American or British English, not a combination**. References may be in **any consistent style** at submission (JDE applies its style at the proof stage), with author-date citations.
 
 ## Route-specific limits
@@ -40,12 +47,13 @@ description: Use when running the final pre-submission preflight for the Journal
 - [ ] Conflict-of-interest, funding, and ethics/IRB disclosures prepared
 - [ ] Confirmed the paper is not under review elsewhere
 - [ ] Within the **three-per-12-months** submission cap
+- [ ] **USD 50 submission fee** budgeted and payment screen re-checked
 
 ### Replication & files
 - [ ] Replication package submission-ready (master script + README + pinned versions + seeds)
 - [ ] Restricted-data access path documented if data cannot be shared
 - [ ] Cover letter (concise: development question, design, headline result, route)
-- [ ] Mendeley Data deposit staged for the accepted stage
+- [ ] Mendeley Data / repository deposit staged for the accepted stage, or restriction explanation ready
 
 ### Content sanity
 - [ ] Abstract states the finding with a magnitude in welfare units (see jde-writing-style)
@@ -68,15 +76,37 @@ description: Use when running the final pre-submission preflight for the Journal
 Hypothetical: a cluster-randomized health-information experiment, sharp single result, draft at 5,400 words with 4 exhibits.
 
 - **Route:** fits the **short-paper** track — under both the 6,000-word and 5-exhibit caps, self-contained, online appendix at ~14 pages (under the 20-page cap, *illustrative*).
-- **Preflight hits:** the manuscript was anonymized as if double-blind — un-anonymize, since review is single-anonymized; the cover letter named a "submission fee budget" — delete it, there is no fee.
+- **Preflight hits:** the manuscript was anonymized as if double-blind — un-anonymize, since review is single-anonymized; the cover letter omitted the USD 50 fee budget — add it before filing.
 - **Go/no-go:** replication package regenerates all 4 exhibits from `run_all`; COI/IRB disclosures attached; within the 3-per-12-months cap → cleared to submit.
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue jde-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 
 - Anonymizing as double-blind when JDE review is single-anonymized
 - Sending a long paper to the short-paper track (it caps words and exhibits)
 - Submitting without a review-ready replication package (it can be requested during review)
-- Mixing US and UK English; budgeting for a submission fee that does not exist
+- Mixing US and UK English; forgetting the USD 50 submission fee
 - Exceeding the three-submissions-per-12-months cap
 
 ## Output format
@@ -87,6 +117,7 @@ Hypothetical: a cluster-randomized health-information experiment, sharp single r
 【Language】consistent US or UK English? [Y/N]
 【Replication package】review-ready? [Y/N]
 【Declarations】COI / funding / ethics prepared? [Y/N]
+【Fee】USD 50 submission fee ready? [Y/N]
 【Submission cap】within 3-per-12-months? [Y/N]
 【Next step】await decision → jde-rebuttal on R&R
 ```

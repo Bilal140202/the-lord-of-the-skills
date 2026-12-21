@@ -29,7 +29,8 @@ relying on them.
   precision, clustering/weighting design effects).
 - **Data policy:** replication package to **POQ's Harvard Dataverse**; **Data Availability Statement**
   in the endmatter; materials archived **before typesetting**.
-- **Fee:** no submission fee stated; any open-access APC handled by OUP after acceptance (待核实).
+- **Fee:** no submission fee stated (consistent as of 2026-06-22); any open-access APC handled by OUP
+  after acceptance — re-verify current charges on the OUP page before submission (待核实).
 
 ## Preflight checklist
 
@@ -54,6 +55,49 @@ relying on them.
 - [ ] **Data Availability Statement** drafted for the endmatter
 - [ ] Ethics / IRB / human-subjects compliance addressed
 - [ ] Figures/tables self-contained and accessible (see `poq-tables-figures`)
+
+## How the editorial office reads your upload
+
+Think of the ScholarOne package as being screened in this order, and stage files so each check
+passes on the first look:
+
+1. **Anonymity sweep** — the anonymized main document is opened first. A name in the running
+   header, an "as we showed (Author 2023)" self-citation, or author initials in tracked-changes
+   metadata sends the package back before any editor reads the abstract. Export a fresh PDF/DOCX
+   and check File → Properties, not just the visible text.
+2. **Type-and-cap check** — the declared submission type is compared against the word count you
+   enter. Count text + notes yourself before upload; an Article-length manuscript declared as a
+   Research Note is returned, not silently retyped.
+3. **Disclosure scan** — the office looks for Appendix A by name. Label it exactly "Appendix A:
+   Disclosure Elements," one block per dataset, response-rate formula named (e.g., AAPOR RR3), so a
+   screener can verify completeness without reading the methods section.
+4. **Endmatter** — Data Availability Statement present, Dataverse plan stated, IRB noted. Missing
+   endmatter is the most common cause of a revise-before-review email.
+
+A package that survives all four screens goes to the editor with no round-trip — often saving two
+weeks of calendar time before first decision.
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue poq-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 

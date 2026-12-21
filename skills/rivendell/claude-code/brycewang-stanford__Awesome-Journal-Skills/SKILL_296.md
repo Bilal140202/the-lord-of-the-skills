@@ -50,8 +50,27 @@ If a claim lacks a row, downgrade the language before submission. ISR reviewers 
 
 ## Reproducibility and the electronic companion
 
-ISR's exact data/code-sharing requirement is **待核实** (described in secondary sources as encouraged, not mandated). Regardless, keep clean scripts/solver inputs that regenerate every exhibit, and use the electronic companion for proofs, full measurement items, and supplementary analyses given the 32-page text / 38-page total caps.
+ISR's source-backed compliance rule is data provenance certification: authors certify rights to use data
+and publish results, and any legal or corporate permissions must be obtained before submission. Regardless,
+keep clean scripts/solver inputs that regenerate every exhibit, and use the electronic companion for
+proofs, full measurement items, and supplementary analyses given the 32-page text / 38-page total caps.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Run the battery, don't just enumerate it. Full map:
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). ISR is empirical IS with strong econometric and experimental work; identification (DiD / IV) for observational claims, randomization inference for experiments.
+
+- **Many outcomes / specifications:** `romano_wolf` (step-down FWER) or
+  `benjamini_hochberg` — report the adjusted threshold.
+- **OVB sensitivity:** `oster_delta` / `sensemakr`.
+- **Inference:** `wild_cluster_bootstrap` (few clusters), `twoway_cluster` / `conley`;
+  multilevel data → cluster at the right level.
+- **Re-fit off one handle:** `audit_result(result_id)` lists the missing checks and the
+  exact `suggest_function` for each.
+- **Exhibits:** `etable` / `did_summary_to_latex` from the handle — no retyped numbers.
+
+Keep the decisive checks in the body and the exhaustive battery in the appendix. See the
+executed chain in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Checklist
 
 - [ ] Empirical: identification strategy executed; assumptions/threats discussed
