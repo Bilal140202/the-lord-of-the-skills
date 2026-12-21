@@ -74,6 +74,8 @@ description: Use when running the final pre-submission preflight for 《中国�
 
 ## 投稿系统操作要点
 
+- 主办：中国社会科学院农村发展研究所（RDI）；现任主编**魏后凯**、编委会主任**张晓山**（2026-06-22 联网复核多源一致；投前以当期版权页 masthead 复核）。
+- 费用：本刊声明**不以任何形式收取审稿费或版面费**（2026-06-22 多源复核一致；官网逐字声明建议投前再确认）。
 - 《中国农村经济》采用在线投稿系统 + 双向匿名评审（具体网址与流程以官网为准）
 - 注册并完善作者信息，确保通讯作者标注准确
 - 选择"研究类型 / 栏目"务必准确（实证 / 理论 / 综述 / 调查）
@@ -105,3 +107,25 @@ description: Use when running the final pre-submission preflight for 《中国�
 - [`templates/manuscript_template.md`](templates/manuscript_template.md) — 标准稿件结构骨架（中英摘要、变量定义表、参考文献格式）
 - [`templates/checklist.md`](templates/checklist.md) — 投稿前 8 类自检清单（格式 / 作者信息 / 摘要 / 结构 / 内容 / 图表 / 文献 / 系统）
 - [`../../resources/external_tools.md`](../../resources/external_tools.md) — 三农数据资源（CFPS / CHFS / CLDS / 农村固定观察点 / 农业农村部统计等）与统计软件包速查
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue china-rural-economy-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
