@@ -33,6 +33,17 @@ JQTE 是数量/技术经济刊，**读者要的是"量多大、占多少、排�
 - 主回归表列数克制，把核心结果放主表，稳健性/异质性进附表
 - 系数表注明标准误类型、显著性符号含义
 
+## 执行桥（StatsPAI / Stata MCP）
+
+表格图形**从拟合结果生成**，不要手抄数字。完整映射见
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md)。《数量经济技术经济研究》偏计量方法与应用；估计量有效性 + 诊断，必要时附模拟证据。
+
+- **表：**`etable`（多列）或 `did_summary_to_latex` 直接从 `result_id` 生成。
+- **图：**`plot_from_result` / `enhanced_event_study_plot` / `event_study_table`，坐标单位与
+  标准误/聚类注记自带。
+- **每个表注**写明估计量与聚类层次，并以可解释单位报告经济量级。
+
+完整“拟合结果 → 图表”链见 [JF 执行 walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md)。
 ## 自检清单
 
 - [ ] 每张主表/图都对应一个可量化的判断

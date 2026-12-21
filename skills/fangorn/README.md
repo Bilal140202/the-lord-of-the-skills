@@ -13,8 +13,8 @@
 
 | Metric | Count |
 |:---|---:|
-| Total artifacts | 708 |
-| Source repositories | 148 |
+| Total artifacts | 893 |
+| Source repositories | 118 |
 | Canonical (⭐) | 15 |
 | Frameworks represented | 8 |
 
@@ -22,11 +22,11 @@
 
 | Framework | Artifacts |
 |:---|---:|
-| claude-code | 304 |
-| general | 206 |
-| antigravity | 156 |
-| cursor | 17 |
-| codex | 10 |
+| claude-code | 515 |
+| general | 225 |
+| antigravity | 110 |
+| cursor | 16 |
+| codex | 12 |
 | roo | 10 |
 | goose | 3 |
 | openhands | 2 |

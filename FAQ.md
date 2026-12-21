@@ -141,7 +141,7 @@ The CLI **auto-detects** install vs kickoff based on your phrasing. `lotr starte
 
 If a kickoff signal is present → kickoff mode. If a compound phrase dominates (score ≥ 2) → install mode. See `is_kickoff_intent()` in `cli/match.py`.
 
-### Q: Does the CLI download all 17,670 skills?
+### Q: Does the CLI download all 26,582 skills?
 
 **A:** No. The CLI downloads `skills/index.json` once (it is cached for an hour) to find the handful of skills that match, then downloads only those from GitHub raw URLs. A normal install is a few files, tens of KB.
 
