@@ -84,7 +84,7 @@ description: Use when deciding which er-* sub-skill to invoke next, or when sequ
 
 ## 与《管理世界》Skills 的差异
 
-如果稿子偏管理学 / 案例 / 实务，使用 [management-world-skills](https://github.com/brycewang-stanford/management-world-skills) 更合适：
+如果稿子偏管理学 / 案例 / 实务，使用 [management-world-skills](https://github.com/brycewang-stanford/awesome-journal-skills/tree/main/Journal-of-Management-World-Skills) 更合适：
 
 - 《经济研究》：理论贡献优先，政策含义偏意义层
 - 《管理世界》：实践契合优先，政策建议偏可操作
@@ -95,3 +95,12 @@ description: Use when deciding which er-* sub-skill to invoke next, or when sequ
 - **不要**让 `er-tables-figures` 在识别策略未立住时就美化表格
 - **不要**让 `er-rebuttal` 在你修订正文之前生成回复信
 - **不要**把 `er-reviewer-lens` 当成投稿后才看的东西——它是投稿前的镜子
+
+## 输出格式
+
+```
+【当前阶段判断】选题 / 写作 / 实证 / 打磨 / 投稿 / 外审回复
+【主要瓶颈】（一句话）
+【建议调用】er-XXX（理由一句话）
+【后续两步】er-XXX → er-XXX
+```

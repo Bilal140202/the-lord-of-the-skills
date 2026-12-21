@@ -21,15 +21,15 @@ transferable implications for the conservation of biological diversity**, not ju
 
 | Situation | Article type | Route to |
 |-----------|--------------|----------|
-| Full empirical study, IMRAD, broad relevance | **Contributed Paper** (~6,000–7,000 words) | normal pipeline below |
-| Focused or preliminary result | **Research Note** (~3,000 words) | normal pipeline, tighter scope |
-| Synthesis of a well-developed literature | **Review** (~7,500–8,000 words) | `conbio-literature-positioning` + `conbio-writing-style` |
-| Forward-looking argument on a conservation issue | **Essay** (~6,000 words) | `conbio-conservation-relevance-and-implications` |
-| Applied tools, policy, or management lessons | **Conservation Practice and Policy** (~5,000 words) | `conbio-study-design` + relevance |
-| Response to a published paper | **Comment** (~2,000 words) | `conbio-literature-positioning` |
+| Full empirical study, IMRAD, broad relevance | **Contributed Paper** (7,000 words in current Wiley listings) | normal pipeline below |
+| Focused or preliminary result | **Research Note** | normal pipeline, tighter scope |
+| Synthesis of a well-developed literature | **Review** | `conbio-literature-positioning` + `conbio-writing-style` |
+| Forward-looking argument on a conservation issue | **Essay** | `conbio-conservation-relevance-and-implications` |
+| Applied tools, policy, or management lessons | **Conservation Practice and Policy** | `conbio-study-design` + relevance |
+| Response to a published paper | **Comment** | `conbio-literature-positioning` |
 
-> Word caps drift between Style Guide versions — confirm the current per-type limits on the live
-> Instructions for Authors page (see `resources/official-source-map.md`, marked 待核实).
+> Use the live Instructions for Authors page for upload-week per-type limits and article-type
+> availability (see `resources/official-source-map.md`).
 
 ## Routing map (stage → skill)
 
@@ -55,11 +55,42 @@ submission → revision-and-rebuttal`
 
 Iterate: most papers loop design ↔ analysis ↔ relevance several times before writing-style.
 
+## Disambiguating the article type (common confusions)
+
+The first question decides the whole route, so resolve these edge cases before dispatching:
+
+- **Contributed Paper vs. Research Note** — if the study answers one focused question or reports a
+  preliminary result, route to Note and hold its scope tight; do not pad it toward the ~7,000-word
+  Contributed-Paper benchmark just to look complete.
+- **Contributed Paper vs. Essay** — if the contribution is a *forward-looking argument* grounded in
+  existing evidence rather than a new dataset, it is an Essay; send it to
+  `conbio-conservation-relevance-and-implications` to sharpen the thesis.
+- **Contributed Paper vs. Conservation Practice and Policy** — an applied tool, management lesson, or
+  policy analysis fits Practice and Policy; lead with `conbio-study-design` plus relevance.
+- **Review vs. everything else** — only route to Review when the literature is well-developed enough to
+  synthesize; a thin literature is an Essay or an empirical paper, not a Review.
+
+Registered Reports (where offered) must be chosen while the design is still *prospective* — route to
+`conbio-review-process` early so Stage 1 can be submitted before data exist.
+
+## Reading the iteration loops
+
+The default order is a spine, not a straight line. Two loops recur and the router should expect them:
+
+- **Design ↔ analysis ↔ relevance** — if the analysis cannot support an actionable so-what, loop back to
+  `conbio-study-design` before writing, not after a reviewer flags it.
+- **Relevance ↔ topic-selection** — if the actionability sentence will not complete honestly, the fit
+  problem is upstream; re-open `conbio-topic-selection` rather than over-claiming in the Discussion.
+
+Only advance to `conbio-writing-style` once these loops have converged; polishing prose around an
+unresolved fit problem wastes the pass.
+
 ## Anti-patterns
 
 - Treating a sound-but-inconsequential study as publishable — the journal demands conservation relevance
 - Forcing every study into one statistical template (match design to the ecological question)
 - Padding a Research Note into a Contributed Paper, or vice versa
+- Polishing writing-style before the design ↔ relevance loop has converged
 - Leaving the data/code archive until acceptance instead of building it as you go
 
 
@@ -70,7 +101,9 @@ Treat this skill as an executable review pass, not a prose hint. First lock the 
 - **Do the pass:** Run the pack as a sequence: fit gate, evidence gate, writing gate, source-map gate, and final output contract; stop when a gate lacks evidence.
 - **Return a ledger:** give `claim / evidence / risk / manuscript location` rows, so the next agent can edit rather than rediscover the issue.
 - **Sibling guard:** compare against Biological Conservation for applied conservation breadth, Global Change Biology for climate/ecosystem process, Ecology Letters for theory-forward ecology; if a sibling owns the contribution, recommend re-routing before polishing format.
-- **Stop condition:** do not give submission-ready advice until the pack's `resources/official-source-map.md` has been checked for volatile rules and the manuscript has one concrete fix for the largest venue-specific risk.
+- **Submission-ready gate:** do not give final advice until the pack's
+  `resources/official-source-map.md` has been checked for upload-week rules and the manuscript has one
+  concrete fix for the largest venue-specific risk.
 
 ## Output format
 

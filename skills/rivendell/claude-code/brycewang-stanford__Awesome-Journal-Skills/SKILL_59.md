@@ -31,7 +31,7 @@ self-references. Verify volatile specifics on the official page before relying o
 - **ORCID:** required for the **corresponding author**.
 - **Data:** **none at initial submission**; requested at **conditional acceptance**; verified by IO
   staff before final acceptance; **Data Availability Statement** before the reference list.
-- **Fee:** no submission fee stated (待核实; confirm any post-acceptance OA APC).
+- **Fee:** no submission fee (verified 2026-06-22). Hybrid Cambridge journal; post-acceptance Gold OA is optional — Cambridge 2026 standard APC **£2,610 / US $3,655** plus tax, often covered by institutional agreements or waivers (re-verify the current rate before submission).
 
 ## Preflight checklist
 
@@ -81,6 +81,28 @@ prose-trimming alone: move one robustness table and the balance table into suppl
 the ~20-page norm). The clean-room pass then catches "as we showed in Author 2021" — a first-person
 self-reference — rewritten in the third person. Only then does it go to Editorial Manager. Confirm every
 numeric cap and the current portal against the journal's current submission guidelines before relying on them.
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue io-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 

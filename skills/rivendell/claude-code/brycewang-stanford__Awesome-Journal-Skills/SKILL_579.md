@@ -17,8 +17,8 @@ volatile specifics on the official page before relying on them.
 
 ## Process facts (verify volatile items on the official page)
 
-- **Sponsor / publisher:** PIIRS, Princeton University / **Johns Hopkins University Press** (Cambridge
-  through 2022 — 待核实 on current publisher of record).
+- **Sponsor / publisher:** PIIRS, Princeton University / **Johns Hopkins University Press** (publisher
+  from **Vol. 75 / 2023**; Cambridge through Vol. 74 / 2022).
 - **Portal:** **ScholarOne** (`mc.manuscriptcentral.com/wp`).
 - **Review model:** **triple-blind** — anonymize the manuscript; author anonymity is preserved through
   the editorial decision.
@@ -54,6 +54,28 @@ volatile specifics on the official page before relying on them.
       elsewhere (a print working paper or an author's own-site paper is generally OK)
 - [ ] Quantitative data: replication package planned for the **World Politics Dataverse** at acceptance
       (see `wp-transparency-and-data-policy`)
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue wp-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 

@@ -20,7 +20,7 @@ Format facts that shape the writing:
 
 - **Abstract must not exceed 250 words** — concise and factual; state the contribution and the main result, not just the topic.
 - **References:** no strict style is imposed at submission as long as it is **consistent**; the published style is **elsarticle-num**. (Avoid mixing styles.)
-- **Generative-AI use** must be disclosed in a section titled *"Declaration of generative AI and AI-assisted technologies in the manuscript preparation process,"* placed **before the reference list** (basic grammar/spell tools exempt) — keep the prose your own and the declaration accurate.
+- **Generative-AI use** must be disclosed in a section titled *"Declaration of generative AI and AI-assisted technologies..."* (待核实 — Elsevier uses both "...in the writing process" and "...in the manuscript preparation process"; copy the exact heading from the live Guide for Authors), placed **before the reference list** (basic grammar/spell tools exempt) — keep the prose your own and the declaration accurate.
 - This is a **late-stage** skill: polish only once theorems, assumptions, and (if any) experiments are settled.
 
 ## The introduction arc (GEB template)
@@ -37,6 +37,19 @@ Format facts that shape the writing:
 - Open with the setting and the question, then **state the main result** — the theorem, the mechanism, or the experimental finding.
 - Name the advance ("we characterize", "we prove existence", "we show equilibrium play converges to ...").
 - No throat-clearing; a game theorist should know what you proved from the abstract alone. Keep it under the 250-word cap.
+
+## Two prose lanes: theory and experiment
+
+GEB publishes both proofs and lab evidence, and each lane has its own exposition discipline:
+
+- **Theory lane** — theorems are the spine. Each formal environment gets a paragraph of interpretation before the formalism; each proof gets a one-sentence "idea of proof" before the argument; every assumption a theorem invokes is stated, not buried in a footnote — GEB referees audit assumption-to-result traceability.
+- **Experimental lane** — hypotheses come from the game's equilibrium (or behavioral) predictions and are stated *before* the design; the design section reads chronologically (subjects, matching, rounds, payment); results sentences pair the effect's direction with the theoretical benchmark ("play converges toward the risk-dominant profile"), not statistics alone.
+- Papers combining both lanes should let the theory section stand alone: the prediction must be graspable without the data section, and vice versa.
+
+## Micro-rewrite: an opening sentence
+
+- *Before:* "In this paper we consider a model in which n agents interact repeatedly under incomplete information and study its equilibria." — announces a model, promises nothing.
+- *After:* "We show that in repeated interactions with incomplete information, reputation effects select a unique equilibrium payoff — resolving a multiplicity that folk-theorem arguments cannot break." — states the result, names the obstacle, and tells a game theorist why to read on.
 
 ## Sentence-level craft
 

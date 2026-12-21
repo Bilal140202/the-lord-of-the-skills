@@ -11,7 +11,7 @@ This is the router. It does not replace any specialized skill; it tells you **wh
 
 Default assumption: unless told otherwise, the target is **Production and Operations Management (POM)** — the flagship journal of the Production and Operations Management Society (POMS), published by SAGE since January 2024 (previously Wiley-Blackwell), ISSN 1059-1478, twelve issues per year, founded and edited by Kalyan Singhal (University of Baltimore). POM accepts the **full breadth of operations management** — analytical/mathematical modeling, empirical OM, behavioral/experimental OM, and operations data science — and routes every paper to one of many named **Departments** (Behavioral Operations, Supply Chain Management, Healthcare Operations, Sustainable Operations, Operations Management Data Analytics, plus interface departments). The non-negotiable bar: the work must be of **significant interest to practicing operations managers** *and* make a **substantial contribution to knowledge and practice**, executed rigorously by whatever method fits.
 
-> Editor titles vary across sources (Subodha Kumar is listed as Co-/Deputy Editor-in-Chief); the department roster and Department Editors rotate. Verify the live masthead and departments at poms.org/journal. Submission fee and any data-deposit mandate are **待核实** — see `resources/official-source-map.md`.
+> Editors (verified 2026-06-22 via POMS / SAGE): **Kalyan Singhal** is founder & Editor-in-Chief and **Subodha Kumar** is Co-Editor-in-Chief; the department roster and Department Editors rotate. Verify the live masthead and departments at poms.org/journal. POM is hybrid open access on SAGE; the optional Sage Choice/open-access APC and any data-deposit mandate are **待核实** — see `resources/official-source-map.md`.
 
 ## When to trigger
 
@@ -61,6 +61,50 @@ Default assumption: unless told otherwise, the target is **Production and Operat
 - "Reviewer says insight is not relevant to practice" → `pom-contribution-framing`
 - "I am 6 pages over the 32-page cap" → `pom-writing-style` (move proofs to the e-companion)
 - "I was rejected — can I resubmit to another department?" → `pom-review-process` (almost never)
+
+## Routing snapshot template
+
+Fill this snapshot at every planning checkpoint; it makes the current stage, the department route, and the hard constraints visible before you invoke the next skill.
+
+```text
+POM MANUSCRIPT ROUTING SNAPSHOT — fill in before invoking the next pom-* skill
+==============================================================================
+Working title ...........: <concise, descriptive, <= 25 words>
+Method track ............: [ ] analytical/mathematical model   [ ] empirical OM
+                           [ ] behavioral/experimental         [ ] operations data science
+Target Department .......: <e.g., Supply Chain Management / Behavioral Operations /
+                            Healthcare Operations / Sustainable Operations /
+                            Operations Management Data Analytics / interface dept.>
+                            (verify live roster at poms.org/journal before submitting)
+Operations decision .....: <who decides what, under which constraints>
+Managerial lever ........: <what a practicing operations manager does differently>
+------------------------------------------------------------------------------
+STAGE GATES — mark exactly one CURRENT; earlier gates must be DONE
+  1. [ ] Question, POM fit, department locked .......... pom-topic-selection
+  2. [ ] Mechanism / propositions or hypotheses built ... pom-theory-development
+  3. [ ] Department's prior OM literature engaged ....... pom-literature-positioning
+  4. [ ] Method matched to the question ................. pom-methods
+  5. [ ] Proofs/numerics or identification/robustness ... pom-data-analysis
+  6. [ ] Knowledge + practice contribution framed ....... pom-contribution-framing
+  7. [ ] Exhibits finalized ............................. pom-tables-figures
+  8. [ ] Prose polished; page cap enforced .............. pom-writing-style
+  9. [ ] ScholarOne preflight cleared ................... pom-submission
+ 10. [ ] Decision letter interpreted .................... pom-review-process
+ 11. [ ] R&R response drafted after revising ............ pom-rebuttal
+------------------------------------------------------------------------------
+HARD CONSTRAINTS — all must hold before gate 9
+ [ ] Main document within 32 pages incl. abstract, exhibits, appendices, refs
+ [ ] Overflow (proofs, derivations, extended robustness) -> e-companion file
+ [ ] Double-blind: identity scrubbed from files, metadata, self-citations
+ [ ] Same-data / related prior work listed for the cover-letter disclosure
+ [ ] Not a barred resubmission (no prior POM rejection without invitation)
+ Portal: ScholarOne — mc.manuscriptcentral.com/poms
+------------------------------------------------------------------------------
+PRACTICE GATE — POM's non-negotiable bar
+ Significant interest to practicing operations managers ....: yes / not yet
+ Substantial contribution to knowledge AND practice ........: yes / not yet
+ If either reads "not yet", route to pom-contribution-framing before polish.
+```
 
 ## Difference vs. M&SOM / Management Science / JOM stacks
 
