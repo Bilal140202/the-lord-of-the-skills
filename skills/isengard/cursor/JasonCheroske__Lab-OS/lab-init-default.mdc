@@ -5,8 +5,8 @@ alwaysApply: true
 
 # Default Setup Skill
 
-When the user asks to bootstrap, initialize, or set up this lab (including `/lab-init`), prefer the `lab-init` project skill first.
-For non-Cursor setup, use the `lab-os` CLI: `npx lab-os@latest init --target <path>`.
+When the user asks to bootstrap, initialize, or set up the repository (including `/lab-init`), prefer the `lab-init` project skill first.
+For non-Cursor setup, prefer the canonical commands `npm run lab:init` and `npm run lab:verify`.
 
 Trigger phrases include:
 - `/lab-init`

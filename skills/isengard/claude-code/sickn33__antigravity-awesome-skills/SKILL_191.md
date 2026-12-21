@@ -18,7 +18,7 @@ Automate HelpDesk ticketing operations through Composio's HelpDesk toolkit via R
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Verify the client’s current MCP authentication flow and account permissions; adding an endpoint alone does not establish an authenticated HelpDesk connection.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -167,7 +167,7 @@ Backward pagination:
 | List custom fields | HELPDESK_LIST_CUSTOM_FIELDS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the HelpDesk connection in Rube MCP to find support tickets and manage ticket views. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
