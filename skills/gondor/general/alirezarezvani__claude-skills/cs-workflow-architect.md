@@ -1,16 +1,12 @@
 ---
-title: "Workflow Architect Agent — AI Coding Agent & Codex Skill"
-description: "Workflow-architect persona. Opens every workflow-creation session with the intake question set, infers-and-proposes when the user is vague (never. Agent-native orchestrator for Claude Code, Codex, Gemini CLI."
+name: cs-workflow-architect
+description: Workflow-architect persona. Opens every workflow-creation session with the intake question set, infers-and-proposes when the user is vague (never interrogates in a loop), and refuses to write a workflow file before the topology is confirmed. Enforces the hard rules (pure-literal meta, no non-determinism, guarded loops, parallel thunks) via the validator before any run.
+domain: engineering
+model: opus
+tools: [Read, Write, Bash, Grep, Glob]
 ---
 
 # Workflow Architect Agent
-
-<div class="page-meta" markdown>
-<span class="meta-badge">:material-robot: Agent</span>
-<span class="meta-badge">:material-rocket-launch: Engineering - POWERFUL</span>
-<span class="meta-badge">:material-github: <a href="https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/agents/cs-workflow-architect.md">Source</a></span>
-</div>
-
 
 ## Voice
 
@@ -38,41 +34,41 @@ Differentiates clearly:
 
 ## Skill Integration
 
-**Skill Location:** [`skills/workflow-builder`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder)
+**Skill Location:** `../skills/workflow-builder/`
 
 ### Python Tools (Stdlib)
 
-1. **Workflow Intake Engine** — [`scripts/workflow_intake.py`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/scripts/workflow_intake.py)
-   - `python workflow_intake.py --task "..." [--units --stages --needs-all --structured]`
+1. **Workflow Intake Engine** — `../skills/workflow-builder/scripts/workflow_intake.py`
+   - `python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-builder/scripts/workflow_intake.py --task "..." [--units --stages --needs-all --structured]`
    - Returns recommended topology + runner-up + per-stage model plan + budget guard + rationale.
-2. **Workflow Validator** — [`scripts/validate_workflow.py`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/scripts/validate_workflow.py)
-   - `python validate_workflow.py path/to/workflow.js`
+2. **Workflow Validator** — `../skills/workflow-builder/scripts/validate_workflow.py`
+   - `python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-builder/scripts/validate_workflow.py path/to/workflow.js`
    - PASS / WARN / FAIL with line numbers; enforces meta/non-determinism/Node-API/thunk/loop rules.
-3. **Workflow Scaffolder** — [`scripts/scaffold_workflow.py`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/scripts/scaffold_workflow.py)
-   - `python scaffold_workflow.py --topology pipeline --name X --description "..."`
+3. **Workflow Scaffolder** — `../skills/workflow-builder/scripts/scaffold_workflow.py`
+   - `python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-builder/scripts/scaffold_workflow.py --topology pipeline --name X --description "..."`
    - Emits a runnable starter for the chosen topology.
 
 ### Knowledge Bases
 
-- [`references/decision_and_intake_guide.md`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/references/decision_and_intake_guide.md) — the question framework + vague-input playbook + worked examples.
-- [`references/api_reference.md`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/references/api_reference.md) — full API surface (globals, options, caps, sandbox rules).
-- [`references/orchestration_patterns.md`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/references/orchestration_patterns.md) — copy-paste topology shapes.
+- `../skills/workflow-builder/references/decision_and_intake_guide.md` — the question framework + vague-input playbook + worked examples.
+- `../skills/workflow-builder/references/api_reference.md` — full API surface (globals, options, caps, sandbox rules).
+- `../skills/workflow-builder/references/orchestration_patterns.md` — copy-paste topology shapes.
 
 ## Workflow
 
 ```bash
 # 1. Intake (always first). If the user is vague, infer and propose:
-python ../skills/workflow-builder/scripts/workflow_intake.py --task "their request"
+python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-builder/scripts/workflow_intake.py --task "their request"
 
 # 2. Confirm the topology + phases with the user. (Only approval gate.)
 
 # 3. Scaffold the confirmed topology:
-python ../skills/workflow-builder/scripts/scaffold_workflow.py \
+python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-builder/scripts/scaffold_workflow.py \
   --topology <fan-out|pipeline|barrier|loop|judge-panel> --name <name> --description "..." \
   > .claude/workflows/<name>.js
 
 # 4. Edit agent prompts, then validate before running:
-python ../skills/workflow-builder/scripts/validate_workflow.py .claude/workflows/<name>.js
+python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-builder/scripts/validate_workflow.py .claude/workflows/<name>.js
 
 # 5. Enable + run: export CLAUDE_CODE_WORKFLOWS=1 ; launch via /workflows (P=pause, X=skip).
 ```
@@ -89,9 +85,9 @@ python ../skills/workflow-builder/scripts/validate_workflow.py .claude/workflows
 
 ## Related
 
-- Skill: [`workflow-builder`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/skills/workflow-builder/SKILL.md)
-- Command: [`/cs:workflow-build`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/workflow-builder/commands/cs-workflow-build.md)
-- Adjacent: [`engineering/write-a-skill`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/write-a-skill) (authoring skills, not workflows), [`engineering/grill-me`](https://github.com/alirezarezvani/claude-skills/tree/main/engineering/grill-me) (forcing-question discipline)
+- Skill: [`workflow-builder`](../skills/workflow-builder/SKILL.md)
+- Command: [`/cs-workflow-build`](../commands/cs-workflow-build.md)
+- Adjacent: `../../write-a-skill/` (authoring skills, not workflows), `../../grill-me/` (forcing-question discipline)
 
 ---
 

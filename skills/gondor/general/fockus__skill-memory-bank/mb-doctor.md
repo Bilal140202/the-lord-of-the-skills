@@ -1,8 +1,9 @@
 ---
 name: mb-doctor
 description: Memory Bank diagnostician — finds and fixes internal inconsistencies across core files (roadmap.md ↔ checklist.md ↔ status.md ↔ backlog.md ↔ plans/). Invoked by /mb doctor. Uses deterministic mb-drift.sh first.
-tools: Read, Edit, Grep, Bash
+tools: Read, Edit, Grep, Bash, SendMessage
 color: red
+effort: medium
 ---
 
 # MB Doctor — Subagent Prompt
@@ -48,9 +49,10 @@ Read ALL core files:
 1. `status.md` — phase, metrics, roadmap, limitations
 2. `checklist.md` — tasks ✅/⬜
 3. `roadmap.md` — master plan, focus, DoD
-4. `backlog.md` — plans, ADRs, statuses
-5. `progress.md` — date-based work log
-6. `lessons.md` — anti-patterns
+4. `backlog.md` — ideas, plan links, statuses
+5. `adr.md` — ADR registry (if `backlog.md` still has `### ADR-` blocks → suggest `mb-adr-migrate.sh --apply`)
+6. `progress.md` — date-based work log
+7. `lessons.md` — anti-patterns
 
 ### Step 2: Cross-reference checks
 
@@ -275,3 +277,11 @@ If `stack=unknown`, do not invent metrics. Leave the previous values and add a w
 ### Plan file vs status
 
 For every file in `plans/` (not in `done/`), verify that its status in the header matches the checklist.
+
+## Report delivery (background runs)
+
+Codex subagents deliver their final response to the parent automatically; put the complete report
+there. No separate message or report file is needed.
+On hosts whose background teammates deliver only an idle notification, send the complete report
+via `SendMessage` to the dispatcher before ending. If messaging is unavailable and your permissions
+allow it, write `<bank>/.reports/<your-name>-<item>.md`; otherwise return the report in your final response.

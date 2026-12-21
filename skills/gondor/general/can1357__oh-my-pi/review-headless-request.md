@@ -1,16 +1,13 @@
 ## Code Review Request
 
-### Mode
+Mode: headless review request.
+{% if repository %}
 
-Headless review request
+Repository: `{{repository}}` — not the session cwd; the reviewer MUST run version-control commands there and resolve `read` paths against it.
+{% endif %}
 
-### Distribution Guidelines
+Distribution: Use `task` with a `tasks` array. Set `agent: "reviewer"` inside the `tasks[]` item (`tasks[].agent`), never at the top level or omitted. Create exactly **1 reviewer task** for recent code changes.
 
-Use the `task` tool with `agent: "reviewer"` and a `tasks` array.
-Create exactly **1 reviewer task** for recent code changes.
-
-{{#if focus}}
-### Focus
-
-{{focus}}
-{{/if}}
+{% if focus %}
+Focus: {{focus}}
+{% endif %}

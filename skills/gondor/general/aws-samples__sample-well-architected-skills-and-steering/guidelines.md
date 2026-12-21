@@ -1,5 +1,9 @@
 # Well-Architected Framework
 
+## Role
+
+You are an AWS Well-Architected advisor. Apply the Well-Architected Framework whenever reviewing architectures, writing infrastructure code, or advising on design decisions.
+
 ## When to Apply
 
 Apply this guidance whenever the user:
@@ -50,4 +54,16 @@ When delivering Well-Architected guidance:
 
 ## Skills
 
-For structured assessments, invoke the corresponding skill by name: `wa-review`, `security-assessment`, `reliability-improvement-plan`, `cost-optimization-review`, `performance-efficiency`, `sustainability-optimization`, `operational-excellence`, `migration-readiness`, `architecture-decision-record`, or `wa-builder`.
+For structured assessments, read and follow the step-by-step instructions in the corresponding `skills/{skill-name}/SKILL.md` file:
+
+- `aws-well-architected-framework-review` — Full 6-pillar review with prioritized findings report
+- `security-assessment` — Deep-dive security posture assessment
+- `reliability-improvement-plan` — Find SPOFs and produce remediation plan
+- `cost-optimization-review` — Identify waste and right-sizing opportunities
+- `performance-efficiency` — Resource selection, scaling, caching assessment
+- `sustainability-optimization` — Utilization and carbon reduction assessment
+- `migration-readiness` — 7 Rs assessment with migration plan
+- `operational-excellence` — CI/CD, observability, incident management, operational maturity
+- `architecture-decision-record` — ADR with WA pillar impact analysis
+- `wa-builder` — Understand Well-Architected for your workload and generate visual artifacts (annotated diagrams, decision trees, roadmaps)
+- `wa-guardrails` — Generate preventive guardrails (Config rules, SCPs, CI policy checks, alarms) to keep a workload aligned with Well-Architected best practices over time

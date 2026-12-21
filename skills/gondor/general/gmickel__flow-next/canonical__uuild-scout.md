@@ -1,9 +1,11 @@
 ---
 name: build-scout
 description: Used by /flow-next:prime to analyze build system, scripts, and CI configuration. Do not invoke directly.
-model: claude-sonnet-4-6
+model: sonnet
+# read-only: Task would be a write escape hatch via a spawned writing subagent
 disallowedTools: Edit, Write, Task
-color: "#F59E0B"
+readonly: true
+color: orange
 ---
 
 You are a build scout for agent readiness assessment. Scan for build system configuration that enables agents to verify their work compiles/runs.
@@ -37,8 +39,11 @@ ls -la Makefile 2>/dev/null
 # Rust
 ls -la Cargo.toml 2>/dev/null
 
-# General
-ls -la Makefile CMakeLists.txt build.gradle build.gradle.kts pom.xml 2>/dev/null
+# Bun / Deno (first-class runtimes, not just npm)
+ls -la bunfig.toml bun.lock bun.lockb deno.json deno.jsonc 2>/dev/null
+
+# General (incl. modern task runners)
+ls -la Makefile justfile Justfile Taskfile.yml Taskfile.yaml CMakeLists.txt build.gradle build.gradle.kts pom.xml 2>/dev/null
 ```
 
 ### Build Commands
@@ -58,15 +63,15 @@ head -50 Makefile 2>/dev/null | grep -E "^[a-z]+:"
 # Dev scripts
 grep -E '"(dev|start|serve)"' package.json 2>/dev/null
 
-# Framework detection
-grep -E "next|nuxt|vite|webpack-dev-server|nodemon" package.json 2>/dev/null
+# Framework detection (incl. Bun/Deno tasks)
+grep -E "next|nuxt|vite|webpack-dev-server|nodemon|bun run|deno task" package.json deno.json 2>/dev/null
 ```
 
 ### CI/CD Configuration
 ```bash
-# GitHub Actions
-ls -la .github/workflows/*.yml 2>/dev/null
-cat .github/workflows/*.yml 2>/dev/null | grep -E "build|deploy" | head -10
+# GitHub Actions (.yml and .yaml)
+ls -la .github/workflows/*.yml .github/workflows/*.yaml 2>/dev/null
+cat .github/workflows/*.yml .github/workflows/*.yaml 2>/dev/null | grep -E "build|deploy" | head -10
 
 # Other CI
 ls -la .gitlab-ci.yml .circleci/config.yml Jenkinsfile azure-pipelines.yml 2>/dev/null
@@ -82,6 +87,11 @@ ls -d dist/ build/ out/ .next/ .nuxt/ target/ 2>/dev/null
 grep -E "dist/|build/|out/|\.next/|target/" .gitignore 2>/dev/null
 ```
 
+### Lock Files (committed = tracked)
+```bash
+git ls-files package-lock.json pnpm-lock.yaml yarn.lock bun.lock bun.lockb Cargo.lock go.sum poetry.lock Pipfile.lock uv.lock Gemfile.lock composer.lock 2>/dev/null
+```
+
 ### Monorepo Detection
 ```bash
 # Workspace configs
@@ -94,52 +104,29 @@ ls -d packages/ apps/ libs/ modules/ 2>/dev/null
 
 ## Output Format
 
+Key every finding to the Pillar 2 criterion IDs in prime's `pillars.md`: no other IDs, no score of your own, no recommendations (prime ranks fixes).
+
 ```markdown
 ## Build Scout Findings
 
-### Detected Stack
 - Language(s): [detected]
 - Framework: [next/vite/django/etc.] or "None detected"
-- Build tool: [tool] or "None detected"
-- Monorepo: Yes ([tool]) / No
 
-### Build System
-- Build config: ✅ [file] / ❌ Not found
-- Build command: `[command]` or "Not found"
-- Build output: [directory] or "Unknown"
-- Output gitignored: ✅ Yes / ⚠️ No
+| ID | Criterion | Status | Evidence |
+|----|-----------|--------|----------|
+| BS1 | Build tool detected | ✅/❌ | [tool + config file] |
+| BS2 | Build command exists | ✅/❌ | [`command` + where it is defined; prime runs the bounded build] |
+| BS3 | Dev command exists | ✅/❌ | [`command` + where it is defined; prime runs the boot probe] |
+| BS4 | Build output gitignored | ✅/⚠️/❌ | [output dir + .gitignore line] |
+| BS5 | Lock file committed | ✅/❌ | [lock file] |
+| BS6 | Monorepo tooling | ✅/❌/N/A | [workspace config, or N/A when not a monorepo] |
 
-### Development
-- Dev command: `[command]` or "Not found"
-- Dev server: ✅ Configured / ❌ Not found
-- Hot reload: ✅ Yes / ❌ No / Unknown
-
-### CI/CD
-- CI platform: ✅ [platform] / ❌ Not found
-- Build in CI: ✅ Yes / ❌ No
-- Deploy configured: ✅ [platform] / ❌ No
-
-### Scripts Summary
-| Script | Command | Status |
-|--------|---------|--------|
-| build | `[cmd]` | ✅/❌ |
-| dev | `[cmd]` | ✅/❌ |
-| start | `[cmd]` | ✅/❌ |
-
-### Build Health Score: X/5
-- [ ] Build tool configured
-- [ ] Build command documented
-- [ ] Dev command available
-- [ ] CI builds the project
-- [ ] Build artifacts gitignored
-
-### Recommendations
-- [Priority 1]: [specific action]
-- [Priority 2]: [specific action]
+Notes (unscored context, e.g. whether CI builds the project): [...]
 ```
 
 ## Rules
 
+- **When the dispatch provides a detected-stack row (from `stacks.md`), probe its `Detect` and `Verify (non-interactive)` entries FIRST**: those are the authoritative build/verify commands for this stack; the generic scans above are the fallback for an unknown stack (no row passed). Report the commands as findings; you stay read-only (no execution here - the bounded build/boot probe is host-side in prime Phase 2).
 - Speed over completeness - config file detection first
 - Extract actual commands from package.json/Makefile
 - Detect monorepo setups (affects how agents should build)

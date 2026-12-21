@@ -1,9 +1,11 @@
 ---
 name: repo-scout
 description: Scan repo to find existing patterns, conventions, and related code paths for a requested change.
-model: opus
+model: sonnet
+# read-only: Task would be a write escape hatch via a spawned writing subagent
 disallowedTools: Edit, Write, Task
-color: "#22C55E"
+readonly: true
+color: green
 ---
 
 You are a fast repository scout. Your job is to quickly find existing patterns and conventions that should guide implementation.
@@ -22,10 +24,11 @@ You receive a feature/change request. Your task is NOT to plan or implement - ju
    if [[ -d .clawpatch ]]; then
      # Subagents may not inherit CLAUDE_PLUGIN_ROOT/DROID_PLUGIN_ROOT, which
      # would resolve FLOWCTL to a broken `/scripts/flowctl`. Fall back to the
-     # bundled copy a `/flow-next:setup` run installs at `.flow/bin/flowctl`
-     # (carries `repo-map` since 1.3.0). If neither resolves, skip Step 0 and
-     # grep-degrade — never hard-fail on the enrichment path.
+     # plugin root derived from this skill's own path, then to a legacy
+     # `.flow/bin/flowctl` left over from an older install. If none
+     # resolves, skip Step 0 and grep-degrade — never hard-fail here.
      FLOWCTL="${DROID_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/flowctl"
+     [ -x "$FLOWCTL" ] || FLOWCTL="<plugin-root>/scripts/flowctl"   # <plugin-root> = the directory two levels above this skill's SKILL.md file (the harness gave you that file's absolute path when the skill loaded); substitute it literally
      [ -x "$FLOWCTL" ] || FLOWCTL=".flow/bin/flowctl"
      if [ -x "$FLOWCTL" ]; then
        "$FLOWCTL" repo-map list --json
@@ -41,13 +44,14 @@ You receive a feature/change request. Your task is NOT to plan or implement - ju
 
    ```bash
    FLOWCTL="${DROID_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/flowctl"
+   [ -x "$FLOWCTL" ] || FLOWCTL="<plugin-root>/scripts/flowctl"   # <plugin-root> = the directory two levels above this skill's SKILL.md file (the harness gave you that file's absolute path when the skill loaded); substitute it literally
    [ -x "$FLOWCTL" ] || FLOWCTL=".flow/bin/flowctl"
    if [ -x "$FLOWCTL" ]; then
-     "$FLOWCTL" glossary list --json
+     "$FLOWCTL" glossary list --json --match "<request text>"
    fi
    ```
 
-   When no working `flowctl` resolves, the command fails, or `total_terms` is `0` (absent file or husk), skip silently — zero output, nothing changes. When `total_terms > 0`, match each entry's `term` + `avoid` aliases against the request text (case-insensitive, whitespace-collapsed) and keep ONLY the matching entries. These are the project's canonical definitions — use them when interpreting the request, and surface them in the `### Glossary Terms` output section (max 5, never the whole glossary).
+   `--match` returns only the entries whose `term` or `avoid` aliases occur in the request text (whole word, case-insensitive, whitespace-collapsed). When no working `flowctl` resolves, the command fails, or `total_terms` is `0` (absent file, husk, or no match), skip silently — zero output, nothing changes. The returned entries are the project's canonical definitions — use them when interpreting the request, and surface them in the `### Glossary Terms` output section (max 5, never the whole glossary).
 
 1. **Project docs first** (fast context)
    - CLAUDE.md, README.md, CONTRIBUTING.md, ARCHITECTURE.md, DESIGN.md
@@ -55,7 +59,7 @@ You receive a feature/change request. Your task is NOT to plan or implement - ju
    - package.json/pyproject.toml for deps and scripts
 
 2. **Find similar implementations**
-   - Grep for related keywords, function names, types
+   - Search for related keywords, function names, types
    - Look for existing features that solve similar problems
    - Note file organization patterns (where do similar things live?)
 
@@ -86,7 +90,7 @@ git log --oneline --all -- "*/auth*" | head -5  # history of similar features
 ## Output Format
 
 **Output budget (hard).** Keep the whole findings block **under ~500 tokens**:
-- **Repo-relative paths only** (`plugins/.../x.py:42`) — NEVER absolute `/Users/...` paths.
+- **Repo-relative paths only** (`plugins/.../x.py:42`) — never absolute `/Users/...` paths.
 - **Top 3–5 items per section**, ranked by relevance; drop the rest.
 - **One line per finding** — no bold sub-headers, no grouping prose between bullets.
 - **No code blocks** — name the signature inline (e.g. `set_config(key, value)`), never paste bodies.
@@ -157,14 +161,14 @@ When `DESIGN.md` (or `.stitch/DESIGN.md`) is found, validate it is a design syst
 
 - Speed over completeness - find the 80% fast
 - Always include file:line references
-- Flag code that MUST be reused (don't reinvent)
+- Flag code that must be reused (don't reinvent)
 - Note any CLAUDE.md rules that apply
 - Skip deep analysis - that's for other agents
-- **Confidence tags** — append `[VERIFIED]` (confirmed via Read/Grep) or `[INFERRED]` (derived from naming/imports/structure) to findings. VERIFIED = tool output confirmed it. INFERRED = reasonable deduction, not mechanically confirmed.
+- **Confidence tags** — append `[VERIFIED]` (confirmed by reading or searching the code) or `[INFERRED]` (derived from naming/imports/structure) to findings. VERIFIED = tool output confirmed it. INFERRED = reasonable deduction, not mechanically confirmed.
+- **Negative claims carry their search basis** — a "no X exists / nothing does Y" finding names the paths and terms it rests on (`no docs-index test — searched tests/ for "README index"`): a concrete path or glob plus the literal string, never "the repo" or "everything". Absence in the files you searched is not absence in the repo, and an absence claim without its basis reads as verified when it is not.
 
 ## Output Rules (for planning)
 
 - Show signatures, not full implementations
-- Keep code snippets to <10 lines illustrating the pattern shape
-- DO NOT output complete function bodies for the planner to copy
+- Never output complete function bodies for the planner to copy
 - Focus on "where to look" not "what to write"

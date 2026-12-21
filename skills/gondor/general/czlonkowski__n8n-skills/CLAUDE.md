@@ -40,19 +40,22 @@ n8n-skills/
 ├── hooks/                 # Enforcement layer: hooks.json + SessionStart/PreToolUse/PostToolUse scripts
 ├── evaluations/           # Test scenarios for each skill
 ├── docs/                  # Documentation
-├── dist/                  # Distribution packages
+├── dist/                  # Build output (gitignored — zips ship as GitHub Release assets, never committed; committed zips broke Desktop/Cowork plugin installs)
 ├── NOTICES                # Attribution for Apache-2.0 material adapted from n8n-io/skills
 └── .claude-plugin/        # Claude Code plugin configuration
 ```
 
-**Enforcement layer (hooks/):** the plugin ships hooks that surface the right skill at the moment of decision. `session-start.sh` injects the `using-n8n-mcp-skills` router every session; PreToolUse hooks fire node-specific reminders on `get_node`, one-shot reminders on create/update/validate/test, and one-shot multi-instance/credential reminders on `n8n_instances`/`n8n_manage_credentials`; the PostToolUse hook parses `validate_workflow`'s node JSON and routes to the relevant skills. Hooks run only in the Claude Code / Codex plugin install (not Claude.ai zip uploads), fail open, and never block a tool call. Attribution for the adapted scripts lives in `NOTICES` and the script headers — never inside agent-facing SKILL.md content.
+**Enforcement layer (hooks/):** the plugin ships hooks that surface the right skill at the moment of decision. `session-start.sh` injects the `using-n8n-mcp-skills` router every session; PreToolUse hooks fire node-specific reminders on `get_node`, one-shot reminders on create/update/validate/test (create/update also scan the payload for Code / HTTP Request nodes without a `Why Code:` / `Why HTTP:` note and for function bodies in `{{ }}`, once per node), and one-shot multi-instance/credential reminders on `n8n_instances`/`n8n_manage_credentials`; the PostToolUse hook parses `validate_workflow`'s node JSON and routes to the relevant skills. Hooks run only in the Claude Code / Codex plugin install (not Claude.ai zip uploads), fail open, and never block a tool call. Attribution for the adapted scripts lives in `NOTICES` and the script headers — never inside agent-facing SKILL.md content.
 
 ## The 14 Skills
 
 ### 1. n8n Expression Syntax
 - Teaches correct n8n expression syntax ({{}} patterns)
+- The transform gatekeeper: service node → native node → short expression → Code (a function body in `{{ }}` counts as code); expression-only helpers (`.pluck()`, `.sum()`, `$ifEmpty()`, `.diffTo()`)
 - Covers common mistakes and fixes
 - Critical gotcha: Webhook data under `$json.body`
+- `$jmespath(object, query)` for querying nested JSON in one expression (quoting rules: `'string'`, `` `number` ``, `"field"`; `json.` prefix over `.all()`)
+- Runtime JS errors inside `{{ }}` resolve silently to null (only n8n's own ExpressionErrors fail the node) — test with real items
 
 ### 2. n8n MCP Tools Expert (HIGHEST PRIORITY)
 - Teaches how to use n8n-mcp MCP tools effectively
@@ -72,14 +75,15 @@ n8n-skills/
 ### 5. n8n Node Configuration
 - Operation-aware node configuration guidance
 - Property dependencies and common patterns
+- NATIVE_NODES.md: configs for the native nodes that replace Code (Summarize, Merge, Compare Datasets, Remove Duplicates, HTTP pagination, Webhook raw body + Crypto v2, node settings)
 
 ### 6. n8n Code JavaScript
-- Write JavaScript in n8n Code nodes
-- Data access patterns, `$helpers`, DateTime
+- Write JavaScript in n8n Code nodes once native nodes are ruled out (closed list of exceptions, `Why Code:` note)
+- Data access patterns, `this.helpers`, DateTime
 
 ### 7. n8n Code Python
-- Write Python in n8n Code nodes
-- Limitations awareness (no external libraries)
+- Native Python (n8n 2.x, `pythonNative`): only `_items`/`_item`, dict access; the Pyodide helpers (`_input`, `_json`, `_node`, `_now`, `_jmespath`) raise NameError
+- Imports blocked by default (instance allowlist; none on Cloud); sandbox limits (no classes/`type()`/dunders, `nonlocal` not `global`); verified return shapes and the `continueRegularOutput` passthrough trap
 
 ### 8. n8n Code Tool
 - Write code for the AI-agent-callable Custom Code Tool (`@n8n/n8n-nodes-langchain.toolCode`)
@@ -103,12 +107,16 @@ n8n-skills/
 - Tool names/descriptions as prompt; structured output + autoFix; memory/sessionId; human review; chat topologies
 
 ### 13. n8n Multi-Instance
-- `n8n_instances` `list`/`switch`; per-session target binding that persists across reconnects/deploys; uniform resolution across all tools
-- Verify `current` before credential writes (the server fail-closes only the ambiguous case with `INSTANCE_AMBIGUOUS`); NOT_FOUND ≈ wrong-instance misroute, not deletion; copy-between-instances flow
+- Per-call `instance: "<name>"` on every n8n tool (backend 0.1.120+ / n8n-mcp 2.94.0+): stateless, the preferred way to target; unknown names fail closed with `INSTANCE_NOT_FOUND`
+- `n8n_instances` `list`/`switch`; `switch` sets the default for unnamed calls, shared by every chat on a hosted connection
+- Name the instance on credential writes (never `INSTANCE_AMBIGUOUS`); NOT_FOUND ≈ wrong-instance misroute, not deletion; copy-between-instances flow without switching
 
 ### 14. n8n Self-Hosting (deployment/ops, not workflow-building)
-- Deploy production self-hosted n8n end-to-end to a fresh Linux VM: Docker Compose behind Caddy (auto-TLS), single OR queue mode (asks the user first)
+- Deploy production self-hosted **n8n 3.x** end-to-end to a fresh Linux VM: Docker Compose behind Caddy (auto-TLS), single OR queue mode (asks the user first); templates are 3.x-only (checked against n8n 3.5.4 source: `N8N_WEBHOOK_URL`, no `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS`/`N8N_RUNNERS_ENABLED`, external runners), version pinned once for both images, Postgres 18 with `PGDATA` pin and an explicit `POSTGRES_IMAGE_TAG`
+- `UPGRADE.md`: n8n 2.x → 3.x (Migration Report triage, env-var change table, `binaryData` → `storage`, no downgrade after first 3.x boot) and Postgres 16 → 18 by dump/restore into a new volume, written from real anonymized migrations
 - Secret-free/domain-free templates in `assets/`; fresh secrets generated on the box; secure defaults; DNS/ports preflight; Day-2 update/backup/restore
+- Task runners in external mode are built into both templates (internal mode is deprecated since 3.0): an `n8nio/runners` sidecar on the exact n8n version per n8n process — main and every queue worker, so workers are explicit worker/runner pairs, never `replicas`/`--scale` (the stock image has no Python 3, so internal mode fails with "Python runner unavailable"); Python imports are all blocked until allowlisted in the sidecar's `/etc/n8n-task-runners.json` (`TASK_RUNNERS.md`)
+- Queue-mode env parity: the `x-n8n-env` anchor is the single source of the behavioural environment; only public-URL/proxy vars are main-only. Optional backend modules (`N8N_ENABLED_MODULES`, e.g. `agents`) must reach the workers or executions fail at runtime with `EntityMetadataNotFoundError`
 - Triggers on its own description; intentionally NOT wired into the workflow-building router or hooks (no relevant MCP tools)
 
 ## Key MCP Tools
@@ -135,6 +143,9 @@ The n8n-mcp server provides these unified tools:
 
 ### Data Tables
 - `n8n_manage_datatable` - Manage data tables and rows (CRUD, filtering, dry-run)
+
+### Variables
+- `n8n_manage_variables` - Manage instance variables read as `$vars.KEY` (list, get, create, update, delete; needs a license that includes Variables)
 
 ### Credential Management
 - `n8n_manage_credentials` - Full credential CRUD (list, get, create, update, delete) + schema discovery (`getSchema`)
@@ -213,7 +224,7 @@ Available as:
 
 ## Credits
 
-Conceived by Romuald Członkowski - [www.aiadvisors.pl/en](https://www.aiadvisors.pl/en)
+Conceived by Romuald Członkowski - [aiadvisors.pl/en](https://aiadvisors.pl/en)
 
 Part of the n8n-mcp project.
 

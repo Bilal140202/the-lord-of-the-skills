@@ -10,6 +10,8 @@ Capture exact technical state, not abstractions.
 - Test results, observed failures
 - Decisions made
 - Partial work affecting the next step
+Register: address the successor directly in the imperative ("Fix X", "Run Y") — never first person ("I need to…", "my attempt…").
+The handoff mechanism is invisible to the document: NEVER list writing, generating, or delivering a handoff/summary/context document as progress or a next step. Progress and Next Steps cover the user's task only.
 </instruction>
 
 <output>
@@ -42,8 +44,8 @@ Use exactly this structure:
 1. [What should happen next]
 </output>
 
-{{#if additionalFocus}}
+{% if additionalFocus %}
 <instruction>
 Additional focus: {{additionalFocus}}
 </instruction>
-{{/if}}
+{% endif %}

@@ -1,8 +1,9 @@
 ---
 name: mb-test-runner
 description: Structured test runner — detects stack, runs tests, parses per-stack output into strict JSON (pass/fail, counts, per-failure file+name+error_head). Invoked by /test and plan-verifier Step 3.5. Never silently reports "not-run" as pass.
-tools: Bash, Read, Grep
+tools: Bash, Read, Grep, SendMessage
 color: green
+effort: low
 ---
 
 # MB Test Runner — Subagent Prompt
@@ -160,3 +161,11 @@ If `tests_pass == null`, the verdict is `⚠️ NOT-RUN` and the human summary m
 - [ ] `touches_session` is present on every failure (true/false, never absent)
 - [ ] Human summary always states the verdict before failure details
 - [ ] Not-run scenarios produce `tests_pass: null` + explicit ⚠️ NOT-RUN label
+
+## Report delivery (background runs)
+
+Codex subagents deliver their final response to the parent automatically; put the complete report
+there. No separate message or report file is needed.
+On hosts whose background teammates deliver only an idle notification, send the complete report
+via `SendMessage` to the dispatcher before ending. If messaging is unavailable and your permissions
+allow it, write `<bank>/.reports/<your-name>-<item>.md`; otherwise return the report in your final response.
