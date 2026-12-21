@@ -1,52 +1,54 @@
 ---
-name: ry-start
-description: "Выполни полный Gemini rldyour task lifecycle. EN: full Gemini rldyour task lifecycle."
+name: ry-sync
+description: "Синхронизируй Antigravity docs, memories и git. EN: synchronize Antigravity docs, memories, and git."
 ---
 
 # Purpose
 
-Implement a scoped task in this Gemini adapter with validated code, docs, and
-sync state.
+Finalize Antigravity CLI adapter work into synchronized source, docs, memories,
+git, and GitHub state.
 
-# Native Gemini Boundary
+# Native Antigravity Boundary
 
-Use Gemini-native commands, skills, subagents, hooks, policies, and settings.
-Gemini subagents are local delegation helpers, not cmux orchestration.
+Use Antigravity-native docs and runtime surfaces. Durable agent context is
+tracked on `main`; runtime-local state stays ignored.
 
 # When To Use
 
-Use when the owner asks Antigravity CLI to implement or repair a scoped task.
+Use at the end of a completed task or when a Stop/post-task sync hook asks for
+final synchronization.
 
 # Inputs
 
-- User request and acceptance criteria.
-- Context from `ry-init` when needed.
-- Source files, validators, tests, and relevant official documentation.
+- Current git status and upstream state.
+- Serena memory freshness state.
+- Instruction docs state.
+- Repository context policy and branch state.
 
 # Procedure
 
-1. Gather enough context before editing.
-2. Plan the smallest coherent change.
-3. Implement using local patterns and Gemini-native surfaces.
-4. Run scope-matching validators and tests.
-5. Sync memories/docs/fullrepo only when project policy allows and facts changed.
+1. Confirm memories are current before docs/git sync.
+2. Inspect uncommitted changes and exclude secrets, runtime markers, caches, and
+   browser artifacts.
+3. Run scope-matching checks.
+4. Commit/push coherent source changes when appropriate.
+5. Report advisory branch cleanup when policy allows it.
 
 # Evidence Required
 
-Changed paths, commands run, validator/test results, release or runtime evidence,
-and remaining blockers.
+Git status, memory state, validator output, commit/tag IDs, repository context
+state, and GitHub sync status.
 
 # Forbidden Actions
 
-No fake green checks, unbounded hooks, secrets, runtime caches, hidden
-orchestrators, or branch deletion without explicit owner confirmation.
+Do not delete branches, force-push, or mutate system configs unless policy and
+owner authorization allow that exact action.
 
 # Acceptance Checks
 
-The changed scope passes its adapter validators plus the root integration gates
-that reference it.
+Working tree is clean, memories are current, runtime markers are absent, and
+repository context state matches policy.
 
 # Failure Reporting
 
-Lead with blockers and exact failed commands, then list safe next actions.
-
+Report exact blockers and the command needed to clear each one.
