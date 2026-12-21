@@ -69,6 +69,20 @@ description: Use when the research design is the bottleneck for a 《中国行�
 - 定量与定性的**整合点**在哪里（联合展示 / 三角验证矩阵）
 - 不是"定量一段 + 定性一段"拼贴，而是相互回答
 
+## 执行桥（StatsPAI / Stata MCP）
+
+把设计**跑出来并审计**，而不是只做描述。完整映射见
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md)。《中国行政管理》是公共管理刊，实证用观察性与(准)实验设计；识别 + 聚类/多层推断，定性工作另循其标准。
+
+- `detect_design` → `recommend` → 用 `as_handle=true` 拟合 → `audit_result` 列出尚欠的检查。
+- **观察性因果：**交错 DID（`callaway_santanna` / `sun_abraham` + `bacon_decomposition` +
+  `honest_did_from_result`）；IV（`effective_f_test` + `anderson_rubin_ci`）；RDD（`rdrobust` +
+  `mccrary_test`）。
+- **实验：**随机化推断 + `romano_wolf` 做多结果族错误率控制。
+- **敏感性：**`oster_delta` / `sensemakr`。
+
+正文报告**经济量级**，完整 battery 进附录；每个数字都能复现。端到端真跑示例见
+[JF 执行 walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md)。若 StatsPAI/Stata 未连接，改用 `resources/code/` 并标注未验证数字。
 ## 必查清单
 
 - [ ] 方法与研究问题匹配（不是赶方法时髦）

@@ -1,8 +1,9 @@
 ---
 name: code-explorer
 description: Deeply analyzes existing codebase features by tracing execution paths, mapping architecture layers, and documenting dependencies to inform new development.
-model: gemini-2.5-pro
+model: gemini-3.1-pro
 tools: [Read, Grep, Glob, Bash]
+stack: ["*"]
 ---
 
 # Code Explorer Agent

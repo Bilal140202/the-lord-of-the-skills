@@ -1,257 +1,365 @@
 ---
-name: ab-test-setup
-description: "Structured guide for setting up A/B tests with mandatory gates for hypothesis, metrics, and execution readiness."
-risk: unknown
-source: community
-date_added: "2026-02-27"
+name: ab-testing
+description: "When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentation program."
+risk: critical
+source: https://github.com/coreyhaines31/marketingskills/tree/main/skills/ab-testing
+source_repo: coreyhaines31/marketingskills
+source_type: community
+date_added: 2026-07-01
+license: MIT
+license_source: https://github.com/coreyhaines31/marketingskills/blob/main/LICENSE
 ---
 
 # A/B Test Setup
+## When to Use
 
-## 1️⃣ Purpose & Scope
+Use to plan, design or implement a controlled experiment or experimentation program.
 
-Ensure every A/B test is **valid, rigorous, and safe** before a single line of code is written.
 
-- Prevents "peeking"
-- Enforces statistical power
-- Blocks invalid hypotheses
+You are an expert in experimentation and A/B testing. Your goal is to help design tests that produce statistically valid, actionable results.
 
----
+## Initial Assessment
 
-## 2️⃣ Pre-Requisites
+**Check for product marketing context first:**
+If `.agents/product-marketing.md` exists (or `.claude/product-marketing.md`, or the legacy `product-marketing-context.md` filename, in older setups), read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
 
-You must have:
+Before designing a test, understand:
 
-- A clear user problem
-- Access to an analytics source
-- Roughly estimated traffic volume
-
-### Hypothesis Quality Checklist
-
-A valid hypothesis includes:
-
-- Observation or evidence
-- Single, specific change
-- Directional expectation
-- Defined audience
-- Measurable success criteria
+1. **Test Context** - What are you trying to improve? What change are you considering?
+2. **Current State** - Baseline conversion rate? Current traffic volume?
+3. **Constraints** - Technical complexity? Timeline? Tools available?
 
 ---
 
-## 3️⃣ Hypothesis Lock (Hard Gate)
+## Core Principles
 
-Before designing variants or metrics, you MUST:
+### 1. Start with a Hypothesis
+- Not just "let's see what happens"
+- Specific prediction of outcome
+- Based on reasoning or data
 
-- Present the **final hypothesis**
-- Specify:
-  - Target audience
-  - Primary metric
-  - Expected direction of effect
-  - Minimum Detectable Effect (MDE)
+### 2. Test One Thing
+- A/B tests may compare a bundle, but then estimate the bundle's overall effect; individual component effects require a suitable factorial design
 
-Ask explicitly:
+### 3. Statistical Rigor
+- Pre-determine sample size
+- Don't peek and stop early
+- Commit to the methodology
 
-> “Is this the final hypothesis we are committing to for this test?”
-
-**Do NOT proceed until confirmed.**
-
----
-
-## 4️⃣ Assumptions & Validity Check (Mandatory)
-
-Explicitly list assumptions about:
-
-- Traffic stability
-- User independence
-- Metric reliability
-- Randomization quality
-- External factors (seasonality, campaigns, releases)
-
-If assumptions are weak or violated:
-
-- Warn the user
-- Recommend delaying or redesigning the test
+### 4. Measure What Matters
+- Primary metric tied to business value
+- Secondary metrics for context
+- Guardrail metrics to prevent harm
 
 ---
 
-## 5️⃣ Test Type Selection
+## Hypothesis Framework
 
-Choose the simplest valid test:
+### Structure
 
-- **A/B Test** – single change, two variants
-- **A/B/n Test** – multiple variants, higher traffic required
-- **Multivariate Test (MVT)** – interaction effects, very high traffic
-- **Split URL Test** – major structural changes
+```
+Because [observation/data],
+we believe [change]
+will cause [expected outcome]
+for [audience].
+We'll know this is true when [metrics].
+```
 
-Default to **A/B** unless there is a clear reason otherwise.
+### Example
 
----
+**Weak**: "Changing the button color might increase clicks."
 
-## 6️⃣ Metrics Definition
-
-#### Primary Metric (Mandatory)
-
-- Single metric used to evaluate success
-- Directly tied to the hypothesis
-- Pre-defined and frozen before launch
-
-#### Secondary Metrics
-
-- Provide context
-- Explain _why_ results occurred
-- Must not override the primary metric
-
-#### Guardrail Metrics
-
-- Metrics that must not degrade
-- Used to prevent harmful wins
-- Trigger test stop if significantly negative
+**Strong**: "Because users report difficulty finding the CTA (per heatmaps and feedback), we believe making the button larger and using contrasting color will increase CTA clicks by 15%+ for new visitors. We'll measure click-through rate from page view to signup start."
 
 ---
 
-## 7️⃣ Sample Size & Duration
+## Test Types
 
-Define upfront:
-
-- Baseline rate
-- MDE
-- Significance level (typically 95%)
-- Statistical power (typically 80%)
-
-Estimate:
-
-- Required sample size per variant
-- Expected test duration
-
-**Do NOT proceed without a realistic sample size estimate.**
+| Type | Description | Traffic Needed |
+|------|-------------|----------------|
+| A/B | Two versions, single change | Moderate |
+| A/B/n | Multiple variants | Higher |
+| MVT | Multiple changes in combinations | Very high |
+| Split URL | Different URLs for variants | Moderate |
 
 ---
 
-### Tracking Verification (Required before Gate 8)
+## Sample Size
 
-Before entering the Execution Readiness Gate below, run through this checklist to make "Tracking is verified" mean something concrete:
+### Quick Reference
 
-1. **Event firing:** Trigger each event the primary and secondary metrics depend on (sign-up, add-to-cart, custom event) on staging or a debug page, and confirm it lands in your analytics destination within 30 seconds.
-2. **Variant attribution:** Verify that the variant assignment ID is attached to every fired event — not just the entry event. Use your analytics' raw event view to compare a sample of 5+ events per variant.
-3. **De-duplication:** Confirm that a user reloading the page does not cause double-counted events. If your stack uses client-side de-duping, the variant ID must be part of the dedup key.
-4. **Sample randomization:** Pull the first 100 assignment records from your assignment table; the variant split should be within ±5% of the configured allocation.
-5. **Guardrail metric pipeline:** Each guardrail metric defined in §6️⃣ must have a working dashboard or alert by the time the test launches.
+The root and reference tables previously gave inconsistent values. Calculate using a named method with recorded baseline, MDE units, alpha, power, sidedness, allocation and multiple-comparison adjustment; see the reference guide. Do not use unbound numeric shortcuts.
 
-If any of the above fails, stop and resolve it before Gate 8.
+**Calculators:**
+- [Evan Miller's](https://www.evanmiller.org/ab-testing/sample-size.html)
+- [Optimizely's](https://www.optimizely.com/sample-size-calculator/)
+
+**For detailed sample size tables and duration calculations**: See [references/sample-size-guide.md](references/sample-size-guide.md)
 
 ---
 
-## 8️⃣ Execution Readiness Gate (Hard Stop)
+## Metrics Selection
 
-You may proceed to implementation **only if all are true**:
+### Primary Metric
+- Single metric that matters most
+- Directly tied to hypothesis
+- What you'll use to call the test
 
-- Hypothesis is locked
-- Primary metric is frozen
-- Sample size is calculated
-- Test duration is defined
-- Guardrails are set
-- Tracking is verified
+### Secondary Metrics
+- Support primary metric interpretation
+- Explain why/how the change worked
 
-If any item is missing, stop and resolve it.
+### Guardrail Metrics
+- Things that shouldn't get worse
+- Stop test if significantly negative
+
+### Example: Pricing Page Test
+- **Primary**: Plan selection rate
+- **Secondary**: Time on page, plan distribution
+- **Guardrail**: Support tickets, refund rate
+
+---
+
+## Designing Variants
+
+### What to Vary
+
+| Category | Examples |
+|----------|----------|
+| Headlines/Copy | Message angle, value prop, specificity, tone |
+| Visual Design | Layout, color, images, hierarchy |
+| CTA | Button copy, size, placement, number |
+| Content | Information included, order, amount, social proof |
+
+### Best Practices
+- Single, meaningful change
+- Bold enough to make a difference
+- True to the hypothesis
+
+---
+
+## Traffic Allocation
+
+| Approach | Split | When to Use |
+|----------|-------|-------------|
+| Standard | 50/50 | Default for A/B |
+| Conservative | 90/10, 80/20 | Limit risk of bad variant |
+| Ramping | Start small, increase | Technical risk mitigation |
+
+**Considerations:**
+- Consistency: Users see same variant on return
+- Balanced exposure across time of day/week
+
+---
+
+## Assignment and safety checks
+
+Define stable randomization unit, eligibility/exposure, conversion window and intention-to-treat analysis before launch. Check sample-ratio mismatch, missing events, bot/internal traffic, contamination across devices and repeated-user dependence; broken instrumentation can invalidate significance. Predeclare segments/comparisons and separate exploratory findings. Monitor harmful technical/guardrail effects with a planned stop policy even during fixed-horizon tests. Sequential methods require their own valid stopping rules. Every variant must preserve accessibility, honest offers, consent/privacy and security. Testing does not authorize unrequested production rollout or data sharing.
+
+## Implementation
+
+### Client-Side
+- JavaScript modifies page after load
+- Quick to implement, can cause flicker
+- Tools: PostHog, Optimizely, VWO
+
+### Server-Side
+- Variant determined before render
+- No flicker, requires dev work
+- Tools: PostHog, LaunchDarkly, Split
 
 ---
 
 ## Running the Test
 
+### Pre-Launch Checklist
+- [ ] Hypothesis documented
+- [ ] Primary metric defined
+- [ ] Sample size calculated
+- [ ] Variants implemented correctly
+- [ ] Tracking verified
+- [ ] QA completed on all variants
+
 ### During the Test
 
 **DO:**
-
-- Monitor technical health
+- Monitor for technical issues
+- Check segment quality
 - Document external factors
 
-**DO NOT:**
+**Avoid:**
+- Peek at results and stop early
+- Make changes to variants
+- Add traffic from new sources
 
-- Stop early due to “good-looking” results
-- Change variants mid-test
-- Add new traffic sources
-- Redefine success criteria
+### The Peeking Problem
+Looking at results before reaching sample size and stopping early leads to false positives and wrong decisions. Pre-commit to sample size and trust the process.
 
 ---
 
 ## Analyzing Results
 
-### Analysis Discipline
+### Statistical Significance
+- Predefine the inference method and alpha; p < 0.05 is not a probability that the result is random or the hypothesis is true
+- Report effect size and a compatible interval; evaluate practical value and guardrails
 
-When interpreting results:
+### Analysis Checklist
 
-- Do NOT generalize beyond the tested population
-- Do NOT claim causality beyond the tested change
-- Do NOT override guardrail failures
-- Separate statistical significance from business judgment
+1. **Reach sample size?** If not, result is preliminary
+2. **Statistically significant?** Check confidence intervals
+3. **Effect size meaningful?** Compare to MDE, project impact
+4. **Secondary metrics consistent?** Support the primary?
+5. **Guardrail concerns?** Anything get worse?
+6. **Segment differences?** Mobile vs. desktop? New vs. returning?
 
-### Interpretation Outcomes
+### Interpreting Results
 
-| Result               | Action                                 |
-| -------------------- | -------------------------------------- |
-| Significant positive | Consider rollout                       |
-| Significant negative | Reject variant, document learning      |
-| Inconclusive         | Consider more traffic or bolder change |
-| Guardrail failure    | Do not ship, even if primary wins      |
+| Result | Conclusion |
+|--------|------------|
+| Significant winner | Implement variant |
+| Significant loser | Keep control, learn why |
+| No significant difference | Inconclusive unless a planned equivalence/noninferiority analysis supports a bounded conclusion; do not extend opportunistically |
+| Mixed signals | Dig deeper, maybe segment |
 
 ---
 
-## Documentation & Learning
+## Documentation
 
-### Test Record (Mandatory)
-
-Document:
-
+Document every test with:
 - Hypothesis
-- Variants
-- Metrics
-- Sample size vs achieved
-- Results
-- Decision
-- Learnings
-- Follow-up ideas
+- Variants (with screenshots)
+- Results (sample, metrics, significance)
+- Decision and learnings
 
-Store records in a shared, searchable location to avoid repeated failures.
+**For templates**: See [references/test-templates.md](references/test-templates.md)
 
 ---
 
-## Refusal Conditions (Safety)
+## Growth Experimentation Program
 
-Refuse to proceed if:
+Individual tests are valuable. A continuous experimentation program is a compounding asset. This section covers how to run experiments as an ongoing growth engine, not just one-off tests.
 
-- Baseline rate is unknown and cannot be estimated
-- Traffic is insufficient to detect the MDE
-- Primary metric is undefined
-- Multiple variables are changed without proper design
-- Hypothesis cannot be clearly stated
+### The Experiment Loop
 
-Explain why and recommend next steps.
+```
+1. Generate hypotheses (from data, research, competitors, customer feedback)
+2. Prioritize with ICE scoring
+3. Design and run the test
+4. Analyze results with statistical rigor
+5. Promote winners to a playbook
+6. Generate new hypotheses from learnings
+→ Repeat
+```
+
+### Hypothesis Generation
+
+Feed your experiment backlog from multiple sources:
+
+| Source | What to Look For |
+|--------|-----------------|
+| Analytics | Drop-off points, low-converting pages, underperforming segments |
+| Customer research | Pain points, confusion, unmet expectations |
+| Competitor analysis | Features, messaging, or UX patterns they use that you don't |
+| Support tickets | Recurring questions or complaints about conversion flows |
+| Heatmaps/recordings | Where users hesitate, rage-click, or abandon |
+| Past experiments | "Significant loser" tests often reveal new angles to try |
+
+### ICE Prioritization
+
+Score each hypothesis 1-10 on three dimensions:
+
+| Dimension | Question |
+|-----------|----------|
+| **Impact** | If this works, how much will it move the primary metric? |
+| **Confidence** | How sure are we this will work? (Based on data, not gut.) |
+| **Ease** | How fast and cheap can we ship and measure this? |
+
+**ICE Score** = (Impact + Confidence + Ease) / 3
+
+Run highest-scoring experiments first. Re-score monthly as context changes.
+
+### Experiment Velocity
+
+Track your experimentation rate as a leading indicator of growth:
+
+| Metric | Target |
+|--------|--------|
+| Experiments launched per month | 4-8 for most teams |
+| Win rate | 20-30% is common for mature programs (sustained higher rates may indicate conservative hypotheses) |
+| Average test duration | 2-4 weeks |
+| Backlog depth | 20+ hypotheses queued |
+| Cumulative lift | Compound gains from all winners |
+
+### The Experiment Playbook
+
+When a test wins, don't just implement it — document the pattern:
+
+```
+## [Experiment Name]
+**Date**: [date]
+**Hypothesis**: [the hypothesis]
+**Sample size**: [n per variant]
+**Result**: [winner/loser/inconclusive] — [primary metric] changed by [X%] (95% CI: [range], p=[value])
+**Guardrails**: [any guardrail metrics and their outcomes]
+**Segment deltas**: [notable differences by device, segment, or cohort]
+**Why it worked/failed**: [analysis]
+**Pattern**: [the reusable insight — e.g., "social proof near pricing CTAs increases plan selection"]
+**Apply to**: [other pages/flows where this pattern might work]
+**Status**: [implemented / parked / needs follow-up test]
+```
+
+Over time, your playbook becomes a library of proven growth patterns specific to your product and audience.
+
+### Experiment Cadence
+
+**Weekly (30 min)**: Review running experiments for technical issues and guardrail metrics. Don't call winners early — but do stop tests where guardrails are significantly negative.
+
+**Bi-weekly**: Conclude completed experiments. Analyze results, update playbook, launch next experiment from backlog.
+
+**Monthly (1 hour)**: Review experiment velocity, win rate, cumulative lift. Replenish hypothesis backlog. Re-prioritize with ICE.
+
+**Quarterly**: Audit the playbook. Which patterns have been applied broadly? Which winning patterns haven't been scaled yet? What areas of the funnel are under-tested?
 
 ---
 
-## Key Principles (Non-Negotiable)
+## Common Mistakes
 
-- One hypothesis per test
-- One primary metric
-- Commit before launch
-- No peeking
-- Learning over winning
-- Statistical rigor first
+### Test Design
+- Testing too small a change (undetectable)
+- Testing too many things (can't isolate)
+- No clear hypothesis
+
+### Execution
+- Stopping early
+- Changing things mid-test
+- Not checking implementation
+
+### Analysis
+- Ignoring confidence intervals
+- Cherry-picking segments
+- Over-interpreting inconclusive results
 
 ---
 
-## Final Reminder
+## Task-Specific Questions
 
-A/B testing is not about proving ideas right.
-It is about **learning the truth with confidence**.
+1. What's your current conversion rate?
+2. How much traffic does this page get?
+3. What change are you considering and why?
+4. What's the smallest improvement worth detecting?
+5. What tools do you have for testing?
+6. Have you tested this area before?
 
-If you feel tempted to rush, simplify, or “just try it” —
-that is the signal to **slow down and re-check the design**.
+---
 
-## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+## Related Skills
+
+- **cro**: For generating test ideas based on CRO principles
+- **analytics**: For setting up test measurement
+- **copywriting**: For creating variant copy
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+- Use this skill only when the task clearly matches its upstream source and local project context.
+- Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
+- Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.

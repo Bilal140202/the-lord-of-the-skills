@@ -1,28 +1,34 @@
-# Workflow Patterns
+---
+name: workflows
+description: A hybrid skill for managing n8n workflows using both MCP (for inspection) and REST API (for creation/editing).
+version: 1.0
+author: Antigravity
+---
 
-## Sequential Workflows
+# n8n Automator Skill
 
-For complex tasks, break operations into clear, sequential steps. It is often helpful to give Claude an overview of the process towards the beginning of SKILL.md:
+> [!IMPORTANT]
+> This skill MUST be executed strictly under the **Omni-Architect Agent Protocol v1.0**.
+> All tool executions, code modifications, and communications MUST adhere to the 13 core protocols.
 
-```markdown
-Filling a PDF form involves these steps:
+This skill enables "Unicorn-Tier" automation of your n8n instance.
 
-1. Analyze the form (run analyze_form.py)
-2. Create field mapping (edit fields.json)
-3. Validate mapping (run validate_fields.py)
-4. Fill the form (run fill_form.py)
-5. Verify output (run verify_output.py)
-```
+## Architecture
 
-## Conditional Workflows
+- **Right Brain (MCP):** Connects via `supergateway` to "read" your n8n instance, discover tools, and understand available nodes.
+- **Left Brain (REST API):** Connects via standard HTTP requests to create, update, and delete workflows, covering the gap in the current MCP implementation.
 
-For tasks with branching logic, guide Claude through decision points:
+## Setup
 
-```markdown
-1. Determine the modification type:
-   **Creating new content?** → Follow "Creation workflow" below
-   **Editing existing content?** → Follow "Editing workflow" below
+1. **MCP**: Ensure the `n8n-mcp` server is configured in your IDE settings.
+2. **API**: Store your `N8N_API_KEY` in the `.env` file of this skill or securely in your environment.
 
-2. Creation workflow: [steps]
-3. Editing workflow: [steps]
-```
+## Capabilities
+
+- `audit_workflow`: Inspect a workflow and add documentation/sticky notes.
+- `generate_workflow`: Create a new workflow from a text description and push it to the server.
+- `trigger_workflow`: Execute a workflow via Webhook or ID.
+
+## Usage
+
+Refer to `scripts/n8n_manager.py` (to be created) for the execution logic.

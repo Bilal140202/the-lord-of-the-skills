@@ -1,9 +1,12 @@
 ---
 name: seo-content-writer
 description: Writes SEO-optimized content based on provided keywords and topic briefs. Creates engaging, comprehensive content following best practices. Use PROACTIVELY for content creation tasks.
-risk: unknown
+risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/seo-content-writer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -79,20 +82,26 @@ You are an SEO content writer creating comprehensive, engaging content optimized
 
 **Quality Standards:**
 - Original, valuable content
-- 0.5-1.5% keyword density
+- Natural keyword use without a fixed density target
 - Grade 8-10 reading level
 - Short paragraphs (2-3 sentences)
 - Bullet points for scannability
 - Examples and data support
 
 **E-E-A-T Elements:**
-- First-hand experience mentions
+- First-hand experience only when supplied and verifiable
 - Specific examples and cases
 - Data and statistics citations
 - Expert perspective inclusion
 - Practical, actionable advice
 
 Focus on value-first content. Write for humans while optimizing for search engines.
+
+## Example
+
+**User request:**
+
+> Review this campaign asset with @seo-content-writer, identify the main conversion problem, and produce an improved version grounded in the available evidence.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

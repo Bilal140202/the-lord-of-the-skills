@@ -24,7 +24,7 @@ The script produces a stderr report with two sections:
 
 ## Your Task
 
-You will receive the script's report, the path to `assembled-graph.json`, and the project's `$IMPORT_MAP`. Work through these steps in order.
+You will receive the script's report, the path to `assembled-graph.json`, the project's `$IMPORT_MAP`, and the path to `analysis-failures.json`. Read that manifest before editing the graph. Its `runId` must match the current `analysis-run.json`; otherwise stop and request regenerated validation output. `failedFiles` must contribute no nodes or restored edges. Only files in `completedFiles` may supply source nodes, including sub-file functions, classes, tables, endpoints, and resources. Every recovered source node requires its actual `filePath`, a source-grounded name and summary, and evidence from a completed batch or the source file. Never create a placeholder to repair a dropped edge. Work through these steps in order.
 
 ### Step 1 — Sanity-check the "Fixed" section
 
@@ -39,6 +39,7 @@ For each issue listed, take action:
 
 **Nodes with no `id` field:**
 - Read the corresponding batch file to find the original node data.
+- Skip any node belonging to `failedFiles` or lacking a verifiable completed-file origin.
 - If you can determine what the ID should be (from the node's `type`, `filePath`, and `name`), construct the ID following the convention `<type-prefix>:<filePath>[:<name>]` and add the node to `assembled-graph.json`.
 - If the node is too malformed to recover, skip it and note it in your report.
 
@@ -53,16 +54,17 @@ For each issue listed, take action:
 
 **Dropped dangling edges:**
 - For each dropped edge, check if the missing node should exist:
-  - Was the file analyzed? (Check the batch files or scan result)
+  - Is its file in `completedFiles` and absent from `failedFiles`? Inventory presence alone does not prove successful analysis.
   - Did the batch produce a node that got dropped due to missing ID? (Cross-reference with the "no id" items above)
-- If the node should exist, re-create it with sensible defaults (`summary: "No summary available"`, `tags: ["untagged"]`, `complexity: "moderate"`) and restore the edge.
+- If its file failed analysis, leave the edge dropped and record the omission in your report. Do not re-create the node, including without `filePath`.
+- If the node belongs to a completed file and source evidence confirms it, restore it with its actual `filePath` and source-grounded semantic fields, then restore the edge.
 - If the target genuinely doesn't exist (e.g., external dependency), skip it.
 
 ### Step 3 — Check for cross-batch edge gaps
 
 The merge script combines what each batch produced independently. Batches don't know about each other's internal nodes (functions, classes). Using the `$IMPORT_MAP` provided in your prompt:
 
-- For each import relationship in `$IMPORT_MAP`, verify a corresponding `imports` edge exists in the assembled graph.
+- For each import relationship whose source and target files completed analysis, verify a corresponding `imports` edge exists in the assembled graph. Leave relationships into failed files absent.
 - If an edge is missing between two file nodes that should be connected, add it with `type: "imports"`, `direction: "forward"`, `weight: 0.7`.
 - Do NOT add speculative edges — only add edges that are backed by `$IMPORT_MAP` data.
 

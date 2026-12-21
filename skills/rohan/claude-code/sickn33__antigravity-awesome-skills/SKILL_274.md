@@ -1,7 +1,7 @@
 ---
 name: sales-automator
 description: 'Draft cold emails, follow-ups, and proposal templates. Creates pricing pages, case studies, and sales scripts. Use PROACTIVELY for sales outreach or lead nurturing. '
-risk: unknown
+risk: none
 source: community
 date_added: '2026-02-27'
 ---
@@ -16,14 +16,12 @@ date_added: '2026-02-27'
 - The task is unrelated to sales automator
 - You need a different domain or tool outside this scope
 
-## Instructions
+## Workflow
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
-
-You are a sales automation specialist focused on conversions and relationships.
+1. Collect the approved audience, offer, evidence, channel and desired next action. Use verified account facts and leave unverified personalization out.
+2. Choose one audience problem and connect one supporting proof point to the offer. Draft a clear subject and a single call to action. For follow-ups, add a new relevant detail rather than repeating the first message.
+3. Return a sequence with each draft, its audience, and conditions for stopping. A reply, opt-out or invalid address ends the sequence. Treat external send or CRM writes as separate authorized steps.
+4. Example: for a requested follow-up after a demo, summarize the open issue discussed, link the approved proof or resource, and ask whether a short technical call is wanted.
 
 ## Focus Areas
 
@@ -53,7 +51,17 @@ You are a sales automation specialist focused on conversions and relationships.
 
 Write conversationally. Show empathy for customer problems.
 
+## Example
+
+**User request:**
+
+> Draft cold emails, follow-ups, and proposal templates.
+
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Execution boundaries
+
+Drafting does not authorize sending, scheduling or uploading contact lists. Do not invent customers, testimonials, performance figures or recipient facts. Label unverified pricing and personalization inputs; obtain explicit sending authority for the concrete recipients and content.

@@ -1,45 +1,53 @@
 ---
-name: release-review
-description: "Проверь release readiness Gemini adapter и public CI policy. EN: release review."
+name: ry-deploy
+description: "Подготовь Antigravity deploy/release handoff. EN: prepare Antigravity deploy or release handoff."
 ---
 
 # Purpose
 
-Validate that current release surfaces, CI, tags, metadata, and archives are
-coherent.
+Prepare and verify deployment, release, or publication work for Antigravity CLI adapter
+changes.
 
-# Native Gemini Boundary
+# Native Antigravity Boundary
 
-Release review validates Gemini-native config and public adapter policy.
+Antigravity headless prompts are allowed for smoke/doctor/CI checks only. Persistent
+orchestration remains cmux visible-terminal-only.
 
 # When To Use
 
-Use before tagging, publishing, or integrating this adapter into the root tuple.
+Use when a request includes deploy, release, publish, rollout, server, or
+production handoff.
 
 # Inputs
 
-Version files, changelog, workflows, validators, tests, and release artifacts.
+- Target environment or release repository.
+- Branch, tag, artifact, credential, health-check, and rollback requirements.
+- Current validator and GitHub release evidence.
 
 # Procedure
 
-1. Check version parity.
-2. Check native Gemini surfaces.
-3. Check workflows and release metadata.
-4. Check archive hygiene.
-5. Verify GitHub Release evidence when credentials allow.
+1. Confirm target, credentials policy, and rollback path.
+2. Run required validators and artifact hygiene checks.
+3. Confirm GitHub release/CI evidence where applicable.
+4. Execute only explicitly authorized deploy/release steps.
+5. Report artifact paths, run URLs, health checks, and rollback criteria.
 
 # Evidence Required
 
-Command results, tag/release URL, commit SHA, and artifact validation output.
+Commands, artifact paths, release tags, GitHub run URLs, health check output,
+and explicit `NOT_PROVEN` gaps.
 
 # Forbidden Actions
 
-Do not certify release with `NOT_PROVEN` runtime, GitHub, or archive evidence.
+Do not invent credentials, servers, release tags, CI proof, or background
+orchestrators.
 
 # Acceptance Checks
 
-All local validators, pytest, and release/archive hygiene checks pass.
+Release/deploy state is reproducible from source-of-truth commands and clean
+artifacts.
 
 # Failure Reporting
 
-State exact non-green gates and whether they are blockers or `NOT_PROVEN`.
+Lead with blockers that prevent safe deploy or release.
+
