@@ -24,9 +24,11 @@ metadata:
 
 **Read all necessary context**:
 - `{{KIRO_DIR}}/specs/$1/spec.json`, `requirements.md`, `design.md` (if exists)
-- `{{KIRO_DIR}}/specs/$1/research.md` (if exists, contains gap analysis from `@kiro-validate-gap`)
+- `{{KIRO_DIR}}/specs/$1/research.md` (if exists, contains gap analysis from `/kiro-validate-gap`)
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to requirement coverage, architecture boundaries, integrations, runtime prerequisites, security/performance constraints, or team conventions that affect implementation readiness
+- Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
+- Consult relevant domain skills even when building by hand without adopting a new library.
 - `{{KIRO_DIR}}/settings/templates/specs/design.md` for document structure
 - Read `rules/design-principles.md` from this skill's directory for design principles
 - `{{KIRO_DIR}}/settings/templates/specs/research.md` for discovery log structure
@@ -46,7 +48,7 @@ metadata:
    - **Complex Integration** → Comprehensive analysis required
 
 2. **Execute Appropriate Discovery Process**:
-   
+
    **For Complex/New Features**:
    - Read and execute `rules/design-discovery-full.md` from this skill's directory
    - Conduct thorough research using WebSearch/WebFetch:
@@ -54,12 +56,12 @@ metadata:
      - External dependency verification (APIs, libraries, versions, compatibility)
      - Official documentation, migration guides, known issues
      - Performance benchmarks and security considerations
-   
+
    **For Extensions**:
    - Read and execute `rules/design-discovery-light.md` from this skill's directory
    - Focus on integration points, existing patterns, compatibility
    - Use Grep to analyze existing codebase patterns
-   
+
    **For Simple Additions**:
    - Skip formal discovery, quick pattern check only
 
@@ -89,6 +91,7 @@ After all findings return, synthesize in main context before proceeding.
    - Summarize discovery scope and key findings (Summary section)
    - Record investigations in Research Log topics with sources and implications
    - Document architecture pattern evaluation, design decisions, and risks using the template sections
+   - If `research.md` already exists, briefly record consulted skills and the guidance used in its existing research notes.
    - Use the language specified in spec.json when writing or updating `research.md`
 
 ### Step 3: Synthesis
@@ -171,12 +174,12 @@ Provide brief summary in the language specified in spec.json:
 **Requirements Not Approved**:
 - **Stop Execution**: Cannot proceed without approved requirements
 - **User Message**: "Requirements not yet approved. Approval required before design generation."
-- **Suggested Action**: "Run `@kiro-spec-design $1 -y` to auto-approve requirements and proceed"
+- **Suggested Action**: "Run `/kiro-spec-design $1 -y` to auto-approve requirements and proceed"
 
 **Missing Requirements**:
 - **Stop Execution**: Requirements document must exist
 - **User Message**: "No requirements.md found at `{{KIRO_DIR}}/specs/$1/requirements.md`"
-- **Suggested Action**: "Run `@kiro-spec-requirements $1` to generate requirements first"
+- **Suggested Action**: "Run `/kiro-spec-requirements $1` to generate requirements first"
 
 **Template Missing**:
 - **User Message**: "Template file missing at `{{KIRO_DIR}}/settings/templates/specs/design.md`"
@@ -193,15 +196,15 @@ Provide brief summary in the language specified in spec.json:
 **Spec Gap Found During Design Review**:
 - **Stop Execution**: Do not write a patched-over `design.md`
 - **User Message**: "Design review found a real spec gap or ambiguity that must be resolved before design can be finalized."
-- **Suggested Action**: Clarify or fix `requirements.md`, then re-run `@kiro-spec-design $1`
+- **Suggested Action**: Clarify or fix `requirements.md`, then re-run `/kiro-spec-design $1`
 
 ### Next Phase: Task Generation
 
 **If Design Approved**:
 - Review generated design at `{{KIRO_DIR}}/specs/$1/design.md`
-- **Optional**: Run `@kiro-validate-design $1` for interactive quality review
-- Then `@kiro-spec-tasks $1 -y` to generate implementation tasks
+- **Optional**: Run `/kiro-validate-design $1` for interactive quality review
+- Then `/kiro-spec-tasks $1 -y` to generate implementation tasks
 
 **If Modifications Needed**:
-- Provide feedback and re-run `@kiro-spec-design $1`
+- Provide feedback and re-run `/kiro-spec-design $1`
 - Existing design used as reference (merge mode)

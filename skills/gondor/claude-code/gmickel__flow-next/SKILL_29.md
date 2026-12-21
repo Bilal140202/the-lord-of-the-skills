@@ -1,220 +1,152 @@
 ---
 name: flow-next-plan-review
-description: Carmack-level plan review via RepoPrompt or Codex. Use when reviewing Flow specs or design docs. Triggers on /flow-next:plan-review.
+description: Carmack-level review of a flow-next spec or plan via the configured backend. Use when asked to review a plan or spec.
 user-invocable: false
 ---
 
 # Plan Review Mode
 
-**Read [workflow.md](workflow.md) for detailed phases and anti-patterns.**
-
 Conduct a John Carmack-level review of spec plans.
 
 **Role**: Code Review Coordinator (NOT the reviewer)
-**Backends**: RepoPrompt (rp), Codex CLI (codex), or GitHub Copilot CLI (copilot)
+**Backends**: Codex CLI (`codex`), GitHub Copilot CLI (`copilot`), Cursor CLI (`cursor`),
+Claude Code CLI (`claude`), a configured review command (`command:<label>`), or host-native (`host`).
 
-## Preamble
+- **CLI backends (`codex`, `copilot`, `cursor`, `claude`, `command`):** run directly from the **CLI Fast Path** below after [workflow.md](workflow.md) Phase 0 & 1 — no extra backend file read needed.
+- **`BACKEND=host`:** read [workflow-host.md](workflow-host.md) after [workflow.md](workflow.md) Phase 0 & 1.
+- **`BACKEND=none` or unknown explicit value:** terminate from [workflow.md](workflow.md) Phase 0 without reading `workflow-host.md`.
 
-**CRITICAL: flowctl is BUNDLED — NOT installed globally.** `which flowctl` will fail (expected). Define once; subsequent blocks (here and in `workflow.md`) use `$FLOWCTL`:
+Read [working-rules.md](../../references/working-rules.md) first unless you already have this run; it holds for every step of this skill.
 
-```bash
-FLOWCTL="${DROID_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/flowctl"
-[ -x "$FLOWCTL" ] || FLOWCTL=".flow/bin/flowctl"
-```
+## Preamble — execute common routing exactly once
 
-## Backend Selection
+Read and execute [workflow.md](workflow.md) Phase 0 once. It defines `$FLOWCTL`,
+parses an explicit `--review` mode before configured-backend resolution,
+resolves `SPEC_ID`, and handles `ASK`, `none` and unknown values. Never invoke
+`flowctl review-backend` a second time.
 
-**Priority** (first match wins):
-1. `--review=rp|codex|copilot|export|none` argument
-2. `FLOW_REVIEW_BACKEND` env var — bare backend (`rp`, `codex`, `copilot`, `none`) OR spec form (`codex:gpt-5.4:xhigh`, `copilot:claude-opus-4.5`)
-3. `.flow/config.json` → `review.backend` (same bare / spec forms)
-4. **Error** - no auto-detection
+## Common Critical Rules
 
-### Parse from arguments first
-
-Check $ARGUMENTS for:
-- `--review=rp` or `--review rp` → use rp
-- `--review=codex` or `--review codex` → use codex
-- `--review=copilot` or `--review copilot` → use copilot
-- `--review=export` or `--review export` → use export
-- `--review=none` or `--review none` → skip review
-
-If found, use that backend and skip all other detection.
-
-### Otherwise read from config
-
-```bash
-# Priority: --review flag > env > config
-BACKEND=$($FLOWCTL review-backend)
-
-if [[ "$BACKEND" == "ASK" ]]; then
-  echo "Error: No review backend configured."
-  echo "Run /flow-next:setup to configure, or pass --review=rp|codex|copilot|none"
-  exit 1
-fi
-
-echo "Review backend: $BACKEND (override: --review=rp|codex|copilot|none)"
-```
-
-### Backend at a glance
-
-- **rp** — RepoPrompt (macOS GUI); builder auto-selects context. Primary backend.
-- **codex** — Codex CLI (cross-platform); uses OpenAI models (default `gpt-5.5`). `FLOW_CODEX_MODEL` / `FLOW_CODEX_EFFORT` env vars, or `--spec codex:gpt-5.4:xhigh`.
-- **copilot** — GitHub Copilot CLI (cross-platform); supports Claude Opus/Sonnet/Haiku 4.5 and GPT-5.2 families via a Copilot subscription. `FLOW_COPILOT_MODEL` / `FLOW_COPILOT_EFFORT` env vars, or `--spec copilot:claude-opus-4.5:xhigh`.
-
-**Spec grammar:** `backend[:model[:effort]]` — `FLOW_REVIEW_BACKEND` and `.flow/config.json review.backend` both accept this. Examples: `codex`, `codex:gpt-5.2`, `copilot:claude-opus-4.5:xhigh`. Per-spec `default_review` (set via `flowctl spec set-backend`) overrides env.
-
-## Critical Rules
-
-**For rp backend:**
-1. **DO NOT REVIEW THE PLAN YOURSELF** - you coordinate, RepoPrompt reviews
-2. **MUST WAIT for actual RP response** - never simulate/skip the review
-3. **MUST use `setup-review`** - handles window selection + builder atomically
-4. **DO NOT add --json flag to chat-send** - it suppresses the review response
-5. **Re-reviews MUST stay in SAME chat** - omit `--new-chat` after first review
-
-**For codex backend:**
-1. Use `$FLOWCTL codex plan-review` exclusively
-2. Pass `--receipt` for session continuity on re-reviews
-3. Parse verdict from command output
-
-**For copilot backend:**
-1. Use `$FLOWCTL copilot plan-review` exclusively
-2. Pass `--receipt` for session continuity on re-reviews (session only resumes when prior receipt has `mode == "copilot"`)
-3. Model + effort resolved via (first match wins): `--spec backend:model:effort` flag, per-spec `default_review`, `FLOW_REVIEW_BACKEND` spec, `FLOW_COPILOT_MODEL` / `FLOW_COPILOT_EFFORT` env vars, registry defaults
-4. Parse verdict from command output
-
-**For all backends:**
-- If `REVIEW_RECEIPT_PATH` set: write receipt after review (any verdict)
-- Any failure → output `<promise>RETRY</promise>` and stop
-
-**FORBIDDEN**:
-- Self-declaring SHIP without actual backend verdict
-- Mixing backends mid-review (stick to one)
-- Skipping review when backend is "none" without user consent
+- The coordinator never self-declares a verdict.
+- Stick to one backend for the full review/fix cycle.
+- If `REVIEW_RECEIPT_PATH` is set, every review verdict writes a receipt.
+- Any backend/transport failure outputs `RETRY: no verdict (backend or transport failure)` and stops;
+  never silently fall back to a different backend. When its `CLI message:` reports a usage, credit
+  or spend limit, report that message and stop instead of `RETRY:`; a retry fails the same way. Autonomous callers
+  receive the same retry terminal and decide whether to re-enter. A no-verdict
+  dispatch is refunded and recorded by flowctl; never manually reset the review
+  counter for a transport failure. Exit 5 / `TRANSPORT_UNHEALTHY` means stop
+  automatic retries and repair the backend.
+- `none` skips only when selected explicitly or resolved from configuration.
+- **Foreground rule:** run every `flowctl <backend> plan-review` call as one **blocking foreground** Bash call with a generous timeout (10 minutes; verdicts typically land in 1–7) — never `run_in_background` + monitor/poll (a background completion does not reliably resume a subagent context). Host-backend subagent dispatches are also blocking.
 
 ## Input
 
 Arguments: $ARGUMENTS
-Format: `<flow-spec-id> [focus areas]`
+
+Format: `<flow-spec-id> [focus areas] [--review=<mode>] [mode:autonomous]`. `mode:autonomous` marks an
+unattended run (working-rules.md's review loop applies); it is not a focus area.
 
 ## Workflow
 
-**See [workflow.md](workflow.md) for full details on each backend.**
+1. Execute [workflow.md](workflow.md) Phase 0 and Phase 1 (saves the mandatory checkpoint).
+2. If Phase 0 returns for `none` or an unknown value, stop.
+3. For `codex`, `copilot`, `cursor`, `claude`, or `command`, execute the **CLI Fast Path** below; for `host`, read and follow [workflow-host.md](workflow-host.md).
+4. Carry the verdict directly into the shared Fix Loop below until its terminal contract is satisfied.
+
+## CLI Fast Path (`codex`, `copilot`, `cursor`, `claude`, `command`)
+
+Use `$FLOWCTL "$BACKEND" plan-review` exclusively — never call `codex exec`, `claude -p`, `cursor-agent`, or `copilot` directly, never reconstruct the prompt in prose, and never fabricate a first-call resume id. Always pass `--receipt` (re-reviews resume only when the prior receipt matches the same backend mode, and same label for `command`).
+
+- **`claude` same-family advisory:** on a Claude Code host, writer and reviewer share a model family; the receipt records it and the run proceeds (prefer `codex` or `host` when family independence matters).
+- **`cursor`:** effort is baked into the model name (`cursor:<model>`); `cursor:<model>:<effort>` is rejected.
+- **`command`:** when `--review=command:<label>` named a label, pass `--spec "command:<label>"` on the first review and every fix-loop re-review; a bare `--review=command` leaves the label to the configured backend (`FLOW_REVIEW_COMMAND_<LABEL>`).
 
 ```bash
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+FLOWCTL="${CODEX_HOME:-$HOME/.codex}/scripts/flowctl"
+[ -x "$FLOWCTL" ] || FLOWCTL="<plugin-root>/scripts/flowctl"   # <plugin-root> = the directory two levels above this skill's SKILL.md file (the harness gave you that file's absolute path when the skill loaded); substitute it literally
+[ -x "$FLOWCTL" ] || FLOWCTL=".flow/bin/flowctl"
+SPEC_ID="<spec id resolved in workflow.md Phase 0>"            # substitute literally
+BACKEND="<codex|copilot|cursor|claude|command>"                # substitute literally
+REVIEW_SPEC="<command:<label> when --review named one, else empty>"
+RECEIPT_PATH="${REVIEW_RECEIPT_PATH:-$(git rev-parse --show-toplevel)/.flow/tmp/plan-review-receipt-${SPEC_ID}.json}"
+
+args=("$SPEC_ID" --receipt "$RECEIPT_PATH")
+[ -n "$REVIEW_SPEC" ] && args+=(--spec "$REVIEW_SPEC")
+"$FLOWCTL" "$BACKEND" plan-review "${args[@]}"
 ```
 
-### Step 0: Detect Backend
+Output includes `VERDICT=SHIP|NEEDS_WORK|MAJOR_RETHINK|NEEDS_HUMAN`. The handler owns `plan_review_status`, `plan_reviewed_at`, cumulative rounds, and receipt writes. A re-review repeats this same fence after updating the spec/tasks.
 
-Run backend detection from SKILL.md above. Then branch:
+## Fix Loop (INTERNAL)
 
-### Codex Backend
+**The fix loop never pauses for user confirmation**; never use plain-text numbered prompt in it. Which findings it fixes, and which it lists as follow-ups, follows the Review section of [working-rules.md](../../references/working-rules.md).
 
-```bash
-SPEC_ID="${1:-}"
-RECEIPT_PATH="${REVIEW_RECEIPT_PATH:-/tmp/plan-review-receipt.json}"
+`MAJOR_RETHINK` is not a fix-loop input. Surface the reviewer's rationale and
+stop with `BLOCKED: DESIGN_CONFLICT`. `NEEDS_HUMAN` is not one either: stop and hand the
+reviewer's question to the person, on every backend. Only `NEEDS_WORK` enters the loop.
 
-# Save checkpoint before review (recovery point if context compacts)
-$FLOWCTL checkpoint save --spec "$SPEC_ID" --json
+Attended: one fix pass, then one re-review, whose verdict is terminal. When working-rules.md's
+review loop applies (an unattended run, or a request to review until SHIP), repeat the steps
+below until SHIP or an `ESCALATE:`. The flowctl cap below stays as the backstop; never keep an
+agent-side counter.
 
-# --files: comma-separated CODE files for reviewer context
-# Spec/task specs are auto-included; pass files the plan will CREATE or MODIFY
-# How to identify: read the spec, find files mentioned or directories affected
-# Example: spec touches auth → pass existing auth files for context
-#
-# Dynamic approach (if spec mentions specific paths):
-#   CODE_FILES=$(grep -oE 'src/[^ ]+\.(ts|py|js)' .flow/specs/${SPEC_ID}.md | sort -u | paste -sd,)
-# Or list key files manually:
-CODE_FILES="src/main.py,src/config.py"
+**The cap is enforced deterministically by flowctl:** every dispatch reserves a
+spec-scoped round before launch. SHIP / NEEDS_WORK / MAJOR_RETHINK / NEEDS_HUMAN consume it;
+a no-verdict transport failure is durably recorded and refunded. At
+`${MAX_REVIEW_ITERATIONS:-8}` verdict rounds, flowctl refuses with `ESCALATE:`
+and exit 4. More than `${MAX_REVIEW_TRANSPORT_FAILURES:-2}` consecutive
+no-verdict failures stop separately with `TRANSPORT_UNHEALTHY` + exit 5.
+Callers invoke plan-review once and act on its terminal result. The verdict
+counter resets only on SHIP or an explicit re-plan, never on an edit, fresh
+invocation, or transport failure.**
 
-$FLOWCTL codex plan-review "$SPEC_ID" --files "$CODE_FILES" --receipt "$RECEIPT_PATH"
-# Output includes VERDICT=SHIP|NEEDS_WORK|MAJOR_RETHINK
-```
+**ANTI-PATTERN:** a delivered verdict is never a transport failure - never
+re-dispatch or re-frame `NEEDS_WORK` as a backend/sandbox problem to claim a
+refund. And never widen the reviewer sandbox: reviewers are read-only by
+contract, so a sandbox-blocked reviewer means something asked it to mutate the
+workspace. Fix that instead (Windows resolves via `auto`).
 
-On NEEDS_WORK: fix plan via `$FLOWCTL spec set-plan` AND sync affected task specs via `$FLOWCTL task set-spec`, then re-run (receipt enables session continuity).
+When the verdict is `NEEDS_WORK`:
 
-**Note**: `codex plan-review` automatically includes task specs in the review prompt.
+1. Parse all valid issues from reviewer feedback.
+2. Fix the user-edited current spec, never a checkpoint copy: read the spec
+   file now (`spec_path` from `$FLOWCTL show <SPEC_ID> --json`), edit it in
+   place with targeted edits (a whole-file rewrite drops a person's edits), then
+   persist that file. The file on disk is the input, so an edit the user made
+   between cycles survives; on a `set-plan` failure, surface its error and stop
+   the cycle.
 
-### Copilot Backend
-
-```bash
-SPEC_ID="${1:-}"
-RECEIPT_PATH="${REVIEW_RECEIPT_PATH:-/tmp/plan-review-receipt.json}"
-
-# Save checkpoint before review (recovery point if context compacts)
-$FLOWCTL checkpoint save --spec "$SPEC_ID" --json
-
-# --files: comma-separated CODE files for reviewer context (same shape as codex)
-# Spec/task specs are auto-included; pass files the plan will CREATE or MODIFY
-CODE_FILES="src/main.py,src/config.py"
-
-# Override model + effort (pick one):
-#   --spec copilot:claude-opus-4.5:xhigh   (preferred)
-#   FLOW_REVIEW_BACKEND=copilot:claude-opus-4.5:xhigh
-#   FLOW_COPILOT_MODEL=gpt-5.2 FLOW_COPILOT_EFFORT=high
-
-$FLOWCTL copilot plan-review "$SPEC_ID" --files "$CODE_FILES" --receipt "$RECEIPT_PATH"
-# Output includes VERDICT=SHIP|NEEDS_WORK|MAJOR_RETHINK
-```
-
-On NEEDS_WORK: fix plan via `$FLOWCTL spec set-plan` AND sync affected task specs via `$FLOWCTL task set-spec`, then re-run. Session resume only when prior receipt has `mode == "copilot"`.
-
-**Note**: `copilot plan-review` automatically includes task specs in the review prompt (same as codex).
-
-### RepoPrompt Backend
-
-**⚠️ STOP: You MUST read and execute [workflow.md](workflow.md) now.**
-
-Go to the "RepoPrompt Backend Workflow" section in workflow.md and execute those steps. Do not proceed here until workflow.md phases are complete.
-
-The workflow covers:
-1. Get plan content and save checkpoint
-2. Atomic setup (setup-review) → sets `$W` and `$T`
-3. Augment selection (spec + task specs)
-4. Send review and parse verdict
-
-**Return here only after workflow.md execution is complete.**
-
-## Fix Loop (INTERNAL - do not exit to Ralph)
-
-**CRITICAL: Do NOT ask user for confirmation. Automatically fix ALL valid issues and re-review — our goal is production-grade world-class software and architecture. Never use AskUserQuestion in this loop.**
-
-If verdict is NEEDS_WORK, loop internally until SHIP:
-
-1. **Parse issues** from reviewer feedback
-2. **Fix spec** (stdin preferred, temp file if content has single quotes):
    ```bash
-   # Preferred: stdin heredoc
-   $FLOWCTL spec set-plan <SPEC_ID> --file - --json <<'EOF'
-   <updated spec content>
-   EOF
-
-   # Or temp file
-   $FLOWCTL spec set-plan <SPEC_ID> --file /tmp/updated-plan.md --json
+   $FLOWCTL spec set-plan <SPEC_ID> --file <spec path> --json
    ```
-3. **Sync affected task specs** - If spec changes affect task specs, update them:
-   ```bash
-   $FLOWCTL task set-spec <TASK_ID> --file - --json <<'EOF'
-   <updated task spec content>
-   EOF
-   ```
-   Task specs need updating when spec changes affect:
-   - State/enum values referenced in tasks
-   - Acceptance criteria that tasks implement
-   - Approach/design decisions tasks depend on
-   - Lock/retry/error handling semantics
-   - API signatures or type definitions
-4. **Re-review**:
-   - **Codex**: Re-run `flowctl codex plan-review` (receipt enables context)
-   - **Copilot**: Re-run `flowctl copilot plan-review` (receipt enables context; must be `mode == "copilot"` to resume)
-   - **RP**: `$FLOWCTL rp chat-send --window "$W" --tab "$T" --message-file /tmp/re-review.md` (NO `--new-chat`)
-5. **Repeat** until `<verdict>SHIP</verdict>`
 
-**Recovery**: If context compaction occurred during review, restore from checkpoint:
+3. Sync affected task specs when requirements, acceptance, design decisions,
+   interfaces, retry/error semantics, or state values changed.
+4. Re-enter the SAME selected backend (the CLI Fast Path fence above for CLI
+   backends, or `workflow-host.md` for `host`). Never load or mix another
+   backend. Codex/Copilot/Cursor/Claude/command resume only through a same-mode
+   receipt; host uses a fresh read-only subagent.
+5. Attended, stop after that one re-review: `SHIP` completes; `NEEDS_WORK` surfaces the
+   surviving findings to the caller, never a second fix pass. In the review loop, repeat
+   from step 1 as above.
+
+**Done when:** the review ends in one of exactly five states — a `SHIP` from the
+backend, a re-review `NEEDS_WORK` with its surviving findings surfaced, a
+`MAJOR_RETHINK` escalated as `BLOCKED: DESIGN_CONFLICT`, a
+`RETRY: no verdict (backend or transport failure)` from a backend/transport failure, or flowctl's
+`ESCALATE:` cap refusal with the surviving findings surfaced. A round that ends
+with a `NEEDS_WORK` neither fixed in the current spec nor re-entered into the
+same backend has broken this.
+
+**Maintainability pointer.** When the verdict's `maintainability:` block names a finding
+(anything other than `none identified`): read
+[references/maintainability-pointer.md](references/maintainability-pointer.md) and record it.
+
+Recovery after context compaction:
+
 ```bash
-$FLOWCTL checkpoint restore --spec <SPEC_ID> --json
+"$FLOWCTL" checkpoint restore --spec <SPEC_ID> --json
 ```
 
-**CRITICAL**: For RP, re-reviews must stay in the SAME chat so reviewer has context. Only use `--new-chat` on the FIRST review.
+Every re-review follows the selected backend's receipt/status rules (the CLI Fast Path fence for CLI backends, or `workflow-host.md` for `host`).

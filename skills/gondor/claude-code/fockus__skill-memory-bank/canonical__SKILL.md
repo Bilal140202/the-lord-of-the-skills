@@ -1,23 +1,130 @@
 ---
 name: memory-bank
-description: "Agent-agnostic long-term project memory through `.memory-bank/` + RULES (TDD/SOLID/Clean Architecture/FSD/Mobile) + dev-toolkit commands. Use when working in a project with a `.memory-bank/` directory or when the user explicitly asks for memory-bank workflow, code rules, or dev-toolkit commands."
+description: "Agent-agnostic long-term project memory through `.memory-bank/` + RULES (TDD/SOLID/Clean Architecture/FSD/Mobile) + dev-toolkit commands. Use when working in a project with a `.memory-bank/` directory or when the user explicitly asks for memory-bank workflow, code rules, or dev-toolkit commands (`/mb`, plan, spec, verify, done; «память проекта», «контекст проекта», «план», «продолжай по плану»)."
 ---
 
 # Memory Bank Skill
 
 Three-in-one skill for code agents:
 
-1. **Memory Bank** — long-term project memory through `.memory-bank/` (`STATUS`, `plan`, `checklist`, `RESEARCH`, `BACKLOG`, `progress`, `lessons`, `notes/`, `plans/`, `experiments/`, `reports/`, `codebase/`).
+1. **Memory Bank** — long-term project memory through `.memory-bank/` (`status.md`, `checklist.md`, `roadmap.md`, `research.md`, `backlog.md`, `adr.md`, `progress.md`, `lessons.md`, `notes/`, `plans/`, `experiments/`, `reports/`, `codebase/`).
 2. **RULES** — global engineering rules: TDD, Clean Architecture (backend), FSD (frontend), Mobile (iOS/Android UDF), SOLID, Testing Trophy.
-3. **Dev toolkit** — 25 commands: `/mb`, `/start`, `/done`, `/plan`, `/discuss`, `/sdd`, `/work`, `/config`, `/profile`, `/commit`, `/pr`, `/review`, `/test`, `/refactor`, `/doc`, `/changelog`, `/catchup`, `/adr`, `/contract`, `/security-review`, `/api-contract`, `/db-migration`, `/observability`, `/roadmap-sync`, `/traceability-gen`.
+3. **Dev toolkit** — 39 commands: `/mb`, `/start`, `/done`, `/plan`, `/brief`, `/discuss`, `/groom`, `/sdd`, `/work`, `/drive`, `/team`, `/qa`, `/config`, `/pipeline`, `/profile`, `/rules`, `/commit`, `/pr`, `/review`, `/test`, `/refactor`, `/doc`, `/changelog`, `/catchup`, `/adr`, `/contract`, `/mb-security-review`, `/api-contract`, `/db-migration`, `/observability`, `/roadmap-sync`, `/traceability-gen`, `/analyze-task`, `/flow`, `/mb-goal`, `/agree`.
 
 > **Design contract.** Memory Bank rests on one inviolable promise — *agents remember* — and a stack of fully configurable, token-economical layers above it. Default behaviour never changes without explicit opt-in; user customisations survive upgrades; expensive paths are off by default. See [`references/design-principles.md`](references/design-principles.md) for the full contract.
 
-Supported host model:
-- **Claude Code / OpenCode** — native command surface + global install.
-- **Cursor** — native full support: global skill alias (`~/.cursor/skills/memory-bank/`), global hooks (`~/.cursor/hooks.json`), global slash commands (`~/.cursor/commands/`), `~/.cursor/AGENTS.md` with managed section, plus a paste-ready file for Settings → Rules → User Rules. Project-level `.cursor/` adapter remains available as an add-on via `--clients cursor`.
-- **Codex** — global skill discovery + `AGENTS.md` hints + project-level `.codex/` adapter; no separate native slash-command surface.
-- **Other code agents** — via adapters, `AGENTS.md`, local hooks/configs, or direct CLI/script usage.
+Details live in one-level reference files read on demand — see [References](#references) at the end.
+
+---
+
+## Development flow — stages a code agent should expect
+
+Work in a Memory Bank project follows this order. Depth scales with task complexity — every stage except development itself can be skipped for trivial work; review and judge are **opt-in**.
+
+| # | Stage | Command | Notes |
+|---|-------|---------|-------|
+| 1 | **Interview** | `/mb discuss <topic>` (alias `/mb askme`) | Grilling interview → decisions + EARS-validated requirements draft in `context/<topic>.md` |
+| 2 | **Spec or plan** | `/mb sdd <topic>` · `/mb plan [type] <topic>` | Pick by complexity: feature/multi-task → spec triple (`specs/<topic>/requirements+design+tasks.md`, executable `<!-- mb-task:N -->`); smaller bounded change → plan (`plans/*.md`, `<!-- mb-stage:N -->`); trivial fix → no artifact (rules still apply) |
+| 3 | **Development** | `/mb work <target>` | Executes spec tasks / plan stages one by one through an implement → verify loop with role subagents (TDD, contract-first) |
+| 4 | **Verification** | `/mb verify` | plan-verifier audits diff vs plan/spec DoD; **mandatory before `/mb done`** when work followed a plan/spec |
+| 5 | **Review** *(optional)* | `/mb work <target> --review` | Reviewer verdict (subagent ensemble or external codex) + severity gate; off by default |
+| 6 | **Judge** *(optional)* | `/mb work <target> --judge` | `mb-judge` decides GO / GO_WITH_BACKLOG / NO_GO and terminates the review loop |
+| 6a | **QA** *(optional)* | `/mb qa run` | Walk the md acceptance scenarios in `<bank>/qa/test_cases/` in a real browser (Playwright MCP) on the live stand; after a stand update, before close |
+| 7 | **Close** | `/mb done` | Actualize bank: progress append, checklist/status update |
+
+**Grooming (any stage).** `/mb groom <topic>` (also `grooming`) runs a critical grooming session outside the fixed order — for a raw idea, a task that already has a spec, or a decision worth revisiting. Unlike `/mb discuss`, the goal is not a spec: the agent challenges necessity and approach, proposes its own solutions, covers white spots; the summary lands in `context/<topic>-groom.md`, confirmed decisions go to `agreements.md` / backlog (ADR/Ideas), and the session ends with proposed next steps (e.g. `/mb sdd`).
+
+**Pipeline.** The whole chain can be encoded in `<bank>/pipeline.yaml` as a named workflow (steps, per-role `model`/`thinking`, severity gates, protected paths, budget). When present, `/mb work` resolves it automatically (`mb-workflow.sh`) and follows the configured steps — e.g. governed `implement → verify → review → judge → fix → done` — without per-run flags. Manage with `/mb pipeline` / `/mb config`; validate with `/mb config validate`. Defaults never change without opt-in: no pipeline and no flags = simple implement → verify. `/mb team` tracks take a complexity tier (`--tier`, `team.tiers`: roles, models, rounds, escalation, `tier suggest`) — `references/team-tiers.md`.
+
+**Command index — all `/mb` subcommands** (know these exist; suggest them to the user when relevant; details per subcommand → `commands/mb.md` or `/mb help <sub>`):
+
+- **Session & context:** `context` (default, empty arg) · `start` · `done` · `update` · `tasks` · `note <topic>` · `index`
+- **Requirements & decisions:** `discuss <topic>` (alias `askme`) · `groom <topic>` (alias `grooming`) · `sdd <topic>` · `openspec <import|list|status|sync>` · `plan [type] <topic>` · `idea <title>` · `idea-promote <I-NNN>` · `adr <title>` · `agree <sub>` · `goal`
+- **Execution:** `work [target]` · `verify` · `config <sub>` · `pipeline <sub>` · `flow <route>` · `analyze-task`
+- **Codebase intelligence & memory:** `map [focus]` · `graph` · `wiki` · `research <query>` · `search <query>` · `recall <query>` · `recap <sid>` · `conflicts` · `consolidate` · `tags`
+- **Setup & maintenance:** `init` · `install` · `profile <sub>` · `rules <sub>` · `doctor` · `compact` · `migrate-structure` · `import` · `upgrade` · `deps` · `statusline` · `help [sub]`
+
+Beyond `/mb`, the toolkit ships standalone commands (see the list in the intro above): `/commit`, `/pr`, `/review`, `/test`, `/refactor`, `/doc`, `/changelog`, `/catchup`, `/contract`, `/mb-security-review`, `/api-contract`, `/db-migration`, `/observability`, `/roadmap-sync`, `/traceability-gen`.
+
+> **Plan hierarchy:** Phase → Sprint → Stage. See `references/templates.md` § *Plan decomposition* for size thresholds, terminology, and when to use which level. Cyrillic «Этап / Спринт / Фаза» — legacy alias, allowed only in `plans/done/*.md`.
+
+---
+
+## Task routing
+
+Before starting, size the task — trivial / small / standard / large / extra — and match plan, tests, docs and checks to the tier: [`references/effort-tiers.md`](references/effort-tiers.md). An explicit user request beats the estimate. Independent tasks go to parallel subagents. Plan coarse; decompose only when stuck (ADaPT).
+
+The track follows the tier, no flag (AGR-158, AGR-160). **Fast track** — `small`, or "do it quickly": the main session does the work without subagents; before "done" `scripts/mb-evidence.py` records one test run and one independent review of this diff, and `mb-evidence.py check fast-track` must exit 0 ([`references/effort-tiers.md`](references/effort-tiers.md) § Fast track). **`standard`** — on Claude Code the main session does it the same way and dispatches a subagent only when a separate context pays off. **`large` and `extra`** — `/mb work`: on Claude Code a native Workflow ([`references/claude/work.md`](references/claude/work.md)). Other hosts run `standard` and above through the `/mb work` loop, with the review strength of the preset.
+
+## Workspace resolution — agent-agnostic storage
+
+Memory Bank resolves its active bank through `scripts/_lib.sh::mb_resolve_path`. The precedence is fixed and explicit:
+
+1. **Explicit argument** — `mb-*.sh <mb_path>` always wins.
+2. **`MB_PATH` env override** — for ad-hoc redirection in shell sessions.
+3. **Local mode** — `<project>/.memory-bank/` (default of `/mb init`, team-shared, committable).
+4. **Global mode** — registered in `<agent_config>/memory-bank/registry.json`. Requires `--storage=global --agent=<name>` on init (or `$MB_AGENT` env). Per-agent paths: [`references/structure.md`](references/structure.md) § Global storage paths.
+5. **Legacy `.claude-workspace`** — old pointer mode, see [`references/structure.md`](references/structure.md) § Old patterns.
+6. **Fallback** — relative `.memory-bank` (compat with existing scripts).
+
+### Active-state semantics
+
+- `[MEMORY BANK: ACTIVE]` — when the resolver returns an **existing** bank (local or registered global).
+- `[MEMORY BANK: ABSENT]` — when no bank exists for the current project. Surface this and **stop** the Memory Bank lifecycle — do **not** silently initialize.
+- `[MEMORY BANK: INITIALIZED]` — only after a successful explicit `/mb init`.
+
+### Rules-only mode
+
+A project may intentionally have no Memory Bank (`[MEMORY BANK: ABSENT]`). In that case:
+
+- `/mb` lifecycle commands stay inactive until the user explicitly runs `/mb init`.
+- The **engineering rules baseline still applies**: TDD, SOLID, Clean Architecture / FSD, DRY/KISS/YAGNI, Testing Trophy, protected files, no placeholders, verification before completion. Global skill installation never auto-enables Memory Bank state.
+
+When invoking MB Manager or scripts, always pass the resolved `mb_path`.
+
+---
+
+## Tools — shell scripts
+
+All scripts live in `scripts/` next to this `SKILL.md`. In global installs, the bundle is typically available through host aliases:
+- Claude Code: `~/.claude/skills/memory-bank/`
+- Codex: `~/.codex/skills/memory-bank/`
+- Cursor: `~/.cursor/skills/memory-bank/`
+
+Scripts work with `.memory-bank/` in the current directory or through the `mb_path` argument.
+Set `SKILL_DIR` to the absolute directory containing the loaded `SKILL.md` (or `MB_SKILLS_ROOT`)
+in the same shell invocation as each command; on Codex this is normally its skill alias above.
+Use `SKILL_DIR="${MB_SKILLS_ROOT:-${SKILL_DIR:?Set SKILL_DIR from the loaded skill path}}"` after binding that path.
+
+### GraphRAG-lite retrieval routing
+
+In Git, run `memory-bank rag status --auto-refresh` at session start from the repository root (bundled: `python3 "$SKILL_DIR/scripts/mb-rag.py" status --auto-refresh`). If unconfigured, offer Qwen3 (recommended) or Perplexity in chat, once per project. Only on acceptance run `memory-bank rag init --model qwen3` or `--model perplexity`. Skip the offer if ineligible or already declined. Use a ready index on the first relevant lookup.
+
+For configured indexes, this startup check or a stale `code_context` lookup queues a bounded background refresh. Use graph/text fallback immediately; do not ask about ordinary tracked edits. If the change is too large or an older index needs a rebuild, offer `memory-bank rag update`; for broken assets, offer the reported repair. Plain `memory-bank rag status` is read-only. [Refresh limits](references/code-graph.md#project-code-search-with-qwen3-or-perplexity).
+
+At session start, if Memory Bank reports an available release, **tell the user in their language, in your next visible reply**: “Memory Bank `<current>` → `<latest>` is available. Run `<detected upgrade command>`, or ask me to update it for you.” Use the actual versions and installation advice from the notice; if the install method is unknown, offer to identify it first. Without startup hooks, run `MB_AUTO_UPDATE=off bash "$SKILL_DIR/hooks/mb-update-notify.sh"` once; silence means no announcement. Do not repeat an offer already shown. Only upgrade when asked or when automatic updates were explicitly enabled.
+
+`code_context` is available for ambiguous code-understanding questions — prefer it when the index is ready — such as "where is the logic for X?" or "find similar implementation". Exact structural questions route directly to graph tools: "who calls/imports/defines X?" → `graph_neighbors`, "reverse deps" or change impact → `graph_impact`, and "what tests cover this file/symbol?" → `graph_tests`. User explicitly asks "semantic search" → `search_code` because explicit tool intent wins.
+
+With a ready index, call `code_context` for an implementation lookup before guessing a path. Keep the user's wording in `query`; for a non-English question supply a concise English `searchQuery` yourself, preserving literal identifiers and errors. Set `sourceOnly: true` for implementation, not for tests. CLI: `scripts/mb-code-context.py --query "$question" --search-query "$english" --source-only --json`. Open a suggested file and cite the lines you verified.
+
+Fail open: missing graph, stale graph, missing semantic provider, or unavailable native extension must not block the agent. Optional dependency hints: `bash "$SKILL_DIR"/scripts/mb-deps-check.sh --install-hints`. Pi exposes native tools. On OpenCode, Claude Code, Codex or a generic AGENTS.md host, use the CLI fallback: `scripts/mb-code-context.py` and `bash "$SKILL_DIR"/scripts/mb-graph.sh who-calls|impact|tests <Symbol>` (wraps `scripts/mb-graph-query.py`).
+
+**Entry points agents call** (full grouped table incl. internal libraries → [`references/scripts.md`](references/scripts.md)):
+
+- `mb-context.sh [--deep]` — load bank context (status, checklist, active plan, codebase summary)
+- `mb-graph.sh who-calls|impact|tests <Symbol>` / `search "<query>"` / `status` — graph + semantic code search front door
+- `mb-search.sh <q> [--tag t]` — keyword search across the bank
+- `/mb recall <query>` (`hooks/mb-recall.sh`) — hybrid semantic + lexical recall (RRF) over sessions, notes, agreements, progress
+- `mb-plan.sh <type> <topic>` / `mb-plan-sync.sh <plan>` — create a plan with `<!-- mb-stage:N -->` markers, sync it to checklist/roadmap
+- `mb-spec-validate.sh <topic>` — validate a spec triple (EARS, executable `<!-- mb-task:N -->` tasks, REQ coverage)
+- `mb-workflow.sh` / `mb-work-resolve.sh` / `mb-work-plan.sh` — resolve the `/mb work` workflow, target, and per-item JSON plan
+- `mb-agree.sh add|question|list …` — single writer for `agreements.md`
+- `mb-coord.sh active` / `append` — read/write the cross-session board without loading it
+- `mb-agents.sh register|status|heartbeat|update|peek` — external-harness coordination on the agents board; `mb-inbox.sh` / `mb-peek.sh` are its inbox and tail front doors
+- `mb-idea.sh` / `mb-adr.sh` — capture an idea (`I-NNN`) in `backlog.md` or an ADR (`ADR-NNN`) in `adr.md`
+- `mb-profile.sh` — rule profiles (`init`, `show`, `validate`, `set`)
+- `mb-drift.sh` / `mb-done-gates.sh` — deterministic drift checkers; mandatory `/mb done` gates
 
 ---
 
@@ -47,20 +154,15 @@ Supported host model:
 /mb sdd <topic>          # spec triple: requirements / design / tasks.md (executable)
 # specs/<topic>/tasks.md is a first-class executable artifact with <!-- mb-task:N --> markers,
 # NOT a scaffold — each block is resolved by /mb work <topic> as a work item.
-# requirements.md may add an optional `## Scenarios` layer: <!-- mb-scenario:N --> blocks
-# (### Scenario: + **Covers:** REQ-x + GIVEN/WHEN/THEN). They become a test-plan
-# (mb-scenario-extract.py) that /mb plan links and /mb work turns into one real test
-# per scenario in the project's stack. Enforce coverage with
-# `mb-spec-validate.sh --require-scenarios`; off by default (EARS-only specs stay valid).
 /mb work <topic>         # execute spec tasks one by one (reads <!-- mb-task:N --> blocks)
 /mb verify               # verify against spec + plan
 /mb done                 # actualize + progress
-```
 
 # Personalize rules for your stack (optional):
 /mb profile init --scope=project --role=backend --stack=go --architecture=microservices --delivery=contract-first
 # or user-global (works even without a project Memory Bank):
 /mb profile init --scope=user --role=frontend --stack=typescript
+```
 
 If the host does not support native slash commands, use:
 - `commands/mb.md` as the workflow entrypoint;
@@ -69,350 +171,66 @@ If the host does not support native slash commands, use:
 
 ---
 
-## Workspace resolution — agent-agnostic storage
+## Agents — subagents
 
-Memory Bank resolves its active bank through `scripts/_lib.sh::mb_resolve_path`. The precedence is fixed and explicit:
+Full roster (when to invoke each agent, prompt files, `compose:` partials) → [`references/agents.md`](references/agents.md).
 
-1. **Explicit argument** — `mb-*.sh <mb_path>` always wins.
-2. **`MB_PATH` env override** — for ad-hoc redirection in shell sessions.
-3. **Local mode** — `<project>/.memory-bank/` (default of `/mb init`, team-shared, committable).
-4. **Global mode** — registered in `<agent_config>/memory-bank/registry.json`. Requires `--storage=global --agent=<name>` on init (or `$MB_AGENT` env). Per supported agent:
-   - `claude-code` → `$HOME/.claude/memory-bank/projects/<id>/.memory-bank`
-   - `cursor` → `$HOME/.cursor/memory-bank/projects/<id>/.memory-bank`
-   - `codex` → `$HOME/.codex/memory-bank/projects/<id>/.memory-bank`
-   - `opencode` → `$HOME/.config/opencode/memory-bank/projects/<id>/.memory-bank`
-   - `pi` → `$HOME/.pi/agent/memory-bank/projects/<id>/.memory-bank`
-   - `windsurf`/`cline`/`kilo` → analogous under the respective config dir
-5. **Legacy `.claude-workspace`** — kept for backward compatibility (`storage: external` + `project_id: <id>` → `~/.claude/workspaces/<id>/.memory-bank`). New projects should use `--storage=global` instead.
-6. **Fallback** — relative `.memory-bank` (compat with existing scripts).
+Plan authoring and ML-result evaluation stay with the main agent: it holds the user's context and decisions. `mb-architect` executes the architecture items of an approved plan. Bugs, failing or flaky tests, and unexplained behaviour go to `mb-debugger` (root cause before fix).
 
-### Active-state semantics
+### Invocation
 
-- `[MEMORY BANK: ACTIVE]` — when the resolver returns an **existing** bank (local or registered global).
-- `[MEMORY BANK: ABSENT]` — when no bank exists for the current project. Surface this and **stop** the Memory Bank lifecycle — do **not** silently initialize.
-- `[MEMORY BANK: INITIALIZED]` — only after a successful explicit `/mb init`.
+Dispatch agents by name — `Agent(subagent_type="mb-manager", description="…", prompt="action: <action>\n\n<context>")`.
+The installed agent definition supplies defaults; `pipeline.yaml` may request different model/effort
+values. Use per-call overrides only when the host allows them for that role; otherwise render and
+reload a matching role before dispatch, or report the mismatch without silently substituting values.
+The commands write this Claude Code form; other hosts dispatch the same installed role with their own tool:
 
-### Rules-only mode
+| Host | Dispatch by name | Where the role is installed |
+|---|---|---|
+| Claude Code | `Agent(subagent_type=<name>, prompt=…)` (older builds: `Task`) | `~/.claude/agents/<name>.md` |
+| OpenCode | `subagent({agent: "mb-developer", description: "Implement assigned task", prompt: "Implement the assigned task and verify its definition of done."})` | `.opencode/agent/<name>.md`; global opt-in: [setup](docs/cross-agent-setup.md#opencode) |
+| Codex | `spawn_agent(agent_type=<name>, message=…)`; installed roles carry model/effort; runtime overrides depend on host support | `~/.codex/agents/<name>.toml` |
+| Pi | `mb_dispatch_subagent(role=<name>, task=…)` or pi-subagents `subagent(agent=<name>, task=…)`; `thinking` passes through | `~/.pi/agent/agents/<name>.md` |
 
-A project may intentionally have no Memory Bank (`[MEMORY BANK: ABSENT]`). In that case:
-
-- `/mb` lifecycle commands stay inactive until the user explicitly runs `/mb init`.
-- The **engineering rules baseline still applies**: TDD, SOLID, Clean Architecture / FSD, DRY/KISS/YAGNI, Testing Trophy, protected files, no placeholders, verification before completion. Global skill installation never auto-enables Memory Bank state.
-
-When invoking MB Manager or scripts, always pass the resolved `mb_path`.
+OpenCode's `model` argument is optional. A host without named dispatch reads the role file and its `compose:` partials and does the work inline.
 
 ---
 
-## Tools — shell scripts
+## Hooks, hosts, privacy and capture
 
-All scripts live in `scripts/` next to this `SKILL.md`. In global installs, the bundle is typically available through host aliases:
-- Claude Code: `~/.claude/skills/memory-bank/`
-- Codex: `~/.codex/skills/memory-bank/`
-- Cursor: `~/.cursor/skills/memory-bank/`
-
-Scripts work with `.memory-bank/` in the current directory or through the `mb_path` argument.
-
-### GraphRAG-lite retrieval routing
-
-`code_context is the default` for ambiguous code-understanding questions such as "where is the logic for X?" or "find similar implementation". Exact structural questions route directly to graph tools: "who calls/imports/defines X?" → `graph_neighbors`, "reverse deps" or change impact → `graph_impact`, and "what tests cover this file/symbol?" → `graph_tests`. User explicitly asks "semantic search" → `search_code` because explicit tool intent wins.
-
-Fail open: missing graph, stale graph, missing semantic provider, or unavailable native extension must not block the agent. Use `scripts/mb-graph-query.py` and `scripts/mb-code-context.py` as the universal CLI fallback; Pi and OpenCode may expose native tool wrappers, while Claude Code, Codex, and generic AGENTS.md agents can call the scripts directly.
-
-| Script | Purpose |
-|--------|---------|
-| `_lib.sh` | Shared helpers sourced by other scripts |
-| `mb-context.sh [--deep]` | Build context from core files (`STATUS` + `plan` + `checklist` + `RESEARCH` + codebase summary). `--deep` shows full codebase docs |
-| `mb-search.sh <q> [--tag t]` | Keyword search across the memory bank. `--tag` filters via `index.json` |
-| `mb-note.sh <topic>` | Create `notes/YYYY-MM-DD_HH-MM_<topic>.md`. Collision-safe (`_2` / `_3`) |
-| `mb-plan.sh <type> <topic>` | Create `plans/YYYY-MM-DD_<type>_<topic>.md` with `<!-- mb-stage:N -->` markers |
-| `mb-plan-sync.sh <plan>` | Synchronize a plan ↔ checklist + roadmap + status (idempotent) |
-| `mb-plan-done.sh <plan>` | Close a plan: `⬜→✅` + move to `plans/done/` |
-| `mb-idea.sh <title> [HIGH\|MED\|LOW]` | Capture a new idea in `backlog.md` with monotonic `I-NNN` |
-| `mb-idea-promote.sh <I-NNN>` | Promote an idea (I-NNN) into an active plan |
-| `mb-adr.sh <title>` | Capture an Architecture Decision Record in `backlog.md` (ADR-NNN) |
-| `mb-init-bank.sh` | Deterministic, locale-aware `.memory-bank/` scaffolder |
-| `mb-config.sh` | Memory Bank config resolver + locale auto-detector |
-| `mb-metrics.sh [--run]` | Language-agnostic metrics (12 stacks). `--run` captures `test_status=pass\|fail` |
-| `mb-index.sh` | Registry of all entries (core + notes/plans/experiments/reports) |
-| `mb-index-json.py` | Build `index.json` (frontmatter notes + lessons headings). Atomic write |
-| `mb-drift.sh` | 8 deterministic drift checkers (path, staleness, script coverage, dependency, cross-file, index sync, command, frontmatter) |
-| `mb-rules-check.sh` | Deterministic rules enforcement (SRP / Clean Architecture / TDD delta) |
-| `mb_rules_check_lib.sh` | Shared helper library for `mb-rules-check.sh` |
-| `mb_rules_check_profile.sh` | Profile resolution and output emitters for `mb-rules-check.sh` |
-| `mb_rules_check_baseline.sh` | Baseline SRP / Clean Architecture / TDD checks for `mb-rules-check.sh` |
-| `mb_rules_check_stack.sh` | Stack-aware and FSD checks for `mb-rules-check.sh` |
-| `mb-test-run.sh` | Structured test runner with per-stack output parsing → strict JSON |
-| `mb-deps-check.sh [--install-hints]` | Preflight dependency checker (python3, jq, git + optional tree-sitter, networkx) |
-| `mb-checklist-prune.sh [--apply]` | Collapse completed sections in `checklist.md` to one-liners (≤120-line cap) |
-| `mb-compact.sh [--apply]` | Status-based compaction decay — archive old done plans + low-importance notes |
-| `mb-tags-normalize.sh [--apply]` | Levenshtein-based tag synonym detection + merge across `notes/` |
-| `mb-roadmap-sync.sh` | Regenerate `roadmap.md` autosync block from `plans/*.md` frontmatter |
-| `mb-traceability-gen.sh` | Regenerate `traceability.md` from specs + plans + tests |
-| `mb-ears-validate.sh <file>` | Validate REQ bullets against the 5 EARS patterns |
-| `mb-req-next-id.sh` | Emit the next monotonic `REQ-NNN` identifier |
-| `mb-sdd.sh <topic>` | Create a Kiro-style spec triple under `specs/<topic>/` (requirements / design / tasks). Scaffolds an optional `## Scenarios` (GIVEN/WHEN/THEN) section |
-| `mb-scenario-extract.py <file>` | Extract `<!-- mb-scenario:N -->` GIVEN/WHEN/THEN blocks → normalized test-plan (JSON Lines: covers + steps + stable `test_id`). `--validate` checks present scenarios are well-formed. Opt-in layer; absent scenarios → empty/no-op |
-| `mb_work_items.py` | Shared parser for plan stages (`<!-- mb-stage:N -->`) and spec tasks (`<!-- mb-task:N -->`); CLI emits JSON Lines |
-| `mb_req_id.py` | Shared REQ-ID grammar (single source of truth) used by traceability / spec-validate / ears-validate. Supports prefixed schemes (`REQ-RS-008`), distinguishes a definition from a mid-line mention, expands `REQ-RS-002/003` slash-shorthand, and maps pytest identifiers (`req_rs_008`) onto canonical ids |
-| `mb-spec-validate.sh <topic\|spec-dir\|spec-file>` | Validate spec triple integrity (EARS, parseable tasks, per-task Covers/DoD/Testing, no REQ orphans). Present GIVEN/WHEN/THEN scenarios are structure-checked; `--require-scenarios` (opt-in) enforces ≥1 scenario per REQ; `--require-tests` (opt-in) enforces ≥1 covering test per REQ (scans `<repo>/tests`, `<mb>/tests`, or `MB_TEST_ROOTS`). `--json` mode for structured output |
-| `mb-spec-tasks-migrate.sh <topic\|tasks-file> [--apply\|--dry-run]` | Migrate legacy `## N. ...` tasks to `<!-- mb-task:N -->` format. Dry-run default, --apply writes backup before changes, idempotent |
-| `mb-pipeline.sh` | Manage the project's `pipeline.yaml` (spec §9) |
-| `mb-pipeline-validate.sh` | Structural validation for `pipeline.yaml` (spec §9) |
-| `mb-work-resolve.sh` | Resolve `<target>` arg into a plan/spec path (spec §8.2) |
-| `mb-work-range.sh` | Emit per-stage indices (plan mode) or per-sprint paths |
-| `mb-work-plan.sh` | Emit per-stage execution plan as JSON Lines (spec §8) |
-| `mb-work-budget.sh` | Token budget tracker for `/mb work --budget` |
-| `mb-work-protected-check.sh` | Match files against `pipeline.yaml:protected_paths` |
-| `mb-work-review-parse.sh` | Validate reviewer output for `/mb work` review-loop |
-| `mb-work-severity-gate.sh` | Apply `pipeline.yaml:severity_gate` to review counts |
-| `mb-workflow.sh` | Resolve the active workflow + per-step `model`/`thinking` config from `pipeline.yaml` for `/mb work` |
-| `mb-reviewer-resolve.sh` | Pick the active reviewer agent name |
-| `mb-session-spend.sh` | Session token-spend tracker (sprint context guard) |
-| `mb-session-recent-rebuild.sh` | Regenerate `session/_recent.md` from `session/*.md` (keeps newest `MB_RECENT_KEEP`; deterministic, idempotent) |
-| `mb-auto-commit.sh` | Opt-in auto-commit of `.memory-bank/` after `/mb done` (`MB_AUTO_COMMIT=1`) — 4 safety gates |
-| `mb-migrate-v2.sh` | One-shot v1 → v2 migrator for `.memory-bank/` |
-| `mb-migrate-structure.sh` | One-shot v3.0 → v3.1 structure migrator for `.memory-bank/` |
-| `mb-import.py` | Claude Code JSONL → Memory Bank bootstrap importer |
-| `mb-codegraph.py` | Code graph orchestrator. Extractors in `memory_bank_skill/`: `codegraph_python` (stdlib `ast`), `codegraph_treesitter` (multi-language, opt-in), `codegraph_analytics` (communities/cohesion/betweenness, optional networkx), `codegraph_cochange` (git co-change edges via opt-in `--cochange`) |
-| `mb-graph-query.py` | Query `codebase/graph.json`: `neighbors`, `impact`, `tests`, `explain`, `summary` with JSON/markdown output |
-| `mb_graph_query_core.py` | Core graph loading, matching and payload builders for `mb-graph-query.py` |
-| `mb_graph_query_render.py` | Markdown summary renderers for graph-query output |
-| `mb-code-context.py` | GraphRAG-lite evidence pack: optional semantic candidates + graph expansion + text/read fallback |
-| `mb_code_context_core.py` | Core evidence-pack orchestration for `mb-code-context.py` |
-| `mb-semantic-search.py` | Semantic code search over `graph.json` (+ wiki): `--backend auto` (embeddings when `sentence-transformers` installed, else pure-Python BM25 — the $0 zero-dep base), `--source-only`, disk cache in `.index/codesearch/`. Modules in `memory_bank_skill/`: `semantic_search`, `semantic_embeddings`, `codegraph_loader` |
-| `mb-wiki.py` | `/mb wiki` engine (deterministic prep): `plan`/`packs`/`write-article`/`merge-edges`/`index`. LLM articles + surprising-connection edges via host subagents. Modules: `wiki_evidence`, `wiki_store` |
-| `mb-context-slim.py` | Slim a full agent prompt on stdin → terse version on stdout |
-| `mb-upgrade.sh [--check\|--force]` | Self-update the skill from GitHub |
-| `mb-profile.sh` | Rule profile manager: `init`, `show`, `path`, `validate`, `set` — user/project scopes |
+- Codex native hooks include model-free root-session memory and child context after user trust; `MB_SESSION_CAPTURE=off` opts out. Details: [`references/codex-native-hooks.md`](references/codex-native-hooks.md).
+- OpenCode 2 uses native commands/hooks and opt-in model-free root capture; run-local model/variant inheritance leaves permanent pins unchanged. Setup, capture switches and limits: [OpenCode 2](docs/cross-agent-setup.md#opencode).
+- Lifecycle hooks (inventory + per-host wiring): [`references/hooks.md`](references/hooks.md) § Hook inventory.
+- Host-specific notes (Claude Code native memory, Codex, Cursor): [`references/hosts.md`](references/hosts.md).
+- `<private>` content, auto-capture (`MB_AUTO_CAPTURE`), session logging, PreCompact handoff: [`references/privacy-and-capture.md`](references/privacy-and-capture.md). `/mb done` and root Stop can checkpoint the local bank (`MB_AUTO_COMMIT=1`, `scripts/mb-auto-commit.sh`). See [personal automation](docs/concepts/session-memory.md#personal-automation).
 
 ---
 
-## Agents — subagents (sonnet)
+## Cross-session coordination — `.memory-bank/COORDINATION.md`
 
-| Agent | When to invoke | Prompt |
-|-------|----------------|--------|
-| `mb-manager` | `/mb context`, `search`, `note`, `tasks`, `done`, `update`, PreCompact hook | `agents/mb-manager.md` |
-| `mb-doctor` | `/mb doctor` — memory-bank inconsistencies (use `mb-plan-sync.sh` first, only edit for semantic drift) | `agents/mb-doctor.md` |
-| `mb-codebase-mapper` | `/mb map [focus]` — scan the codebase → `.memory-bank/codebase/{STACK,ARCHITECTURE,CONVENTIONS,CONCERNS}.md` | `agents/mb-codebase-mapper.md` |
-| `plan-verifier` | `/mb verify` — required before `/mb done` when work followed a plan. Uses `**Baseline commit:**` from plan header for `git diff`, delegates tests to `mb-test-runner`, enforces RULES.md via `mb-rules-enforcer` | `agents/plan-verifier.md` |
-| `mb-rules-enforcer` | `/review`, `/commit`, `/pr`, `plan-verifier` step 3.6 — runs `mb-rules-check.sh` (solid/srp, clean_arch/direction, tdd/delta) + LLM ISP/DRY judgment. Returns strict JSON + summary | `agents/mb-rules-enforcer.md` |
-| `mb-test-runner` | `/test`, `plan-verifier` step 3.5 — runs `mb-test-run.sh`, correlates failures with session diff. Returns JSON `{stack, tests_pass, tests_total, failures[], coverage, duration_ms}` | `agents/mb-test-runner.md` |
-| `mb-reviewer` | `/mb work` legacy single-reviewer fallback — reads stage diff + `pipeline.yaml:review_rubric`, emits structured JSON verdict | `agents/mb-reviewer.md` |
-| `mb-reviewer-logic` | `/mb work` governed review ensemble — correctness / logic aspect reviewer with scoped context | `agents/mb-reviewer-logic.md` |
-| `mb-reviewer-tests` | `/mb work` governed review ensemble — test-coverage / quality-of-tests aspect reviewer | `agents/mb-reviewer-tests.md` |
-| `mb-reviewer-quality` | `/mb work` governed review ensemble — code-quality / maintainability aspect reviewer | `agents/mb-reviewer-quality.md` |
-| `mb-reviewer-security` | `/mb work` governed review ensemble — security aspect reviewer | `agents/mb-reviewer-security.md` |
-| `mb-reviewer-scalability` | `/mb work` governed review ensemble — performance / scalability aspect reviewer | `agents/mb-reviewer-scalability.md` |
-| `mb-reviewer-lead` | `/mb work` governed review — synthesizes aspect reports, verifies previous master report closure, separates blockers from backlog | `agents/mb-reviewer-lead.md` |
-| `mb-judge` | `/mb work` governed final gate — decides GO / GO_WITH_BACKLOG / NO_GO from plan, verifier, lead-review, and evidence | `agents/mb-judge.md` |
-| `mb-engineering-core` | **[partial — not dispatched directly]** Prepended by `/mb work` ahead of every dev-role agent below. Carries the shared discipline: TDD, Contract-First, Clean Architecture, production-wiring, evidence-before-claims (Iron Law), escalation, STATUS contract, anti-rationalization. Excluded from the `~/.claude/agents/` registry via `partial: true` frontmatter. | `agents/mb-engineering-core.md` |
-| `mb-tooling-core` | **[partial — not dispatched directly]** Prepended by `/mb work` alongside `mb-engineering-core`. Carries the graph-first, fail-open code-understanding routing (`code_context` / `graph_neighbors` / `graph_impact` / `graph_tests` / `search_code` / `recall`). Optional indexes degrade to `Grep`/`Read`. Excluded from the registry via `partial: true`. | `agents/mb-tooling-core.md` |
-| `mb-developer` | `/mb work` — generic implementer when no specialist role matches. Discipline from `mb-engineering-core` + DoD-driven implementation | `agents/mb-developer.md` |
-| `mb-architect` | `/mb work` — architecture / ADR / system-design specialist. Domain modelling, interface definition, refactoring strategy | `agents/mb-architect.md` |
-| `mb-backend` | `/mb work` — APIs, services, database, async/concurrency, server-side business logic | `agents/mb-backend.md` |
-| `mb-frontend` | `/mb work` — React/Vue/Svelte/Solid components, browser UI, accessibility, responsive layouts | `agents/mb-frontend.md` |
-| `mb-ios` | `/mb work` — SwiftUI/UIKit, Combine, async/await, Apple platform conventions | `agents/mb-ios.md` |
-| `mb-android` | `/mb work` — Jetpack Compose, Kotlin coroutines, Hilt/DI, Room, Material3 | `agents/mb-android.md` |
-| `mb-devops` | `/mb work` — CI/CD, Docker, Kubernetes, Terraform, observability, release engineering | `agents/mb-devops.md` |
-| `mb-qa` | `/mb work` — test design, coverage strategy, edge-case enumeration, flake elimination, contract tests | `agents/mb-qa.md` |
-| `mb-analyst` | `/mb work` — data / analytics / metrics: SQL, dashboards, cohorts, ETL pipelines, instrumentation | `agents/mb-analyst.md` |
-| `mb-research` | `/mb research` (and broad `/mb work` research steps) — graph-first, multi-source research over codebase + project memory + library docs + GitHub prior-art + open web; read-only (no Write/Edit), returns `file:line` / source-grounded conclusions, degrades to `Grep` when indexes are absent | `agents/mb-research.md` |
-| `mb-researcher` | `/mb work` governed research role (wired in `pipeline.default.yaml`) — ecosystem research, implementation reconnaissance, source comparisons, technical due diligence, and evidence-backed option matrices before planning or implementation | `agents/mb-researcher.md` |
-| `mb-wiki-author` | `/mb wiki` — **Haiku tier.** Writes one codebase-wiki article per community from a deterministic evidence pack | `agents/mb-wiki-author.md` |
-| `mb-wiki-synthesizer` | `/mb wiki` — **Sonnet tier.** Finds surprising cross-community connections, emits strict-JSON `semantic` edges | `agents/mb-wiki-synthesizer.md` |
+When two or more sessions work in the same working tree in parallel (two agent CLIs, or agent + human), they coordinate through a single append-only board file at the bank root — `COORDINATION.md`. Opt-in by nature: the first session that learns about a parallel session creates it; no board file → no protocol overhead.
 
-> **Composition (dev-role agents).** When `/mb work` dispatches a dev-role agent (developer / backend /
-> frontend / ios / android / architect / devops / qa / analyst), it inlines `mb-engineering-core.md`
-> **first**, then the role file, then the work item — `prompt = core + "\n---\n" + role + body`. The
-> role files carry only their domain delta and reference the core; the prepend is what delivers the
-> shared discipline. A role file dispatched alone (outside `/mb work`) is discipline-thin by design —
-> read the core first if you invoke one standalone.
+- **Read it with `scripts/mb-coord.sh active`**, never `cat` — the board is append-only and reaches hundreds of KB; the command prints active FREEZEs, HANDOVERs with no ACK, the last 3 entries and a totals line. Write entries with `mb-coord.sh append --type <T> --title <t>`.
+- Full protocol (entry conventions, race handling, trust rules, hookup prompt for a new session): `references/coordination.md`.
 
-Do **NOT** delegate plan creation, architectural decisions, or ML-result evaluation to a subagent — that is main-agent work.
+### External harnesses — the agents board
 
-> **Plan hierarchy:** Phase → Sprint → Stage. See `references/templates.md` § *Plan decomposition* for size thresholds, terminology, and when to use which level. Cyrillic «Этап / Спринт / Фаза» — legacy alias, allowed only in `plans/done/*.md`.
+Sessions that do **not** share a working tree (Claude Code, Pi, Codex, any harness) coordinate through the agents-board plugin's bank at `$HERMES_HOME/.memory-bank/agents/`: `mb-agents.sh register` / `status` / `heartbeat` / `update`, `mb-inbox.sh send` / `read` / `confirm <token>`, `mb-peek.sh`. `read` prints a `position-token:` for the batch; `confirm <token>` consumes only that batch after processing, while `--clear-read` consumes immediately and is not an acknowledgement for an earlier read. External agents register as `kind=session` with `platform=<harness>`, so the plugin's kind guard, scrubbing and no-resurrection semantics stay authoritative; the scripts import the plugin's own modules, and a missing or too-old plugin is exit 3 — never a second implementation.
 
-### Invocation format
-
-```
-Agent(
-  subagent_type="general-purpose",
-  model="sonnet",
-  description="<description>",
-  prompt="<contents of agents/<agent>.md>\n\naction: <action>\n\n<context>"
-)
-```
+- Board schema, statuses, the 24 h render rule, inbox record format and at-least-once delivery, the reserved `san-` prefix, peek resolution, the untrusted-data discipline and the heartbeat cadence: `references/coordination.md` § *External harnesses*.
 
 ---
 
-## Hooks
+## Running list of agreements — `.memory-bank/agreements.md`
 
-Lifecycle hooks shipped in `hooks/`. Installed automatically by `install.sh` (Claude Code, Cursor, Codex, OpenCode); see `references/hooks.md` for per-host wiring details.
+The canonical registry of confirmed decisions currently in force, distinct from `progress.md`
+(narrative history) and ADRs (rationale for the hard-to-reverse subset). Every mutation goes
+through `scripts/mb-agree.sh` (`add | supersede | defer | reject | question | resolve | list |
+sync`) — never a direct model edit — and auto-syncs a managed block
+(`<!-- mb-agreements:start/end -->`) into project-root `CLAUDE.md`/`AGENTS.md` so a fresh session
+sees every active agreement without being reminded.
 
-| Hook | Trigger | Purpose |
-|------|---------|---------|
-| `_skill_root.sh` | sourced helper | Resolve bundled skill root and effective Memory Bank path for hook scripts |
-| `block-dangerous.sh` | PreToolUse (Bash) | Block dangerous shell patterns (`rm -rf /`, `~`, `/*`) — best-effort guardrail |
-| `mb-protected-paths-guard.sh` | PreToolUse (Write/Edit) | Block writes to `pipeline.yaml:protected_paths` (e.g. `.env`, CI configs) |
-| `mb-ears-pre-write.sh` | PreToolUse (Write) | Validate REQ bullets in `context/<topic>.md` against EARS patterns before save |
-| `mb-context-slim-pre-agent.sh` | PreToolUse (Task) | Slim oversized agent prompts on subagent dispatch |
-| `mb-sprint-context-guard.sh` | PreToolUse (Task) | Hard-stop subagent dispatch if `mb-session-spend.sh` shows budget exhaustion |
-| `mb-plan-sync-post-write.sh` | PostToolUse (Write) | Auto-sync plan ↔ checklist + roadmap after editing a plan file |
-| `file-change-log.sh` | PostToolUse (Write/Edit) | Append change log + scan for placeholders / secrets in committed files |
-| `session-end-autosave.sh` | SessionEnd | Memory Bank auto-capture (`MB_AUTO_CAPTURE=auto\|strict\|off`) when `/mb done` was skipped |
-| `mb-compact-reminder.sh` | preCompact (Cursor) / SessionEnd (Claude Code) | Weekly `/mb compact` reminder (opt-in: triggers only after first `/mb compact --apply`) |
-| `mb-session-start-context.sh` | sessionStart (Cursor) | Auto-inject compact Memory Bank context at session start (`MB_AUTOLOAD_CONTEXT=off` to disable) |
-| `mb-session-turn.sh` | Stop | Session memory: append one per-turn bullet (request + tools + files) to `session/*.md`, no LLM (`MB_SESSION_CAPTURE=off` to disable) |
-| `mb-session-end.sh` | SessionEnd | Session memory: Haiku summary + gated Sonnet auto-notes; updates `session/_recent.md` |
-| `mb-session-start.sh` | SessionStart | Session memory: inject `# Recent Sessions` from `session/_recent.md` + a how-to cheat-sheet (graph / `/mb recall` / `/mb context` quick ref), read-only (`MB_SESSION_CHEATSHEET=off` to drop the cheat-sheet) |
-| `mb-recall.sh` | `/mb recall <query>` | Session memory: hybrid recall — semantic matches first (when indexed) + ripgrep lexical fallback over `session/` + `notes/` |
-| `mb-semantic-recall.sh` | UserPromptSubmit | Session memory: inject `# Relevant Memory` — top-K semantically relevant past-chat snippets via a local fastembed index; fail-safe, falls back to lexical (`MB_SEMANTIC=off` to disable) |
-| `mb-reindex.sh` | `/mb reindex` | Session memory: (re)build the per-project semantic vector index (`--full`/`--incremental`); bootstraps the venv if needed |
-| `mb-semantic-bootstrap.sh` | sourced by `/mb reindex` | Session memory: idempotent venv + fastembed/numpy installer (opt-in; semantic layer falls back to lexical without it) |
-
----
-
-## Host-specific notes
-
-### Claude Code and native memory
-
-Claude Code has built-in `auto memory` (user-level cross-project memory in `~/.claude/projects/.../memory/`). This skill does **not replace** it — the two complement each other:
-
-| Aspect | `.memory-bank/` | Native `auto memory` |
-|--------|------------------|----------------------|
-| Scope | Project | User, cross-project |
-| Stores | Status, plans, checklists, research, ADRs, lessons | Preferences, role, feedback |
-| Owner | Team (via git) | Individual user |
-
-Rule of thumb: if it helps a teammate pick up the project tomorrow, store it in `.memory-bank/`. If it helps you in another project, store it in native memory. They can coexist without conflict.
-
-### Codex
-
-For Codex, this skill is positioned as a global skill bundle plus a guidance layer:
-- discovery goes through `~/.codex/skills/memory-bank/`
-- global entrypoint/guidance goes through `~/.codex/AGENTS.md`
-- hook/config integration remains primarily project-level through `.codex/`
-
-Codex therefore uses the same Memory Bank workflow, but it does not need to expose the same native command surface as Claude Code/OpenCode.
-
-### Cursor
-
-Cursor is a first-class global target. `install.sh` writes five artifacts to `~/.cursor/`:
-
-| Artifact | Purpose |
-|----------|---------|
-| `~/.cursor/skills/memory-bank/` | Personal skill alias — Cursor auto-discovers it by description |
-| `~/.cursor/hooks.json` | Global hooks (10 commands → skill bundle `hooks/`): `sessionStart` (auto-context), `sessionEnd`, `preCompact`, `beforeShellExecution`, four `preToolUse` matchers (`Write|Edit`, `Write`, `Task`×2), two `postToolUse` matchers. Each command runs `~/.cursor/skills/memory-bank/hooks/<script>.sh` with `MB_AGENT=cursor`. Tagged `_mb_owned: true` so user hooks are preserved |
-| `~/.cursor/commands/*.md` | User-level slash commands mirrored from the skill `commands/` directory |
-| `~/.cursor/AGENTS.md` | Marker section `memory-bank-cursor:start/end` — entrypoint for future Cursor versions that read global `AGENTS.md` |
-| `~/.cursor/memory-bank-user-rules.md` | Paste-ready rules bundle for **Settings → Rules → User Rules** (Cursor exposes no file API for global User Rules, so this is a one-time manual step) |
-
-Cursor User Rules paste flow:
-
-```bash
-# macOS
-pbcopy < ~/.cursor/memory-bank-user-rules.md
-# Linux
-xclip -selection clipboard < ~/.cursor/memory-bank-user-rules.md
-```
-
-The project-level adapter (`.cursor/rules/memory-bank.mdc` + `.cursor/hooks.json`) remains available and is installed only when the user passes `--clients cursor`. Global and project-level installs coexist — Cursor merges hooks from both.
-
----
-
-## Private content — `<private>...</private>` (since v2.1)
-
-Markdown syntax for excluding sensitive information (client data, API keys, partner names) from indexing and search:
-
-```markdown
----
-type: note
-tags: [auth, partner-x]
-importance: high
----
-
-Discussed with client <private>Jane Doe, +1-555-***</private>.
-Integration with <private>api_key=sk-abc123...</private> is scheduled for Tuesday.
-```
-
-**Protection model:**
-- Content inside `<private>...</private>` does **not** go into `index.json` (neither `summary` nor `tags`)
-- `mb-search` output redacts it as `[REDACTED]` (inline) or `[REDACTED match in private block]` (multi-line)
-- The entry gets a `has_private: true` flag for downstream filtering
-- An unclosed `<private>` without `</private>` makes the rest of the file private (fail-safe)
-- `hooks/file-change-log.sh` warns when committing a file containing `<private>` blocks (reminder to review git exposure)
-
-**Double confirmation for reveal:**
-```bash
-# Rejected without env:
-mb-search --show-private <query>
-# [error] --show-private requires MB_SHOW_PRIVATE=1
-
-# Only with explicit opt-in:
-MB_SHOW_PRIVATE=1 mb-search --show-private <query>
-```
-
-**Important:** `<private>` protects against leakage through `index.json` / `mb-search`, but it does **not** filter `git diff`. For full protection, consider `.gitattributes` filters or git hooks.
-
----
-
-## Auto-capture (since v2.1)
-
-The SessionEnd hook automatically appends a placeholder entry to `progress.md` when a session ends without an explicit `/mb done`. Work is not lost even if manual actualization was skipped.
-
-**Modes (`MB_AUTO_CAPTURE` env):**
-- `auto` (default) — hook writes an entry on session end
-- `strict` — hook skips but prints a warning to stderr (for flows where manual actualization is required)
-- `off` — full noop
-
-**How it works:**
-- After successful `/mb done`, the command writes `.memory-bank/.session-lock` → the hook sees the fresh lock (<1h) and skips auto-capture (manual actualization already happened)
-- Without a lock, the hook adds a short note to `progress.md`. Full details can be reconstructed by `/mb start` in the next session (MB Manager can read the JSONL transcript)
-- Concurrency-safe through a short `.auto-lock` (30 seconds) — prevents duplicates on parallel invocations
-- Idempotent by `session_id` — same session + same day = one entry
-
-**Opt-out:** `export MB_AUTO_CAPTURE=off` in `~/.zshrc` or disable the hook via `/mb upgrade` once that flag is available.
-
----
-
-## Session memory — native session logging (session-memory subsystem)
-
-A richer, native alternative to the placeholder auto-capture above. Logs every session to
-`.memory-bank/session/*.md` (markdown, git-tracked) and auto-curates notes. Scripts live in
-`~/.claude/hooks/` (and the repo's `.memory-bank/bin/` when present); registered in `settings.json`.
-
-- **Stop → `mb-session-turn.sh`** — appends one `## Live log` bullet per turn (last user request,
-  tools, touched files) **without an LLM**; persists the transcript path to frontmatter; deduped by
-  turn `uuid` so duplicate (project + global) registration is safe. Guards: `stop_hook_active`,
-  `MB_CAPTURE_SUBPROCESS`, `MB_SESSION_CAPTURE=off`, missing jq → exit 0.
-- **SessionEnd → `mb-session-end.sh`** — a Haiku `claude -p` writes `## Summary` + updates
-  `_recent.md`; then a **gated** Sonnet judge (only if the session had Write/Edit or ≥4 turns) writes
-  0–2 durable `notes/`. Idempotent by `session_id` (`summarized` frontmatter flag). Anti-recursion:
-  `env -u CLAUDECODE MB_CAPTURE_SUBPROCESS=1 claude -p --strict-mcp-config --no-session-persistence --no-chrome`.
-- **SessionStart → `mb-session-start.sh`** — injects `# Recent Sessions` from `_recent.md`;
-  drains stdin (`exec < /dev/null`) to avoid hanging on `claude --resume` (macOS). Read-only (runs
-  even while capture is `off`).
-- **Recall:** `/mb recall <query>` → ripgrep over `session/` + `notes/`.
-
-**Off-switch:** `export MB_SESSION_CAPTURE=off`. **Suppress the legacy stub** (above) with
-`MB_AUTO_CAPTURE=off` so `progress.md` is not double-written once this subsystem owns capture.
-**Cost:** a significant session spends 2 `claude -p` calls on SessionEnd (Haiku summary + Sonnet
-judge); trivial sessions spend only the summary. **Portable lock:** mkdir-based (no `flock` on macOS).
-Active only where an active Memory Bank resolves.
-
----
-
-## Weekly compact reminder (since v2.2.1)
-
-The SessionEnd hook `hooks/mb-compact-reminder.sh` reminds the user to run `/mb compact` once a week — **only if the user has explicitly run `/mb compact --apply` at least once** (which creates `.memory-bank/.last-compact`). It is opt-in by design, so new installs stay silent.
-
-**Logic:**
-- `.last-compact` missing → silent (user not subscribed)
-- `.last-compact` < 7 days → silent
-- `.last-compact` ≥ 7 days + `mb-compact.sh --dry-run` shows `candidates > 0` → reminder to stderr with a `/mb compact` hint
-- `.last-compact` ≥ 7 days + `candidates=0` → silent (nothing to compact)
-
-**Opt-out:** `export MB_COMPACT_REMIND=off`. Read-only — it never changes files.
+- Full protocol (what is/isn't an agreement, anti-examples, statuses, ADR routing): `references/agreements.md`. Command reference: `commands/agree.md`.
 
 ---
 
@@ -420,17 +238,42 @@ The SessionEnd hook `hooks/mb-compact-reminder.sh` reminds the user to run `/mb 
 
 - Rule profiles schema (dimensions, immutable baseline, precedence, validation): `references/rules-profile.schema.md`
 - Design principles (inviolable memory promise + configurable layers): `references/design-principles.md`
+- Review checklist (defect classes earlier reviews missed; in every reviewer payload): `references/review-checklist.md`
 - Metadata protocol + `index.json` + 8 key rules: `references/metadata.md`
 - Plan decomposition (Phase / Sprint / Stage), templates, drift checks: `references/templates.md`
 - Planning + Plan Verifier workflow: `references/planning-and-verification.md`
+- Orchestrator console (running tracks, open questions, post-compaction checks): `references/orchestrator-console.md`
+- Effort tiers (sizing a task to trivial … extra and matching plan/tests/docs/checks): `references/effort-tiers.md`
+- MB Team orchestrator rules (injected once into a team-mode session by the guard hook): `references/team-orchestrator-rules.md`
+- MB Team pipeline tiers by complexity (roles, `tier suggest`, escalation): [`references/team-tiers.md`](references/team-tiers.md)
+- ADaPT-lite — decompose only a stuck item, `complexity_escalation`: [`references/adapt.md`](references/adapt.md)
+- `/mb work` reference material (workflow modes, JSON schema, examples, scripts, parallel runs): `references/work-reference.md`
+- `/mb work` loop reference (target-resolution forms, worktree rule, flag table, hard-stop epilogue): `references/work-loop-reference.md`
+- `/mb work` sprint contracts, progress trend, strategic pivoting: `references/work-loop-v2.md`
+- `/mb` subcommand reference, loaded by `commands/mb.md` on demand: `references/mb/adr.md`, `references/mb/agree.md`, `references/mb/aliases.md`, `references/mb/analyze-task.md`, `references/mb/brief.md`, `references/mb/compact.md`, `references/mb/config.md`, `references/mb/conflicts.md`, `references/mb/consolidate.md`, `references/mb/context.md`, `references/mb/coord.md`, `references/mb/cost.md`, `references/mb/deps.md`, `references/mb/discuss.md`, `references/mb/doctor.md`, `references/mb/drive.md`, `references/mb/flow.md`, `references/mb/goal.md`, `references/mb/graph.md`, `references/mb/groom.md`, `references/mb/help.md`, `references/mb/idea-promote.md`, `references/mb/idea.md`, `references/mb/import.md`, `references/mb/index.md`, `references/mb/init.md`, `references/mb/install.md`, `references/mb/language.md`, `references/mb/map.md`, `references/mb/migrate-structure.md`, `references/mb/openspec.md`, `references/mb/pipeline.md`, `references/mb/plan.md`, `references/mb/profile.md`, `references/mb/qa.md`, `references/mb/recall.md`, `references/mb/recap.md`, `references/mb/research.md`, `references/mb/rules.md`, `references/mb/sdd.md`, `references/mb/statusline.md`, `references/mb/tags.md`, `references/mb/team.md`, `references/mb/update.md`, `references/mb/upgrade.md`, `references/mb/verify.md`, `references/mb/wiki.md`, `references/mb/work.md`
 - Structure of `.memory-bank/`: `references/structure.md`
 - Code graph cookbook (jq library, `graph.json` schema, intelligence layer, semantic-search routing): `references/code-graph.md`
 - Workflow (session lifecycle): `references/workflow.md`
+- Session memory (cross-chat capture, `/mb recall`, session-doctor): `references/session-memory.md`
+- Cross-session coordination — the `COORDINATION.md` board and the external-harness agents board: `references/coordination.md`
+- Running list of agreements (`agreements.md` protocol, statuses, anti-examples): `references/agreements.md`
 - Command file template: `references/command-template.md`
 - Hooks (per-host wiring + lifecycle): `references/hooks.md`
+- Scripts — full grouped table (bank core, plans & specs, `/mb work`, graph, session memory, internal libraries): `references/scripts.md`
+- Agents — full subagent roster: `references/agents.md`
+- Debugging techniques for `mb-debugger` (adapted from superpowers, MIT): `references/debugging/root-cause-tracing.md` · `references/debugging/defense-in-depth.md` · `references/debugging/condition-based-waiting.md`
+- Host-specific notes (Claude Code, Codex, Cursor): `references/hosts.md`
+- Privacy and capture (`<private>`, auto-capture, session logging, PreCompact handoff): `references/privacy-and-capture.md`
+- Codex native hooks adapter: `references/codex-native-hooks.md`
+- Pi native integration: `references/pi-native-integration.md`
 - Adapter manifest schema: `references/adapter-manifest-schema.md`
 - Tags vocabulary: `references/tags-vocabulary.md`
 - CLAUDE.md auto-generation template: `references/claude-md-template.md`
+- Global rules (installed as `~/.claude/RULES.md`): `rules/RULES.md`; always-on core block: `rules/CLAUDE-GLOBAL.md`
+- Key-rules catalog (one-line code/process rules, defaults, locked principles; selection via `/mb rules` / `mb-rules.sh`): `rules/key-rules.json`
+- Reviewer calibration examples per stack: `references/rubric-examples/common.md` · `references/rubric-examples/backend.md` · `references/rubric-examples/frontend.md` · `references/rubric-examples/go.md` · `references/rubric-examples/mobile.md` · `references/rubric-examples/python.md` · `references/rubric-examples/typescript.md`
+- Flow routes: `flow-templates/arch.md` · `flow-templates/bugfix.md` · `flow-templates/code-change.md` · `flow-templates/migration.md` · `flow-templates/research.md`
+- Flow patterns: `flow-templates/patterns/adversarial-verify.md` · `flow-templates/patterns/classify-and-act.md` · `flow-templates/patterns/fanout-synthesize.md` · `flow-templates/patterns/generate-filter.md` · `flow-templates/patterns/loop-until-done.md` · `flow-templates/patterns/tournament.md`
 - CHANGELOG: `CHANGELOG.md`
 - Migration v1→v2: `docs/MIGRATION-v1-v2.md`
 - Primary entrypoint:

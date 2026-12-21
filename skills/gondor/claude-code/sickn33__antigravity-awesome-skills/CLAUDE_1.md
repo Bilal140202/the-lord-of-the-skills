@@ -1,28 +1,33 @@
-# dbos-python
+---
+name: dbos-python
+description: "Guide for building reliable, fault-tolerant Python applications with DBOS durable workflows. Use when adding DBOS to existing Python code, creating workflows and steps, or using queues for concurrency control."
+risk: critical
+source: "https://docs.dbos.dev/"
+date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/dbos-inc/agent-skills/blob/c3767039ea30dc5b92851f631c315caa1d473365/LICENSE"
+license_attribution: "Adapted for AAS from dbos-inc/agent-skills (skills/dbos-python/SKILL.md)."
+---
 
-> **Note:** `CLAUDE.md` is a symlink to this file.
+# DBOS Python Best Practices
 
-## Overview
+Guide for building reliable, fault-tolerant Python applications with DBOS durable workflows.
 
-DBOS Python SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Python code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, or building applications that need to be resilient to failures.
+## When to Use
+Reference these guidelines when:
+- Adding DBOS to existing Python code
+- Creating workflows and steps
+- Using queues for concurrency control
+- Implementing workflow communication (events, messages, streams)
+- Configuring and launching DBOS applications
+- Using DBOSClient from external applications
+- Testing DBOS applications
 
-## Structure
+## Runtime boundaries
 
-```
-dbos-python/
-  SKILL.md       # Main skill file - read this first
-  AGENTS.md      # This navigation guide
-  CLAUDE.md      # Symlink to AGENTS.md
-  references/    # Detailed reference files
-```
+Examples are version-sensitive fragments with omitted app setup/imports/handlers; verify installed DBOS APIs. Durable workflow identity does not make arbitrary external side effects exactly-once: steps may repeat after a crash before checkpointing. Use provider idempotency keys plus reconciliation for payments/messages. Authorize database targets and writes, protect serialized inputs/results, and never deserialize untrusted pickle data. API routes need authentication, tenant ownership, webhook signature/replay validation and bounded waits. Destructive test reset must use a dedicated disposable system database; a variable name alone is not target proof.
 
-## Usage
-
-1. Read `SKILL.md` for the main skill instructions
-2. Browse `references/` for detailed documentation on specific topics
-3. Reference files are loaded on-demand - read only what you need
-
-## Reference Categories
+## Rule Categories by Priority
 
 | Priority | Category | Impact | Prefix |
 |----------|----------|--------|--------|
@@ -36,60 +41,67 @@ dbos-python/
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
 
-Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md`).
+## Critical Rules
 
-## Available References
+### DBOS Configuration and Launch
 
-**Advanced** (`advanced-`):
-- `references/advanced-async.md`
-- `references/advanced-patching.md`
-- `references/advanced-versioning.md`
+A DBOS application MUST configure and launch DBOS inside its main function:
 
-**Client** (`client-`):
-- `references/client-enqueue.md`
-- `references/client-setup.md`
+```python
+import os
+from dbos import DBOS, DBOSConfig
 
-**Communication** (`comm-`):
-- `references/comm-events.md`
-- `references/comm-messages.md`
-- `references/comm-streaming.md`
+@DBOS.workflow()
+def my_workflow():
+    pass
 
-**Lifecycle** (`lifecycle-`):
-- `references/lifecycle-config.md`
-- `references/lifecycle-fastapi.md`
+if __name__ == "__main__":
+    config: DBOSConfig = {
+        "name": "my-app",
+        "system_database_url": os.environ.get("DBOS_SYSTEM_DATABASE_URL"),
+    }
+    DBOS(config=config)
+    DBOS.launch()
+```
 
-**Pattern** (`pattern-`):
-- `references/pattern-classes.md`
-- `references/pattern-debouncing.md`
-- `references/pattern-idempotency.md`
-- `references/pattern-scheduled.md`
-- `references/pattern-sleep.md`
+### Workflow and Step Structure
 
-**Queue** (`queue-`):
-- `references/queue-basics.md`
-- `references/queue-concurrency.md`
-- `references/queue-deduplication.md`
-- `references/queue-listening.md`
-- `references/queue-partitioning.md`
-- `references/queue-priority.md`
-- `references/queue-rate-limiting.md`
+Workflows are comprised of steps. Any function performing complex operations or accessing external services must be a step:
 
-**Step** (`step-`):
-- `references/step-basics.md`
-- `references/step-retries.md`
-- `references/step-transactions.md`
+```python
+@DBOS.step()
+def call_external_api():
+    return requests.get("https://api.example.com").json()
 
-**Testing** (`test-`):
-- `references/test-fixtures.md`
+@DBOS.workflow()
+def my_workflow():
+    result = call_external_api()
+    return result
+```
 
-**Workflow** (`workflow-`):
-- `references/workflow-background.md`
-- `references/workflow-constraints.md`
-- `references/workflow-control.md`
-- `references/workflow-determinism.md`
-- `references/workflow-introspection.md`
-- `references/workflow-timeout.md`
+### Key Constraints
 
----
+- Do NOT call `DBOS.start_workflow` or `DBOS.recv` from a step
+- Do NOT use threads to start workflows - use `DBOS.start_workflow` or queues
+- Workflows MUST be deterministic - non-deterministic operations go in steps
+- Do NOT create/update global variables from workflows or steps
 
-*32 reference files across 9 categories*
+## How to Use
+
+Read individual rule files for detailed explanations and examples:
+
+```
+references/lifecycle-config.md
+references/workflow-determinism.md
+references/queue-concurrency.md
+```
+
+## References
+
+- https://docs.dbos.dev/
+- https://github.com/dbos-inc/dbos-transact-py
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

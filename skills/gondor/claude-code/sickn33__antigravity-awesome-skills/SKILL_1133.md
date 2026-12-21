@@ -1,20 +1,25 @@
 ---
 name: lovable-cleanup
-description: "Audits and strips Lovable scaffolding from Vite + React projects — removes lovable-tagger, swaps placeholder assets, prunes unused Radix deps, and cleans generated docs so the codebase ships as yours."
-risk: safe
+description: "Audits and strips Lovable scaffolding from Vite + React projects — removes lovable-tagger, swaps placeholder assets, prunes unused Radix deps, cleans generated docs, and neutralizes stale favicon/CDN caching so the codebase ships as yours."
+risk: critical
 source: community
 source_repo: whoisabhishekadhikari/lovable-cleanup
 source_type: community
 author: whoisabhishekadhikari
 date_added: "2026-06-13"
-tags: [lovable, cleanup, vite, react, shadcn, devtools]
+date_updated: "2026-08-31"
+version: "2.0.0"
+tags: [lovable, cleanup, vite, react, shadcn, devtools, vercel, favicon]
 tools: [claude, cursor, codex, antigravity, gemini-cli]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a5b38cfb65da4c1155033adeb2a576133950171f/LICENSE-CONTENT"
+license_attribution: "Guide submitted by WHOISABHISHEKADHIKARI in PR #683. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # lovable-cleanup
 
-> Remove every trace of Lovable scaffolding and ship the project as your own.
-> Made with [antigravity-awesome-skills](https://github.com/sickn33/antigravity-awesome-skills) · author: **whoisabhishekadhikari**
+> Remove unwanted Lovable scaffolding while preserving required attribution, licenses and useful project history.
+> Made with [agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) · author: **whoisabhishekadhikari**
 
 ---
 
@@ -23,7 +28,7 @@ tools: [claude, cursor, codex, antigravity, gemini-cli]
 Lovable (lovable.dev) bootstraps Vite + React + shadcn/ui projects with its own tagger
 dependency, branding, placeholder assets, and generated markdown docs baked in. Most
 developers export from Lovable and want a clean, ownable codebase before shipping or
-open-sourcing. This skill covers all 14 areas where Lovable leaves fingerprints.
+open-sourcing. This skill covers all 15 areas where Lovable leaves fingerprints.
 
 ---
 
@@ -45,7 +50,7 @@ open-sourcing. This skill covers all 14 areas where Lovable leaves fingerprints.
 Lovable adds three categories of scaffolding that must be removed:
 
 1. **Dependency** — `lovable-tagger` dev dep + `componentTagger()` call in `vite.config.ts`.
-   This is the only runtime hook; removing it is always safe.
+   Verify all configuration/import references and project-specific use before removal.
 2. **Branding artifacts** — `favicon.ico/png`, `og-image.png`, `logo.png`, generic `<title>`,
    and a Lovable project URL in `README.md`.
 3. **Generated docs** — `CLEANUP_SUMMARY.md`, `DEPLOYMENT_GUIDE.md`, `DEVELOPMENT_SUMMARY.md`,
@@ -53,7 +58,7 @@ Lovable adds three categories of scaffolding that must be removed:
 
 ### Why the execution order matters
 
-Removing deps before editing source files avoids lockfile conflicts. Cleaning docs last
+Inspect source/config references before removing dependencies; update the manifest and lockfile with the project’s existing package manager. Cleaning docs last
 means the README reflects the already-cleaned project.
 
 ### Unused dep footprint
@@ -67,7 +72,7 @@ shadcn components via the `asChild` prop.
 
 ## Recommended Execution Order
 
-1. Dependencies (Areas 2 & 7) — clear the package graph first
+1. Audit source/config and dependencies (Areas 2 & 7) — establish each removal candidate first
 2. Build config (Area 3) — remove the tagger from Vite
 3. Entry points (Areas 4 & 6) — clear runtime references
 4. Assets (Area 5) — swap brand files (defer if assets not ready yet)
@@ -75,6 +80,8 @@ shadcn components via the `asChild` prop.
 6. Environment & Git (Areas 9 & 12) — security sweep
 7. SEO / deploy (Area 11) — usually a no-op; confirm and move on
 8. Unused deps (Area 13) — safe to defer until after ship if on a deadline
+9. Favicon / CDN cache (Area 15) — do ASAP after assets are swapped; browser
+   or CDN caching can keep the old icon visible, so verify the live response
 
 ---
 
@@ -137,10 +144,10 @@ Replace these files (keep filenames, swap content):
 
 | File | Action |
 |---|---|
-| `favicon.ico` | Replace with real icon |
+| `favicon.ico` | Overwrite with real icon — do NOT just delete, see Area 15 |
 | `favicon.png` | Replace with real icon |
 | `og-image.png` / `logo.png` | Replace with real brand assets |
-| `placeholder.svg` | Usually unused — safe to delete |
+| `placeholder.svg` | Delete only after checking source, CSS, dynamic paths and deployed references |
 
 ✅ Flag which files are actually referenced in `<head>` vs dead weight so the user
 knows what to prioritise.
@@ -187,7 +194,8 @@ grep -n '"lovable' package.json
 
 <!-- security-allowlist: grep over local env files, read-only, no credentials transmitted -->
 ```bash
-grep -rin "lovable" .env .env.local .env.example 2>/dev/null
+# Print filenames only: matching values may contain credentials.
+rg -l -i "lovable" -- .env .env.local .env.example 2>/dev/null
 ```
 
 Remove any Lovable API keys or project IDs. If a variable is Lovable-only, delete the
@@ -243,7 +251,7 @@ grep -in "lovable" .gitignore
 ls .git/hooks/
 ```
 
-Remove any Lovable-specific `.gitignore` entries or commit hooks.
+Inspect Lovable-specific entries/hooks. Preserve secret/build ignores, license notices and useful safety hooks; remove only confirmed obsolete behavior.
 
 ---
 
@@ -251,21 +259,22 @@ Remove any Lovable-specific `.gitignore` entries or commit hooks.
 
 **Step 1 — Map what's actually imported**
 
-<!-- security-allowlist: grep over source files, read-only, writes to /tmp only -->
+<!-- security-allowlist: grep over source files, read-only, writes to private temp dir only -->
 ```bash
+tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/lovable-cleanup.XXXXXX")" || exit 1
 grep -rh "from [\"']@radix-ui/" src/ --include="*.tsx" --include="*.ts" \
-  | grep -oP "from [\"']\K@radix-ui/[^\"']+" | sort -u > /tmp/radix-used.txt
+  | grep -oP "from [\"']\K@radix-ui/[^\"']+" | sort -u > "$tmpdir/radix-used.txt"
 
 grep -rh "from [\"']@/components/ui/" src/ --include="*.tsx" \
-  | grep -oP "from [\"']\K@/components/ui/[^\"']+" | sort -u > /tmp/shadcn-used.txt
+  | grep -oP "from [\"']\K@/components/ui/[^\"']+" | sort -u > "$tmpdir/shadcn-used.txt"
 ```
 
 **Step 2 — Diff against installed**
 
-<!-- security-allowlist: grep and diff on local package.json and /tmp files, read-only -->
+<!-- security-allowlist: grep and diff on local package.json and private temp files, read-only -->
 ```bash
-grep -oP '"@radix-ui/[^"]+' package.json | tr -d '"' | sort > /tmp/radix-installed.txt
-diff /tmp/radix-installed.txt /tmp/radix-used.txt
+grep -oP '"@radix-ui/[^"]+' package.json | tr -d '"' | sort > "$tmpdir/radix-installed.txt"
+diff "$tmpdir/radix-installed.txt" "$tmpdir/radix-used.txt"
 ```
 
 **Step 3 — Bulk remove & verify**
@@ -290,16 +299,22 @@ grep -in "lovable" components.json eslint.config.js
 
 ---
 
+### Area 15 · Favicon removal & stale CDN caches (Vercel)
+
+Lovable ships a default `favicon.ico` that browsers auto-request from site root
+and that can remain visible after cleanup through browser or CDN caching. Handle
+the four steps — replace the path, link all icon flavours, keep unversioned icon
+URLs revalidatable, and verify after deploy — then purge the confirmed Vercel
+project cache only if the live response stays stale. Full commands/JSON live in
+[references/favicon-vercel-cleanup.md](references/favicon-vercel-cleanup.md).
+
+---
+
 ## Master Scan Command
 
 <!-- security-allowlist: recursive grep across project directory, read-only, no network -->
 ```bash
-grep -rn "lovable\|Lovable\|LOVABLE\|lovable-tagger\|lovable\.dev" \
-  --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" \
-  --include="*.json" --include="*.md" --include="*.html" --include="*.toml" \
-  --include="*.yaml" --include="*.yml" --include="*.txt" \
-  . 2>/dev/null \
-  | grep -v "node_modules\|\.git\|dist\|build"
+rg -l -i "lovable|lovable-tagger|lovable\.dev" --glob "!node_modules/**" --glob "!.git/**" --glob "!dist/**" --glob "!build/**" .
 ```
 
 ---
@@ -328,7 +343,7 @@ User: Just prune the unused Radix packages from my Lovable project.
 Agent:
 1. Runs grep diff (Area 13 only)
 2. Identifies 18 unused @radix-ui packages
-3. Removes them in bulk, keeps @radix-ui/react-slot
+3. Confirms each candidate including indirect/dynamic imports, then removes only unused packages
 4. Runs npm run build to verify — passes clean
 ```
 
@@ -336,9 +351,12 @@ Agent:
 
 ## Best Practices
 
-- ✅ **Do:** Run dep removal (Areas 2 & 7) before touching source files
+- ✅ **Do:** Inspect source/config imports before removing dependencies
 - ✅ **Do:** Skim Lovable-generated docs before deleting — may contain useful arch notes
 - ✅ **Do:** Verify `npm run build` passes after every batch of changes
+- ✅ **Do:** Replace favicons at the existing paths (Area 15), then verify the
+  live response and purge only the confirmed project if it remains stale
+- ✅ **Do:** Deploy replacement favicon content and cache headers in the same commit
 - ✅ **Do:** Replace OG image before launch — it directly affects social sharing previews
 - ❌ **Don't:** Remove `@radix-ui/react-slot` — it's an indirect dep of most shadcn components
 - ❌ **Don't:** Leave empty env vars like `LOVABLE_PROJECT_ID=` — delete the whole line
@@ -347,9 +365,9 @@ Agent:
 
 ## Limitations
 
-- This skill does not create or source brand assets (favicons, OG images) — it only flags
-  what needs replacing. The user must supply real assets.
-- Dep pruning (Area 13) is safe but not foolproof — some Radix packages are indirect deps
+- This skill does not create or source real brand assets (favicons, OG images). Area 15
+  generates a transparent placeholder ICO only — the user must supply genuine artwork.
+- Dep pruning (Area 13) is a candidate audit, not proof of safety — some Radix packages are indirect deps
   not caught by a direct `grep`. Always verify with `npm run build`.
 - The skill does not modify `components.json` aliases automatically — it only scans and
   flags mismatches for the user to fix manually.
@@ -369,13 +387,21 @@ the `from '@radix-ui/...'` import to find which component depends on it.
 ### Problem: lovable-tagger still in lockfile after uninstall
 
 **Symptoms:** `grep "lovable-tagger" package-lock.json` returns results  
-**Solution:** Delete `node_modules/` and `package-lock.json`, then run `npm install` fresh.
+**Solution:** Check direct/transitive dependency references, workspaces and package-manager consistency. Use its supported uninstall/lockfile update; preserve the lockfile and investigate remaining references before any clean reinstall.
 
 ### Problem: Generic title still showing in browser after updating index.html
 
 **Symptoms:** Browser tab shows "Lovable" or "Vite App" despite edits  
 **Solution:** Check for a `<Helmet>` or `<Head>` component in `src/App.tsx` or a layout
 wrapper — React-level title tags override `index.html` at runtime.
+
+### Problem: Old favicon still serving after deletion (Vercel)
+
+**Symptoms:** `curl -sI https://<domain>/favicon.ico` returns the old ETag with
+`x-vercel-cache: HIT` after the replacement deployment.
+**Solution:** Overwrite `public/favicon.ico` with replacement content (a transparent
+1×1 ICO if no real asset yet), verify the custom domain, then use the explicit
+Vercel CDN purge only if the response remains stale — see Area 15.
 
 ---
 
@@ -392,7 +418,7 @@ wrapper — React-level title tags override `index.html` at runtime.
 - [Lovable docs](https://docs.lovable.dev)
 - [shadcn/ui component list](https://ui.shadcn.com/docs/components)
 - [Radix UI primitives](https://www.radix-ui.com/primitives)
-- [antigravity-awesome-skills](https://github.com/sickn33/antigravity-awesome-skills)
+- [agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills)
 
 ---
 
@@ -413,4 +439,8 @@ After completing the audit, produce a cleanup report:
 
 ---
 
-*Made with [antigravity-awesome-skills](https://github.com/sickn33/antigravity-awesome-skills) · author: [whoisabhishekadhikari](https://github.com/whoisabhishekadhikari)*
+*Made with [agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) · author: [whoisabhishekadhikari](https://github.com/whoisabhishekadhikari)*
+
+## Audit limits and authority
+
+Fixed README line numbers and import greps are hints, not deletion rules. Include dynamic imports, CSS/assets, workspaces, tests and package metadata before pruning; a passing build alone does not establish runtime behavior or license clearance. Preserve third-party copyright/license and contributor attribution even when changing product branding. GNU `grep -P` examples require GNU grep and can miss imports; use an available parser/search tool and review candidates. Package-manager removal can execute lifecycle scripts or access the network: inspect scripts and use the project’s dependency policy. Do not expose secret values in scan results; filename-only matching avoids the incomplete redaction pattern. Back up replaced assets and review the diff before deployment or cache purge. The favicon helper overwrites the selected regular file atomically; its checks assume a trusted, non-concurrently-mutated directory and are not a race-proof hostile-filesystem sandbox. Link SVG/Apple icons only when those files actually exist; verify response bytes as well as headers.
