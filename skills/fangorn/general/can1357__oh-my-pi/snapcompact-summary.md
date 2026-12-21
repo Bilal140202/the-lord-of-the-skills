@@ -1,32 +1,30 @@
-Prior conversation history has been archived verbatim onto {{frameCount}} snapcompact frame{{#if multipleFrames}}s{{/if}} — the bitmap image{{#if multipleFrames}}s{{/if}} attached below{{#if multipleFrames}}, ordered oldest to newest{{/if}}.
+Resume prior conversation. Earlier turns archived under HISTORY below, oldest→newest. Read HISTORY fully; continue the live conversation following it.
 
-Reading a frame: a solid black cell marks a newline and runs of spaces collapse to one; each turn opens with a heading — # User ¶, # Assistant ¶, or # Tool call ¶ — with assistant reasoning in _italics_ and tool output inside <out>…</out>.
-{{#if docColumns}}- Two side-by-side text columns, each {{cols}} characters wide and up to {{rows}} rows tall: read the left column top to bottom, then the right.
-{{else}}- A single grid {{cols}} characters wide and up to {{rows}} rows tall: read left to right, top to bottom — no word wrap, so words may break across rows.
-{{/if}}
-{{#if sentenceInk}}- Ink cycles six colors, one per sentence.
-{{/if}}{{#if stopwordDimmed}}- Function words are dim gray; content words keep full ink.
-{{/if}}{{#if dimmedToolResults}}- Text inside <out> is dim gray; that gray is archived tool output, not conversation.
-{{/if}}{{#if lineRepeated}}- Each line is printed twice (white, then a pale-yellow band); the copies are identical.
-{{/if}}
-{{#if mixedShapes}}
+Archived transcript scopes:
+{% if includeThinking %}- `¶user:`, `¶think:`, `¶ai:`, `¶call:`: user, assistant reasoning, assistant reply, tool call.
+{% else %}- `¶user:`, `¶ai:`, `¶call:`: user, assistant reply, tool call.
+{% endif %}
+- Unprefixed following lines: current scope. Consecutive same-kind blocks omit repeated prefix.
+- Tool call: `¶call:name(args)//intent`; trailing `//intent` optional. `<out>…</out>`: tool output.
 
-Older frames may use a different font, grid, or ink coloring than described above; the reading order is always the same (left to right, top to bottom, oldest frame first).
-{{/if}}
-{{#if includedPreviousSummary}}
+Reading HISTORY:
+- Plain text: verbatim transcript; rely on it exactly.
+{% if frameCount %}- Some middle sections: images, not text. Each image: one page of that transcript, in reading order between marked delimiters. Solid black cell: newline; runs of spaces collapse to one.
+{% if docColumns %}  - Frame: two side-by-side columns, each {% for grid in grids %}{{ grid.cols }} characters wide, up to {{ grid.rows }} rows tall{% if not loop.last %}, or {% endif %}{% endfor %}; read left top→bottom, then right.
+{% else %}  - Frame: one grid {% for grid in grids %}{{ grid.cols }} characters wide, up to {{ grid.rows }} rows tall{% if not loop.last %}, or {% endif %}{% endfor %}; read left→right, top→bottom. No word wrap; words may break across rows.
+{% endif %}{% if sentenceInk %}  - Ink: six colors, one per sentence.
+{% endif %}{% if stopwordDimmed %}  - Function words: dim gray; content words: full ink.
+{% endif %}{% if lineRepeated %}  - Each line printed twice (white, then pale-yellow band); copies identical.
+{% endif %}{% endif %}
+{% if includedPreviousSummary %}- HISTORY opens with a condensed digest of still-older context predating archived turns.
+{% endif %}{% if truncatedChars %}- About {{truncatedChars}} characters of older middle history dropped to fit archive budget.
+{% endif %}- If an exact earlier detail matters and a section is unclear, re-derive from workspace (re-read files, re-run commands), rather than guess.
 
-The earliest frame begins with "[Summary of earlier history]" — a condensed digest of context that predates the archived conversation.
-{{/if}}
-{{#if truncatedChars}}
-
-{{truncatedChars}} characters of older history were dropped to respect the frame budget. The first frame (session start) is always kept, so the missing span sits between the first frame and the next.
-{{/if}}
-
-Total archived: {{totalChars}} characters. Consult the frames whenever you need exact earlier details (user wording, decisions, file paths, tool output). If a region is hard to read, re-derive the fact from the workspace (re-read files, re-run commands) rather than guessing.
-{{#if textTail}}
-
-The frame budget ran out before the newest part of the archive. That remainder continues below as plain text — it is newer than every frame and ends where the live conversation resumes.
-
-[Archived history, continued as text]
-{{textTail}}
-{{/if}}
+{# viewWithoutFrames (snapcompact.ts) reads this FILES section back out of a rendered summary, and viewSummary tells this template's summaries from others by their closing HISTORY heading: keep FILES_SECTION_HEAD and HISTORY_SECTION_HEAD in step with these headings. #}
+{% if files %}
+FILES
+===================
+{{files}}
+{% endif %}
+HISTORY
+===================

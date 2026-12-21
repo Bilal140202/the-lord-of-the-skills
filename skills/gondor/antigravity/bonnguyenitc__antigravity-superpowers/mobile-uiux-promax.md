@@ -1,137 +1,139 @@
 ---
-description: Plan and implement mobile app UI (iOS, Android, React Native, Flutter, SwiftUI, Compose)
+name: mobile-uiux-promax
+description: Use when designing or building mobile app UI for iOS, Android, React Native, Flutter, SwiftUI, or Jetpack Compose
 ---
 
 # Mobile UI/UX Pro Max
 
-Data-driven mobile design intelligence. Runs a 4-step search sequence — style layer (web tool) → mobile behavior layer → stack guidelines → synthesize — before presenting any mobile UI design.
+Data-grounded mobile design intelligence. Every design decision is backed by platform-authoritative data from Apple HIG, Material Design 3, and stack-specific best practices.
 
-## Prerequisites
+## When to Activate
 
-```bash
-python3 --version  # 3.8+ required
-```
+Activate this skill when the request involves:
+- Designing any mobile screen, flow, or component
+- Reviewing mobile UI for platform-appropriateness
+- Choosing between navigation patterns for mobile apps
+- Implementing gesture-driven or haptic-rich interactions
+- Advising on iOS vs Android design conventions
+- Building onboarding flows or paywall timing
+- Animation and motion design for mobile
 
-## When to Use
+## Workflow
 
-When asked to design, build, or review mobile app UI. Activate for any request involving:
-- Mobile app screen design
-- iOS or Android UI
-- React Native, Flutter, SwiftUI, or Jetpack Compose UI
-- Navigation, gestures, onboarding, or mobile-specific UX patterns
+Run the 4-step search sequence from: `.agent/workflows/mobile-uiux-promax.md`
 
-## 4-Step Search Sequence
+**Read the workflow file before responding.** It contains the exact search commands to run.
 
-### Step 1 — Style Layer (web tool, same as web flow)
+## Core Design Principles (Memorize These)
 
-Search for style, color, typography, and product inspiration:
+### 1. Platform-First, Not Platform-Only
+- Follow platform conventions by default
+- Deviate only when there's clear UX benefit to users
+- Cross-platform apps must feel native on each platform, not identical
+- iOS users expect swipe-back + tab bar at bottom; Android users expect system back + nav structure
 
-```bash
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "<app type>" --domain product
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "<style keywords>" --domain style
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "<industry mood>" --domain color
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "<mood>" --domain typography
-```
+### 2. Thumb Zone Above All
+- Primary actions belong in the bottom 60% of the screen
+- Top-left corner = hardest to reach one-handed
+- Platform back buttons (iOS top-left) are the only justified exception
 
-### Step 2 — Mobile Behavior Layer (mobile tool)
+### 3. Gesture + Haptic + Visual = One Interaction
+- Every interaction should engage all three senses when appropriate
+- Swipe reveals → haptic at threshold + visual action button
+- Toggle → haptic on state change + visual state update simultaneously
+- Pull-to-refresh → haptic on trigger + spinner animation + announce to screen readers
 
-Search for mobile-specific UX patterns and platform conventions:
+### 4. Accessibility Is Not Optional
+- Minimum touch target: 44pt (iOS) / 48dp (Android)
+- Every tappable element without visible text needs `accessibilityLabel`
+- Every gesture needs an accessible alternative action
+- Test with VoiceOver (iOS) and TalkBack (Android) before shipping
+- Support Dynamic Type / sp font scaling (never lock font size)
 
-```bash
-# Step 2: Mobile behavior (navigation, gestures, components, layout, platform, animation, onboarding, accessibility, ux-laws)
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<nav pattern>" --domain navigation
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<gesture>" --domain gestures
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<component>" --domain components
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<layout topic>" --domain layout
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<platform difference>" --domain platform
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<animation type>" --domain animation
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<onboarding pattern>" --domain onboarding
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<a11y concern>" --domain accessibility
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<psychology principle>" --domain ux-laws
-```
+### 5. Reduce Motion Is a Hard Requirement
+- Check `UIAccessibility.isReduceMotionEnabled` (iOS) and `LocalReduceMotion` (Compose) everywhere you animate
+- Replace slides with fades; replace springs with eases; reduce or eliminate particle effects
+- Haptics are NOT animation — keep them even when reducing motion
 
-### Step 3 — Stack Guidelines
-
-Search for your specific stack's implementation patterns:
-
-```bash
-# React Native
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<topic>" --stack react-native
-
-# Flutter
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<topic>" --stack flutter
-
-# SwiftUI
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<topic>" --stack swiftui
-
-# Jetpack Compose
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "<topic>" --stack jetpack-compose
-```
-
-Use `-n 5` to get more results: `--domain navigation -n 5`
-
-### Step 4 — Synthesize and Design
-
-Combine all search results to inform:
-- Visual style (from Step 1)
-- Navigation structure and gestures (from Step 2)
-- Platform conventions and component choices (from Step 2)
-- Stack-specific implementation patterns (from Step 3)
-
-Present as **screen flows** not isolated component lists.
+### 6. Safe Area = Non-Negotiable
+- Never hardcode padding for device-specific areas
+- Always use `safeAreaInsets` / `SafeAreaView` / `WindowInsets` APIs
+- Test on iPhone SE (small), iPhone 14 Pro (Dynamic Island), and latest iPad
 
 ## Pre-Delivery Checklist
 
-Before presenting any mobile UI design or implementation:
+Before presenting any design decision, implementation, or code:
 
-- [ ] All touch targets ≥ 44pt (iOS) / 48dp (Android)
-- [ ] Safe areas respected (notch, Dynamic Island, home indicator)
-- [ ] Haptic feedback for key interactions (selection toggle success error)
-- [ ] `prefers-reduced-motion` / Reduce Motion respected on both platforms
-- [ ] Platform back navigation supported (iOS swipe-back + Android system back)
-- [ ] Accessibility labels on all interactive elements
-- [ ] Dark mode tested on both platforms
-- [ ] No hardcoded pixel values (use responsive units: pt/sp not px)
+**Layout & Ergonomics**
+- [ ] Touch targets ≥ 44pt / 48dp everywhere
+- [ ] Safe area insets respected on all edges
+- [ ] Primary actions in thumb-reachable zone (bottom 60%)
+- [ ] Content not hidden behind notch / Dynamic Island / home indicator
+- [ ] Keyboard avoidance implemented for any screen with text inputs
 
-## Domain Reference
+**Platform Conventions**
+- [ ] Back navigation: iOS swipe-back enabled + button; Android system back handled
+- [ ] Navigation pattern matches platform idiom (tab bar on iOS; nav bar or drawer on Android)
+- [ ] Status bar style contrasts with content behind it
+- [ ] Haptic feedback added for primary interactions (where hardware supports)
 
-| Domain | When to search |
-|--------|---------------|
-| `navigation` | Nav structure, tab bar vs drawer, modals, deep links |
-| `gestures` | Swipe pull-to-refresh long press pinch |
-| `components` | Bottom sheet FAB snackbar chips skeleton |
-| `layout` | Safe areas thumb zone spacing keyboard |
-| `platform` | iOS vs Android conventions HIG vs MD3 |
-| `animation` | Transitions micro-interactions haptic timing |
-| `onboarding` | First-time flow permissions paywall signup timing |
-| `accessibility` | Touch targets screen reader labels contrast |
-| `ux-laws` | Psychology principles: Fitts Hick Miller Jakob Goal-Gradient Peak-End Doherty etc. |
+**Accessibility**
+- [ ] VoiceOver/TalkBack labels on all interactive elements
+- [ ] Heading traits applied to screen titles and section headers
+- [ ] Custom gesture actions available via accessibility Actions menu
+- [ ] Dynamic Type / sp units used (no fixed font sizes)
+- [ ] Color contrast ≥ 4.5:1 for body text; ≥ 3:1 for large text / UI
+- [ ] Color information supplemented with shape/icon/text
 
-## Stack Reference
+**Motion**
+- [ ] `reduceMotion` check before every animation
+- [ ] Animation duration appropriate (200-400ms for most; <200ms for micro)
+- [ ] Spring used for natural feel on expand/appear; ease-out for dismiss/collapse
 
-| Stack | When to use |
-|-------|------------|
-| `react-native` | React Native (iOS + Android) |
-| `flutter` | Flutter (iOS + Android) |
-| `swiftui` | SwiftUI (iOS native) |
-| `jetpack-compose` | Jetpack Compose (Android native) |
+**Dark Mode**
+- [ ] All colors defined as adaptive (no hardcoded hex for any UI color)
+- [ ] Test on OLED (true black matters for pure black backgrounds)
+- [ ] Images and media contrast tested in both appearances
 
-## Example: Fitness Tracker App (Dark Mode, RN)
+## Stack-Specific Reminders
 
-```bash
-# Step 1: Style
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "fitness health tracker" --domain product
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "dark energetic bold sport" --domain style
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "fitness sport energy" --domain color
-python3 .agent/.shared/ui-ux-pro-max/scripts/search.py "bold dynamic" --domain typography
+### React Native
+- Use `react-native-safe-area-context` not built-in SafeAreaView
+- Use `react-native-reanimated` for gesture-driven animations
+- Use `react-native-gesture-handler` for complex touch interactions
+- FlatList not ScrollView for lists with 20+ items
+- `useNativeDriver: true` on every `Animated.timing()`
 
-# Step 2: Mobile behavior
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "tab bar navigation bottom" --domain navigation
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "swipe gesture workouts list" --domain gestures
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "progress card stat tracker component" --domain components
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "dark mode" --domain platform
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "spring animation progress" --domain animation
+### Flutter
+- `ListView.builder` not `Column + ForEach` for long lists
+- `const` constructors everywhere possible
+- `GoRouter` for navigation with deep link support
+- `Riverpod` for state management
+- `cached_network_image` for network images
 
-# Step 3: Stack
-python3 .agent/.shared/mobile-uiux-promax/scripts/mobile-search.py "list performance animation" --stack react-native
-```
+### SwiftUI
+- `NavigationStack` not deprecated `NavigationView` (iOS 16+)
+- `@StateObject` not `@ObservedObject` for own ViewModels
+- `LazyVStack` not `VStack` for long lists
+- `matchedGeometryEffect` for hero-like shared element transitions
+- `@Environment(\.accessibilityReduceMotion)` before any animation
+
+### Jetpack Compose
+- `LazyColumn` with `key = { it.id }` for lists
+- `derivedStateOf` for computed state values
+- `StatefulShellRoute` for tab persistence in GoRouter
+- `collectAsStateWithLifecycle()` in all state collection
+- `WindowCompat.setDecorFitsSystemWindows(window, false)` for edge-to-edge
+
+## Key Data Sources Baked Into Database
+
+| Domain | Authority |
+|--------|-----------|
+| iOS conventions | Apple Human Interface Guidelines |
+| Android conventions | Material Design 3 |
+| React Native patterns | React Navigation docs + RN official docs |
+| Flutter patterns | Flutter official docs + pub.dev best packages |
+| SwiftUI patterns | Apple developer documentation |
+| Compose patterns | Android Jetpack documentation |
+| Accessibility | WCAG 2.1 + iOS Accessibility + Android Accessibility |
+| Animation timing | Platform-standard specs (iOS spring / MD3 motion) |

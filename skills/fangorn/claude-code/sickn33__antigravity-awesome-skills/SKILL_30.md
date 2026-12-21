@@ -1,233 +1,384 @@
 ---
-name: postgresql
-description: "Design a PostgreSQL-specific schema. Covers best-practices, data types, indexing, constraints, performance patterns, and advanced features"
-risk: unknown
-source: community
-date_added: "2026-02-27"
+name: postgresql-devsec
+description: Administer PostgreSQL databases. Configure replication, backups, and
+  performance tuning. Use when managing PostgreSQL deployments.
+category: devops
+risk: critical
+source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
+source_repo: BagelHole/DevOps-Security-Agent-Skills
+source_type: community
+date_added: '2026-09-20'
+license: MIT
+license_source: https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE
+compatibility: Requires the relevant OS/platform tooling and privileged access where
+  noted. Docs-only; helper scripts and templates not bundled.
+metadata:
+  author: devops-skills
+  version: '1.0'
 ---
 
-# PostgreSQL Table Design 
+# PostgreSQL
 
-## Use this skill when
+Administer, optimize, and secure PostgreSQL databases in development and production environments.
 
-- Designing a schema for PostgreSQL
-- Selecting data types and constraints
-- Planning indexes, partitions, or RLS policies
-- Reviewing tables for scale and maintainability
+## When to Use
 
-## Do not use this skill when
+- You need a reliable, ACID-compliant relational database.
+- Your application requires advanced features such as JSONB, full-text search, or CTEs.
+- You are setting up streaming replication or point-in-time recovery.
+- You need to tune an existing PostgreSQL deployment for better throughput.
 
-- You are targeting a non-PostgreSQL database
-- You only need query tuning without schema changes
-- You require a DB-agnostic modeling guide
+## Prerequisites
 
-## Instructions
+- Linux server (Debian/Ubuntu or RHEL-based) or Docker.
+- Root or sudo access for package installation.
+- Familiarity with SQL fundamentals.
 
-1. Capture entities, access patterns, and scale targets (rows, QPS, retention).
-2. Choose data types and constraints that enforce invariants.
-3. Add indexes for real query paths and validate with `EXPLAIN`.
-4. Plan partitioning or RLS where required by scale or access control.
-5. Review migration impact and apply changes safely.
+## Database, retention and recovery scope
 
-## Safety
+Confirm exact host/database/version/role and authorized maintenance window. Restore examples with `--clean` destroy existing objects; restore to a new disposable database and verify data before any approved replacement. Do not delete a replica data directory merely to follow the example: identify it via server configuration, stop only the intended instance, retain a tested backup/snapshot and recovery procedure. Use protected password files/secret management instead of real passwords in SQL, conninfo or logs. Restrict remote addresses and require TLS with certificate verification; broad CIDRs and `listen_addresses=*` are not secure defaults. Query text and logs can contain confidential values.
 
-- Avoid destructive DDL on production without backups and a rollback plan.
-- Use migrations and staging validation before applying schema changes.
+## Installation and Setup
 
-## Core Rules
+```bash
+# Debian / Ubuntu
+sudo apt update
+sudo apt install -y postgresql postgresql-contrib
 
-- Define a **PRIMARY KEY** for reference tables (users, orders, etc.). Not always needed for time-series/event/log data. When used, prefer `BIGINT GENERATED ALWAYS AS IDENTITY`; use `UUID` only when global uniqueness/opacity is needed.
-- **Normalize first (to 3NF)** to eliminate data redundancy and update anomalies; denormalize **only** for measured, high-ROI reads where join performance is proven problematic. Premature denormalization creates maintenance burden.
-- Add **NOT NULL** everywhere it’s semantically required; use **DEFAULT**s for common values.
-- Create **indexes for access paths you actually query**: PK/unique (auto), **FK columns (manual!)**, frequent filters/sorts, and join keys.
-- Prefer **TIMESTAMPTZ** for event time; **NUMERIC** for money; **TEXT** for strings; **BIGINT** for integer values, **DOUBLE PRECISION** for floats (or `NUMERIC` for exact decimal arithmetic).
+# RHEL / Amazon Linux
+sudo dnf install -y postgresql15-server postgresql15-contrib
+sudo postgresql-setup --initdb
+sudo systemctl enable --now postgresql
 
-## PostgreSQL “Gotchas”
-
-- **Identifiers**: unquoted → lowercased. Avoid quoted/mixed-case names. Convention: use `snake_case` for table/column names.
-- **Unique + NULLs**: UNIQUE allows multiple NULLs. Use `UNIQUE (...) NULLS NOT DISTINCT` (PG15+) to restrict to one NULL.
-- **FK indexes**: PostgreSQL **does not** auto-index FK columns. Add them.
-- **No silent coercions**: length/precision overflows error out (no truncation). Example: inserting 999 into `NUMERIC(2,0)` fails with error, unlike some databases that silently truncate or round.
-- **Sequences/identity have gaps** (normal; don't "fix"). Rollbacks, crashes, and concurrent transactions create gaps in ID sequences (1, 2, 5, 6...). This is expected behavior—don't try to make IDs consecutive.
-- **Heap storage**: no clustered PK by default (unlike SQL Server/MySQL InnoDB); `CLUSTER` is one-off reorganization, not maintained on subsequent inserts. Row order on disk is insertion order unless explicitly clustered.
-- **MVCC**: updates/deletes leave dead tuples; vacuum handles them—design to avoid hot wide-row churn.
-
-## Data Types
-
-- **IDs**: `BIGINT GENERATED ALWAYS AS IDENTITY` preferred (`GENERATED BY DEFAULT` also fine); `UUID` when merging/federating/used in a distributed system or for opaque IDs. Generate with `uuidv7()` (preferred if using PG18+) or `gen_random_uuid()` (if using an older PG version).
-- **Integers**: prefer `BIGINT` unless storage space is critical; `INTEGER` for smaller ranges; avoid `SMALLINT` unless constrained.
-- **Floats**: prefer `DOUBLE PRECISION` over `REAL` unless storage space is critical. Use `NUMERIC` for exact decimal arithmetic.
-- **Strings**: prefer `TEXT`; if length limits needed, use `CHECK (LENGTH(col) <= n)` instead of `VARCHAR(n)`; avoid `CHAR(n)`. Use `BYTEA` for binary data. Large strings/binary (>2KB default threshold) automatically stored in TOAST with compression. TOAST storage: `PLAIN` (no TOAST), `EXTENDED` (compress + out-of-line), `EXTERNAL` (out-of-line, no compress), `MAIN` (compress, keep in-line if possible). Default `EXTENDED` usually optimal. Control with `ALTER TABLE tbl ALTER COLUMN col SET STORAGE strategy` and `ALTER TABLE tbl SET (toast_tuple_target = 4096)` for threshold. Case-insensitive: for locale/accent handling use non-deterministic collations; for plain ASCII use expression indexes on `LOWER(col)` (preferred unless column needs case-insensitive PK/FK/UNIQUE) or `CITEXT`.
-- **Money**: `NUMERIC(p,s)` (never float).
-- **Time**: `TIMESTAMPTZ` for timestamps; `DATE` for date-only; `INTERVAL` for durations. Avoid `TIMESTAMP` (without timezone). Use `now()` for transaction start time, `clock_timestamp()` for current wall-clock time.
-- **Booleans**: `BOOLEAN` with `NOT NULL` constraint unless tri-state values are required.
-- **Enums**: `CREATE TYPE ... AS ENUM` for small, stable sets (e.g. US states, days of week). For business-logic-driven and evolving values (e.g. order statuses) → use TEXT (or INT) + CHECK or lookup table.
-- **Arrays**: `TEXT[]`, `INTEGER[]`, etc. Use for ordered lists where you query elements. Index with **GIN** for containment (`@>`, `<@`) and overlap (`&&`) queries. Access: `arr[1]` (1-indexed), `arr[1:3]` (slicing). Good for tags, categories; avoid for relations—use junction tables instead. Literal syntax: `'{val1,val2}'` or `ARRAY[val1,val2]`.
-- **Range types**: `daterange`, `numrange`, `tstzrange` for intervals. Support overlap (`&&`), containment (`@>`), operators. Index with **GiST**. Good for scheduling, versioning, numeric ranges. Pick a bounds scheme and use it consistently; prefer `[)` (inclusive/exclusive) by default.
-- **Network types**: `INET` for IP addresses, `CIDR` for network ranges, `MACADDR` for MAC addresses. Support network operators (`<<`, `>>`, `&&`).
-- **Geometric types**: `POINT`, `LINE`, `POLYGON`, `CIRCLE` for 2D spatial data. Index with **GiST**. Consider **PostGIS** for advanced spatial features.
-- **Text search**: `TSVECTOR` for full-text search documents, `TSQUERY` for search queries. Index `tsvector` with **GIN**. Always specify language: `to_tsvector('english', col)` and `to_tsquery('english', 'query')`. Never use single-argument versions. This applies to both index expressions and queries.
-- **Domain types**: `CREATE DOMAIN email AS TEXT CHECK (VALUE ~ '^[^@]+@[^@]+$')` for reusable custom types with validation. Enforces constraints across tables.
-- **Composite types**: `CREATE TYPE address AS (street TEXT, city TEXT, zip TEXT)` for structured data within columns. Access with `(col).field` syntax.
-- **JSONB**: preferred over JSON; index with **GIN**. Use only for optional/semi-structured attrs. ONLY use JSON if the original ordering of the contents MUST be preserved.
-- **Vector types**: `vector` type by `pgvector` for vector similarity search for embeddings.
-
-
-### Do not use the following data types
-- DO NOT use `timestamp` (without time zone); DO use `timestamptz` instead.
-- DO NOT use `char(n)` or `varchar(n)`; DO use `text` instead.
-- DO NOT use `money` type; DO use `numeric` instead.
-- DO NOT use `timetz` type; DO use `timestamptz` instead.
-- DO NOT use `timestamptz(0)` or any other precision specification; DO use `timestamptz` instead
-- DO NOT use `serial` type; DO use `generated always as identity` instead.
-
-
-## Table Types
-
-- **Regular**: default; fully durable, logged.
-- **TEMPORARY**: session-scoped, auto-dropped, not logged. Faster for scratch work.
-- **UNLOGGED**: persistent but not crash-safe. Faster writes; good for caches/staging.
-
-## Row-Level Security
-
-Enable with `ALTER TABLE tbl ENABLE ROW LEVEL SECURITY`. Create policies: `CREATE POLICY user_access ON orders FOR SELECT TO app_users USING (user_id = current_user_id())`. Built-in user-based access control at the row level.
-
-## Constraints
-
-- **PK**: implicit UNIQUE + NOT NULL; creates a B-tree index.
-- **FK**: specify `ON DELETE/UPDATE` action (`CASCADE`, `RESTRICT`, `SET NULL`, `SET DEFAULT`). Add explicit index on referencing column—speeds up joins and prevents locking issues on parent deletes/updates. Use `DEFERRABLE INITIALLY DEFERRED` for circular FK dependencies checked at transaction end.
-- **UNIQUE**: creates a B-tree index; allows multiple NULLs unless `NULLS NOT DISTINCT` (PG15+). Standard behavior: `(1, NULL)` and `(1, NULL)` are allowed. With `NULLS NOT DISTINCT`: only one `(1, NULL)` allowed. Prefer `NULLS NOT DISTINCT` unless you specifically need duplicate NULLs.
-- **CHECK**: row-local constraints; NULL values pass the check (three-valued logic). Example: `CHECK (price > 0)` allows NULL prices. Combine with `NOT NULL` to enforce: `price NUMERIC NOT NULL CHECK (price > 0)`.
-- **EXCLUDE**: prevents overlapping values using operators. `EXCLUDE USING gist (room_id WITH =, booking_period WITH &&)` prevents double-booking rooms. Requires appropriate index type (often GiST).
-
-## Indexing
-
-- **B-tree**: default for equality/range queries (`=`, `<`, `>`, `BETWEEN`, `ORDER BY`)
-- **Composite**: order matters—index used if equality on leftmost prefix (`WHERE a = ? AND b > ?` uses index on `(a,b)`, but `WHERE b = ?` does not). Put most selective/frequently filtered columns first.
-- **Covering**: `CREATE INDEX ON tbl (id) INCLUDE (name, email)` - includes non-key columns for index-only scans without visiting table.
-- **Partial**: for hot subsets (`WHERE status = 'active'` → `CREATE INDEX ON tbl (user_id) WHERE status = 'active'`). Any query with `status = 'active'` can use this index.
-- **Expression**: for computed search keys (`CREATE INDEX ON tbl (LOWER(email))`). Expression must match exactly in WHERE clause: `WHERE LOWER(email) = 'user@example.com'`.
-- **GIN**: JSONB containment/existence, arrays (`@>`, `?`), full-text search (`@@`)
-- **GiST**: ranges, geometry, exclusion constraints
-- **BRIN**: very large, naturally ordered data (time-series)—minimal storage overhead. Effective when row order on disk correlates with indexed column (insertion order or after `CLUSTER`).
-
-## Partitioning
-
-- Use for very large tables (>100M rows) where queries consistently filter on partition key (often time/date).
-- Alternate use: use for tables where data maintenance tasks dictates e.g. data pruned or bulk replaced periodically
-- **RANGE**: common for time-series (`PARTITION BY RANGE (created_at)`). Create partitions: `CREATE TABLE logs_2024_01 PARTITION OF logs FOR VALUES FROM ('2024-01-01') TO ('2024-02-01')`. **TimescaleDB** automates time-based or ID-based partitioning with retention policies and compression.
-- **LIST**: for discrete values (`PARTITION BY LIST (region)`). Example: `FOR VALUES IN ('us-east', 'us-west')`.
-- **HASH**: for even distribution when no natural key (`PARTITION BY HASH (user_id)`). Creates N partitions with modulus.
-- **Constraint exclusion**: requires `CHECK` constraints on partitions for query planner to prune. Auto-created for declarative partitioning (PG10+).
-- Prefer declarative partitioning or hypertables. Do NOT use table inheritance.
-- **Limitations**: no global UNIQUE constraints—include partition key in PK/UNIQUE. FKs from partitioned tables not supported; use triggers.
-
-## Special Considerations
-
-### Update-Heavy Tables
-
-- **Separate hot/cold columns**—put frequently updated columns in separate table to minimize bloat.
-- **Use `fillfactor=90`** to leave space for HOT updates that avoid index maintenance.
-- **Avoid updating indexed columns**—prevents beneficial HOT updates.
-- **Partition by update patterns**—separate frequently updated rows in a different partition from stable data.
-
-### Insert-Heavy Workloads
-
-- **Minimize indexes**—only create what you query; every index slows inserts.
-- **Use `COPY` or multi-row `INSERT`** instead of single-row inserts.
-- **UNLOGGED tables** for rebuildable staging data—much faster writes.
-- **Defer index creation** for bulk loads—>drop index, load data, recreate indexes.
-- **Partition by time/hash** to distribute load. **TimescaleDB** automates partitioning and compression of insert-heavy data.
-- **Use a natural key for primary key** such as a (timestamp, device_id) if enforcing global uniqueness is important many insert-heavy tables don't need a primary key at all.
-- If you do need a surrogate key, **Prefer `BIGINT GENERATED ALWAYS AS IDENTITY` over `UUID`**.
-
-### Upsert-Friendly Design
-
-- **Requires UNIQUE index** on conflict target columns—`ON CONFLICT (col1, col2)` needs exact matching unique index (partial indexes don't work).
-- **Use `EXCLUDED.column`** to reference would-be-inserted values; only update columns that actually changed to reduce write overhead.
-- **`DO NOTHING` faster** than `DO UPDATE` when no actual update needed.
-
-### Safe Schema Evolution
-
-- **Transactional DDL**: most DDL operations can run in transactions and be rolled back—`BEGIN; ALTER TABLE...; ROLLBACK;` for safe testing.
-- **Concurrent index creation**: `CREATE INDEX CONCURRENTLY` avoids blocking writes but can't run in transactions.
-- **Volatile defaults cause rewrites**: adding `NOT NULL` columns with volatile defaults (e.g., `now()`, `gen_random_uuid()`) rewrites entire table. Non-volatile defaults are fast.
-- **Drop constraints before columns**: `ALTER TABLE DROP CONSTRAINT` then `DROP COLUMN` to avoid dependency issues.
-- **Function signature changes**: `CREATE OR REPLACE` with different arguments creates overloads, not replacements. DROP old version if no overload desired.
-
-## Generated Columns
-
-- `... GENERATED ALWAYS AS (<expr>) STORED` for computed, indexable fields. PG18+ adds `VIRTUAL` columns (computed on read, not stored).
-
-## Extensions
-
-- **`pgcrypto`**: `crypt()` for password hashing.
-- **`uuid-ossp`**: alternative UUID functions; prefer `pgcrypto` for new projects.
-- **`pg_trgm`**: fuzzy text search with `%` operator, `similarity()` function. Index with GIN for `LIKE '%pattern%'` acceleration.
-- **`citext`**: case-insensitive text type. Prefer expression indexes on `LOWER(col)` unless you need case-insensitive constraints.
-- **`btree_gin`/`btree_gist`**: enable mixed-type indexes (e.g., GIN index on both JSONB and text columns).
-- **`hstore`**: key-value pairs; mostly superseded by JSONB but useful for simple string mappings.
-- **`timescaledb`**: essential for time-series—automated partitioning, retention, compression, continuous aggregates.
-- **`postgis`**: comprehensive geospatial support beyond basic geometric types—essential for location-based applications.
-- **`pgvector`**: vector similarity search for embeddings.
-- **`pgaudit`**: audit logging for all database activity.
-
-## JSONB Guidance
-
-- Prefer `JSONB` with **GIN** index.
-- Default: `CREATE INDEX ON tbl USING GIN (jsonb_col);` → accelerates:
-  - **Containment** `jsonb_col @> '{"k":"v"}'`
-  - **Key existence** `jsonb_col ? 'k'`, **any/all keys** `?\|`, `?&`
-  - **Path containment** on nested docs
-  - **Disjunction** `jsonb_col @> ANY(ARRAY['{"status":"active"}', '{"status":"pending"}'])`
-- Heavy `@>` workloads: consider opclass `jsonb_path_ops` for smaller/faster containment-only indexes:
-  - `CREATE INDEX ON tbl USING GIN (jsonb_col jsonb_path_ops);`
-  - **Trade-off**: loses support for key existence (`?`, `?|`, `?&`) queries—only supports containment (`@>`)
-- Equality/range on a specific scalar field: extract and index with B-tree (generated column or expression):
-  - `ALTER TABLE tbl ADD COLUMN price INT GENERATED ALWAYS AS ((jsonb_col->>'price')::INT) STORED;`
-  - `CREATE INDEX ON tbl (price);`
-  - Prefer queries like `WHERE price BETWEEN 100 AND 500` (uses B-tree) over `WHERE (jsonb_col->>'price')::INT BETWEEN 100 AND 500` without index.
-- Arrays inside JSONB: use GIN + `@>` for containment (e.g., tags). Consider `jsonb_path_ops` if only doing containment.
-- Keep core relations in tables; use JSONB for optional/variable attributes.
-- Use constraints to limit allowed JSONB values in a column e.g. `config JSONB NOT NULL CHECK(jsonb_typeof(config) = 'object')`
-
-
-## Examples
-
-### Users
-
-```sql
-CREATE TABLE users (
-  user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX ON users (LOWER(email));
-CREATE INDEX ON users (created_at);
+# Verify
+psql --version
+sudo systemctl status postgresql
 ```
 
-### Orders
+## Initial User and Database Setup
 
-```sql
-CREATE TABLE orders (
-  order_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(user_id),
-  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','PAID','CANCELED')),
-  total NUMERIC(10,2) NOT NULL CHECK (total > 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX ON orders (user_id);
-CREATE INDEX ON orders (created_at);
+```bash
+# Switch to the postgres system user
+sudo -u postgres psql
 ```
 
-### JSONB
+```sql
+-- Create an application user
+CREATE USER myapp WITH PASSWORD 'strong_password_here';
+
+-- Create the database owned by that user
+CREATE DATABASE mydb OWNER myapp;
+
+-- Grant connection privileges
+GRANT ALL PRIVILEGES ON DATABASE mydb TO myapp;
+
+-- Connect to the database and set default privileges
+\c mydb
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO myapp;
+```
+
+## psql Commands Reference
+
+```
+\l              -- list databases
+\dt             -- list tables in current database
+\d+ tablename   -- describe table with storage info
+\du             -- list roles
+\x              -- toggle expanded output
+\timing on      -- show query execution time
+\i file.sql     -- execute SQL from file
+\copy           -- fast client-side COPY
+```
+
+## Configuration Tuning
+
+Edit `/etc/postgresql/15/main/postgresql.conf` (path varies by OS and version).
+
+```ini
+# Connection settings
+listen_addresses = 'localhost' # add only the required private interface after access/TLS review
+max_connections = 200
+
+# Memory — adjust to ~25% of total RAM for shared_buffers
+shared_buffers = 4GB
+effective_cache_size = 12GB
+work_mem = 16MB
+maintenance_work_mem = 512MB
+
+# WAL / write performance
+wal_buffers = 64MB
+checkpoint_completion_target = 0.9
+min_wal_size = 1GB
+max_wal_size = 4GB
+
+# Planner
+random_page_cost = 1.1          # lower for SSD
+effective_io_concurrency = 200  # for SSD
+
+# Logging
+log_min_duration_statement = 250   # log queries slower than 250 ms
+log_checkpoints = on
+log_connections = on
+log_disconnections = on
+log_lock_waits = on
+```
+
+```bash
+# Reload configuration without restart
+sudo -u postgres psql -c "SELECT pg_reload_conf();"
+
+# Some settings (shared_buffers, max_connections) require a full restart
+sudo systemctl restart postgresql
+```
+
+## pg_hba.conf — Client Authentication
+
+```
+# /etc/postgresql/15/main/pg_hba.conf
+# TYPE  DATABASE  USER      ADDRESS         METHOD
+local   all       postgres                  peer
+host    mydb      myapp     10.0.0.0/8      scram-sha-256
+host    all       all       0.0.0.0/0       reject
+```
+
+```bash
+sudo systemctl reload postgresql
+```
+
+## Backup and Restore
+
+### Logical Backups with pg_dump
+
+```bash
+# Plain SQL backup
+pg_dump -U myapp -h localhost mydb > /backups/mydb_$(date +%F).sql
+
+# Custom compressed format (recommended)
+pg_dump -U myapp -h localhost -Fc mydb > /backups/mydb_$(date +%F).dump
+
+# Backup a single table
+pg_dump -U myapp -h localhost -t orders -Fc mydb > /backups/orders.dump
+
+# Restore from custom format
+pg_restore -U myapp -h localhost -d mydb --clean --if-exists /backups/mydb_2025-01-15.dump
+
+# Restore plain SQL
+psql -U myapp -h localhost -d mydb < /backups/mydb_2025-01-15.sql
+```
+
+### Physical Backups with pg_basebackup
+
+```bash
+# Full base backup (used for PITR and replica seeding)
+pg_basebackup -h localhost -U replicator -D /backups/base_$(date +%F) \
+  --wal-method=stream --checkpoint=fast --progress --verbose
+
+# Verify the backup
+pg_verifybackup /backups/base_2025-01-15
+```
+
+## Streaming Replication
+
+### Primary Server
 
 ```sql
-CREATE TABLE profiles (
-  user_id BIGINT PRIMARY KEY REFERENCES users(user_id),
-  attrs JSONB NOT NULL DEFAULT '{}',
-  theme TEXT GENERATED ALWAYS AS (attrs->>'theme') STORED
-);
-CREATE INDEX profiles_attrs_gin ON profiles USING GIN (attrs);
+-- Create replication user
+CREATE USER replicator WITH REPLICATION LOGIN PASSWORD 'repl_secret';
 ```
+
+```ini
+# postgresql.conf on primary
+wal_level = replica
+max_wal_senders = 5
+wal_keep_size = 1GB
+```
+
+```
+# pg_hba.conf on primary
+host replication replicator 10.0.0.0/8 scram-sha-256
+```
+
+### Replica Server
+
+```bash
+# Stop PostgreSQL on the replica
+sudo systemctl stop postgresql
+
+# Remove existing data directory
+ls /var/lib/postgresql/15/main/*  # verify this is the correct data dir first
+sudo find /var/lib/postgresql/15/main -mindepth 1 -delete  # empty the data dir; snapshots must exist (see Limitations)
+
+# Base backup from primary
+sudo -u postgres pg_basebackup \
+  -h 10.0.0.1 -U replicator \
+  -D /var/lib/postgresql/15/main \
+  --wal-method=stream --checkpoint=fast --progress
+
+# Create standby signal file
+sudo -u postgres touch /var/lib/postgresql/15/main/standby.signal
+```
+
+```ini
+# postgresql.conf on replica
+primary_conninfo = 'host=10.0.0.1 port=5432 user=replicator password=repl_secret'
+hot_standby = on
+```
+
+```bash
+sudo systemctl start postgresql
+```
+
+### Verify Replication
+
+```sql
+-- On primary
+SELECT client_addr, state, sent_lsn, replay_lsn
+FROM pg_stat_replication;
+
+-- On replica
+SELECT pg_is_in_recovery();           -- should return true
+SELECT pg_last_wal_receive_lsn();
+SELECT pg_last_wal_replay_lsn();
+```
+
+The dead-tuple ratio below is a statistics estimate, not measured on-disk bloat. Zero index scans may reflect a short/reset observation window or rare critical/constraint use; never drop indexes from that metric alone. Base backup plus a finite `wal_keep_size` does not guarantee indefinite replica catch-up or PITR: plan WAL retention/archive, monitor lag and test restoration. See [EXPLAIN execution semantics](https://www.postgresql.org/docs/current/sql-explain.html).
+
+## Monitoring Queries
+
+```sql
+-- Active connections by state
+SELECT state, COUNT(*)
+FROM pg_stat_activity
+GROUP BY state;
+
+-- Long-running queries (> 30 seconds)
+SELECT pid, now() - query_start AS duration, query
+FROM pg_stat_activity
+WHERE state = 'active'
+  AND now() - query_start > interval '30 seconds'
+ORDER BY duration DESC;
+
+-- Table bloat and dead tuples
+SELECT relname,
+       n_live_tup,
+       n_dead_tup,
+       ROUND(n_dead_tup::numeric / GREATEST(n_live_tup, 1) * 100, 2) AS dead_pct
+FROM pg_stat_user_tables
+ORDER BY n_dead_tup DESC
+LIMIT 10;
+
+-- Index usage statistics
+SELECT relname, indexrelname, idx_scan, idx_tup_read, idx_tup_fetch
+FROM pg_stat_user_indexes
+ORDER BY idx_scan ASC
+LIMIT 10;
+
+-- Cache hit ratio (should be > 99%)
+SELECT ROUND(
+  100.0 * sum(blks_hit) / NULLIF(sum(blks_hit) + sum(blks_read), 0), 2
+) AS cache_hit_pct
+FROM pg_stat_database;
+
+-- Database size
+SELECT pg_database.datname,
+       pg_size_pretty(pg_database_size(pg_database.datname)) AS size
+FROM pg_database
+ORDER BY pg_database_size(pg_database.datname) DESC;
+```
+
+## Docker Compose Setup
+
+```yaml
+# docker-compose.yml
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: myapp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique local password}
+      POSTGRES_DB: mydb
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: >
+      postgres
+        -c shared_buffers=256MB
+        -c work_mem=8MB
+        -c maintenance_work_mem=128MB
+        -c effective_cache_size=768MB
+        -c log_min_duration_statement=250
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapp -d mydb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6432:6432"
+    environment:
+      DATABASE_URL: postgres://myapp:${POSTGRES_PASSWORD:?Set a unique URL-encoded password}@postgres:5432/mydb
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 500
+      DEFAULT_POOL_SIZE: 40
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+```
+
+```bash
+docker compose up -d
+psql -h 127.0.0.1 -p 6432 -U myapp mydb
+```
+
+## Maintenance Tasks
+
+```bash
+# Manual VACUUM and ANALYZE
+sudo -u postgres psql -d mydb -c "VACUUM ANALYZE;"
+
+# Reindex a bloated index
+sudo -u postgres psql -d mydb -c "REINDEX INDEX CONCURRENTLY idx_orders_user_id;"
+
+# Check for unused indexes
+sudo -u postgres psql -d mydb -c "
+  SELECT indexrelname, idx_scan
+  FROM pg_stat_user_indexes
+  WHERE idx_scan = 0
+  ORDER BY pg_relation_size(indexrelid) DESC;"
+```
+
+## Troubleshooting
+
+| Symptom | Likely Cause | Fix |
+|---|---|---|
+| `FATAL: too many connections` | Connection limit reached | Increase `max_connections` or add PgBouncer |
+| Slow SELECT on large table | Missing index or stale statistics | Start with EXPLAIN; ANALYZE executes the statement and needs bounded authorized load, then review indexes/statistics |
+| High CPU from autovacuum | Large number of dead tuples | Tune `autovacuum_vacuum_cost_delay`; run manual `VACUUM` |
+| Replication lag increasing | Replica under-provisioned or network bottleneck | Check `pg_stat_replication`; increase `wal_keep_size` |
+| `could not access file "base/..."` | Disk full or corrupt data directory | Free disk space; restore from `pg_basebackup` |
+| `FATAL: password authentication failed` | Wrong credentials or pg_hba.conf mismatch | Verify pg_hba.conf entries and reload |
+
+## Related Skills
+
+- mysql (`mysql`) - Alternative relational database
+- database-backups (`database-backups`) - Automated backup strategies
+- redis (`redis`) - Caching layer to reduce database load
+- planetscale (`planetscale`) - Managed MySQL-compatible alternative
+
+## Limitations
+
+- Infrastructure commands can disrupt services: confirm target host/scope and have backups/snapshots before mutating state.
+- Docs-only import: upstream scripts and templates not bundled.
+

@@ -1,5 +1,6 @@
 ---
 description: Implement tasks from an OpenSpec change (Experimental)
+argument-hint: command arguments
 ---
 
 Implement tasks from an OpenSpec change.
@@ -110,7 +111,7 @@ Working on task 4/7: <task description>
 - [x] Task 2
 ...
 
-All tasks complete! You can archive this change with `/opsx:archive`.
+All tasks complete! Ready to archive this change.
 ```
 
 **Output On Pause (Issue Encountered)**
