@@ -1,9 +1,3 @@
----
-description: "Supabase full-stack with auth and storage"
-alwaysApply: false
-globs: "**/*.ts,**/*.tsx,**/*.sql"
----
-
 # Supabase Full-Stack Development — Cursor Rules
 
 You are an expert full-stack developer building applications with Supabase as the backend, including database, auth, storage, edge functions, and real-time subscriptions.

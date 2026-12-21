@@ -2,13 +2,33 @@
 
 This file tells AI coding agents (and external contributors running them) the house rules. Not user-facing docs — see `README.md` and `CONTRIBUTING.md` for that.
 
+## Verify facts and times
+
+Before answering whether an action happened, run a command against its
+authoritative source (queue, git, service/API, or audit log). A failed response
+does not prove the action failed. If verification is unavailable, report the
+outcome as unknown rather than guessing.
+
+For timestamps shown in US Pacific time, use `./pt "2026-11-14T16:26:00Z"`
+(or installed `pt`) and preserve its date, PST/PDT label, and UTC offset.
+Do not convert mentally. With no argument it shows now; timestamps without
+an offset are interpreted as UTC.
+
 ## This is public OSS
 
-Repo lives at `github.com/amirfish1/claude-command-center`. Every commit, comment, file name, and test fixture ships to the world. Assume strangers read it.
+Repo lives at `github.com/amirfish1/ccc`. Every commit, comment, file name, and test fixture ships to the world. Assume strangers read it.
 
 - No internal paths, client names, private URLs, or PII in code, comments, or tests.
 - No secrets — not even placeholder tokens that "look like" real ones. Use obvious fakes (`sk-ant-test-XXXX`).
 - No references to private internal systems. If a feature exists for one user, either generalize it or gitignore it (see the Morning view for the pattern).
+
+## Private documentation boundary
+
+This checkout is public. Keep non-public plans, specs, product-story source,
+backlog notes, and agent working documents in the separate private
+plans repository. Do not recreate `docs/superpowers/`, commit
+private-document copies here, or add a private-repository submodule or
+symlink. Publish only explicitly reviewed, public-safe exports.
 
 ## Commits
 
@@ -22,23 +42,35 @@ Subject line under ~70 chars. Body (wrapped at ~80) explains the why, not the wh
 
 Co-author tag from the trailer is fine but not mandatory.
 
-## Git commits (shared `main`, parallel sessions)
+## Git workflow
 
-Multiple sessions share one checkout on `main`. **Commit small and often** so
-pushing (or **Push all** in the CCC UI) does not require hunting other sessions.
+Outside contributors: fork, branch, and open a PR against `main` — see
+`CONTRIBUTING.md`. Keep each PR to one focused change.
 
-| Tier | When | Do | Do not |
-|------|------|-----|--------|
-| **A — lean** | Slice done or before idle | `git commit --only <paths> -m "type(scope): subject"` | `changelog.d/`, version bump, push in same turn |
-| **B — done** | User-visible slice complete | Tier A + `changelog.d/` snippet | Edit `CHANGELOG.md` by hand |
-| **C — release** | Shipping `vX.Y.Z` | `./scripts/cut-release.sh` | Random version bumps |
+Rules that hold for everyone, agents included:
 
-**`/lean-commit`** — slash command; see `.claude/commands/lean-commit.md`. Helper:
-`scripts/lean-commit.sh` (lists candidate paths, noise filtered).
+- **Stage by explicit path.** Never `git add -A`, `git add .`, or
+  `git commit -a` — they sweep unrelated files into the commit.
+  `git commit --only <paths> -m "type(scope): subject"` is the safe form.
+- **Never** run `git checkout -- .`, `git restore .`, `git clean -f`, or
+  `git reset --hard` without asking first.
+- Never force-push `main`, and never bypass the pre-push gate
+  (`scripts/pre-push.sh`) with `--no-verify` — fix what it reports.
+- **Commit means push.** On the maintainer's shared clone every commit is
+  pushed immediately (`git push origin main`) — deployment pulls from
+  origin, so an unpushed commit is undeployed. After pushing, verify the remote
+  ref matches local `HEAD` (`git rev-parse HEAD` and
+  `git ls-remote origin refs/heads/main`) before reporting completion. If the
+  gate or verification fails, fix it or don't claim the change shipped.
+  (Fork/PR contributors push and verify their branch, not `main`.)
+- `/lean-commit` (`.claude/commands/lean-commit.md`) commits only the paths you
+  changed; `scripts/lean-commit.sh` lists candidates with noise filtered.
 
-Never `git add -A` / `git commit -a`. Never push unless the user said
-push/ship/Push all. Full rules: `CLAUDE.md` § Git commits and
-`.claude/rules/git-and-commits.md`.
+**Maintainer-local workflow.** How a given maintainer runs their own machines
+(when to commit, when to push, parallel-session etiquette) is not project
+convention and is not recorded here. If a gitignored `CLAUDE.local.md` exists
+at the repo root, read it and any files it imports, and follow it — it takes
+precedence over this section.
 
 ## CHANGELOG
 
@@ -82,19 +114,93 @@ Read `SECURITY.md` before changing anything about network binding, origin checks
 ## Conventions
 
 - `server.py` is stdlib-only on purpose — no pip dependencies at runtime. Don't import `requests`, `pydantic`, `fastapi`, etc. `urllib` + `http.server` + `json` cover it.
+- `ccc` (repo root) is the stdlib-only CLI for a running server — `ccc sessions` reads the live census from `GET /api/sessions/census`, `ccc spawn` posts to `/api/sessions/spawn` (repo-scoped to the caller's cwd by default), and `ccc models` renders the `GET /api/engines/models` catalog, all finding the server via `--server` / `$CCC_SERVER` / `~/.claude/command-center/port.txt` (that file holds a full base URL such as `http://127.0.0.1:8090`, not a bare port — use it as-is, e.g. `curl "$(cat ~/.claude/command-center/port.txt)/api/sessions/census"`). With no known subcommand it passes through to `run.sh` (same name/behaviour as the Homebrew launcher). `scripts/install.sh` symlinks it to `~/.local/bin/ccc`. Same stdlib-only rule as `server.py`.
 - `static/index.html` is a single-file app by design (no bundler, no npm). Inline CSS/JS is expected. Don't split it into modules without a strong reason.
+- In zsh, lowercase `path` is a special array tied directly to `PATH`. Never use
+  `path` as a scratch, local, or loop variable in shell diagnostics; use a
+  descriptive name such as `target_path` or `candidate_path`. If commands seem
+  to disappear after a probe, check `typeset -p path PATH` before changing the
+  machine's global environment.
 - Flow workspace work (`#flowBoard`, `static/app.js`, `static/app.css`) has
   maintainer notes in `.claude/rules/flow-workspace.md`.
 - `hooks/` scripts run inside agent hook pipelines — they must exit fast and never prompt.
+- Multiple CCC instances are allowed only across DIFFERENT repos (multi-repo
+  peers, discovered via `registry.json`). At startup `main()` refuses to
+  launch a second instance of the SAME repo (matched by git common-dir, which
+  is identical across worktrees). Intentional dev/verification duplicates
+  bypass with `CCC_EPHEMERAL=1` (also skips the shared `port.txt` claim) or
+  `CCC_ALLOW_DUPLICATE_REPO=1`.
 - The Morning view (`morning.py`, `morning_store.py`, `static/morning/`) is a **gitignored opt-in plugin** for one user's workflow. Don't reference it in the README or treat it as part of the core.
+
+## Credential requests
+
+When a task needs a credential, use the [credential broker](docs/credential-broker.md)
+to show a masked dashboard prompt instead of asking for the value in chat or
+asking the user to SSH in. Pipe `ccc secret request NAME --reason "..." --stdout`
+directly into a program that accepts credentials on stdin; never let a tool
+capture the value into a transcript. Keep names/reasons free of secrets. This
+first slice requires explicit consumer integration; it does not intercept login
+prompts automatically.
 
 ## Testing
 
 `tests/test_smoke.py` imports `server.py` and checks nothing explodes. CI is minimal by design. If you add a feature, a smoke-level assertion is nice-to-have but not required — the bar is "doesn't break the import."
 
-## Finishing a change — does it need a deploy?
+### Browser / UI verification
 
-Depends entirely on what you touched. Most changes ship the moment you `git push origin main`. Only `.app`-shell changes need a real release.
+To verify UI changes visually, use this repo's **puppeteer** harness: `node snapshot.js` launches headless Chrome, loads `http://127.0.0.1:8090`, and writes `snapshot.png`. Puppeteer's browser lives in `~/.cache/puppeteer`.
+
+CCC uses Puppeteer 25, which no longer exposes `page.waitForTimeout()`. For a
+short delay in an ad-hoc verification script, use
+`await new Promise((resolve) => setTimeout(resolve, ms))`; prefer
+`page.waitForSelector()`, `page.waitForFunction()`, or `page.waitForNetworkIdle()`
+when a specific condition is available.
+
+Puppeteer's locator implementation does not provide `Locator.first()`. When a
+verification needs one matching element, use `page.evaluate()` with DOM selectors
+such as `document.querySelector()` (or evaluate an explicit `querySelectorAll()`
+choice) rather than Playwright-style locator chaining.
+
+**Do not use the Codex in-app browser (`iab`) backend or Playwright for this.** `iab` is unavailable outside a desktop app context, and Playwright is not a CCC dependency — "iab browser not available" / "cannot import playwright" means wrong tool, not a breakage. Use `node snapshot.js` (Chromium is sufficient; no WebKit/Firefox needed).
+
+**Vision for screenshots:** inspect the image directly when your current model and available tools support image inspection. Only when the current model cannot directly inspect the image, use the `claude` CLI in headless mode as a low-cost vision fallback:
+```bash
+echo "Describe what you see in /path/to/screenshot.png, focusing on [specific question]" | claude -p --model claude-haiku-4-5-20251001 --allowedTools "Read"
+```
+For this fallback, always pass `--model claude-haiku-4-5-20251001` (vision works on Haiku; without `--model` the probe inherits the user's default, currently Fable, and appears in CCC as a Fable session). `--allowedTools ""` leaves claude with no Read tool so it cannot open the PNG — use `"Read"` (OPS-909).
+Do not spawn a vision helper when you can inspect the image yourself. If the image itself is missing or inaccessible, resolve access first; a missing file is not a model capability gap. The explicit Haiku model prevents a model without image inspection from accidentally launching an expensive default model. OCR and pixel analysis are not substitutes for understanding visual layout. Apply the read-only tool restrictions below to the fallback command.
+
+## Restart requirements
+
+For every code change, the agent must explicitly state which of these three
+servers need a restart before the change takes effect:
+
+1. **CCC dashboard server** (`server.py`, `ccc_server/*.py`, `static/`, `hooks/`)
+2. **CCC worker / control-plane worker** (`infra/support-worker/`, control-plane subprocess)
+3. **WatchTower** (`wt` CLI / queue tracker — external, not part of CCC)
+
+Default assumption: only the CCC dashboard server needs a restart. Worker and
+WatchTower need a restart only when the touched files are part of those
+processes. State it clearly in the final summary, e.g.:
+
+- CCC dashboard server: **needs restart**
+- Worker: **no restart needed**
+- WatchTower: **no restart needed**
+
+For dashboard-only changes, run `ccc restart dashboard`. Use
+`ccc restart worker` for worker-only changes and `ccc restart` when both need
+to restart. Routine requests use the drain-aware endpoints and merge into one
+pending restart within 30 minutes of the last restart by default. Coordinate
+one restart for related changes and reuse its live adoption check.
+
+Use `--now` only when a human explicitly requests an immediate restart.
+It bypasses batching and can restart the dashboard while requests are active.
+Never run `systemctl --user restart ccc*` or `launchctl kickstart` yourself.
+See `docs/agent-rules.md`.
+
+## How users get changes
+
+Most changes ship the moment you `git push origin main`. Only `.app`-shell changes need a real release.
 
 | You touched… | How users get it | What you owe |
 |---|---|---|
@@ -103,12 +209,14 @@ Depends entirely on what you touched. Most changes ship the moment you `git push
 | `docs/appcast.xml` | Same as `docs/` — but this is what Sparkle reads. | Push, then verify `curl -s https://ccc.amirfish.ai/appcast.xml` returns the new entry. |
 | `scripts/macapp/main.swift`, `scripts/build-dmg.sh`, `scripts/release-dmg.sh`, `scripts/macapp/vendor/Sparkle.framework` (the .app shell or DMG build flow) | **DMG users get it ONLY via Sparkle auto-update**, which only fires when you ship a new versioned DMG with an EdDSA signature in the appcast. | Bump version → `./scripts/release-dmg.sh X.Y.Z` → `gh release create vX.Y.Z` with the DMG attached → commit + push `docs/appcast.xml`. See `docs/RELEASING.md` for the full sequence. |
 | `infra/telemetry-worker/` (Cloudflare Worker) | The Worker is independent of `main`. Pushing the repo does NOT deploy it. | `cd infra/telemetry-worker && npx wrangler deploy`. |
-| Homebrew formula | Formula lives at `github.com/amirfish1/homebrew-ccc`, NOT this repo. | Push there (separate repo). brew users get it on `brew upgrade ccc`. |
+| `infra/card-worker/` (Cloudflare Worker) | Independent of `main`; pushing does NOT deploy it. Hosts the share card page (Workers KV `CARDS`). | `cd infra/card-worker && npx wrangler deploy`. |
+| Homebrew formula | Formula lives at `github.com/amirfish1/homebrew-tap`, NOT this repo. | Push there (separate repo). brew users get it on `brew upgrade ccc`. |
 | `changelog.d/*`, `tests/`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `pyproject.toml`/`server.py` version bumps | On push to main | Just `git push origin main`. Bumping versions touches a release cycle — see `docs/RELEASING.md`. |
 
 **Quick rule of thumb:**
 - Touched anything in `scripts/macapp/` or `scripts/build-dmg.sh`? → **You owe a Sparkle release** (`docs/RELEASING.md`).
 - Touched `infra/telemetry-worker/`? → **Run `wrangler deploy`** separately.
+- Touched `infra/card-worker/`? → **Run `wrangler deploy`** separately.
 - Everything else? → **`git push origin main`** and you're done.
 
 If you're unsure, default to pushing then checking the table — `git push` is reversible (`git revert`); a half-shipped release is harder to clean up.

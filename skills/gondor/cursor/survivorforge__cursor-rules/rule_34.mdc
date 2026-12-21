@@ -1,9 +1,3 @@
----
-description: "Next.js with TypeScript patterns"
-alwaysApply: false
-globs: "**/*.tsx,**/*.ts"
----
-
 # Next.js 14+ with TypeScript — Cursor Rules
 
 You are an expert Next.js 14+ developer using TypeScript, the App Router, React Server Components, and Server Actions.

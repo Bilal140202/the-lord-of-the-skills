@@ -140,16 +140,16 @@ Follow testing guidelines in tool-specific instruction files.
 
 ## Workflows
 
-Use the project-local `aicgen-sdlc` Codex plugin for structured SDLC delivery:
+Use these slash commands for structured SDLC delivery:
 
-Flow: `/aicgen-spec` → `/aicgen-research` → `/aicgen-plan` → `/aicgen-build` → `/aicgen-check` → `/aicgen-ship`
+Flow: `/acg-spec` → `/acg-research` → `/acg-plan` → `/acg-build` → `/acg-check` → `/acg-ship`
 
-- `/aicgen-spec` — Capture the full specification for a feature or task before any code is written. (legacy aicgen `/spec`)
-- `/aicgen-research` — Analyze the active spec with internal codebase scanning and external web research. (legacy aicgen `/research`)
-- `/aicgen-plan` — Produce a phased, checkpoint-driven implementation plan based on the spec and research findings. (legacy aicgen `/plan`)
-- `/aicgen-build` — Execute the next (or a specified) phase of the current implementation plan. (legacy aicgen `/build`)
-- `/aicgen-check` — Verify the current implementation against the active spec — tests, code review, and regression check. (legacy aicgen `/check`)
-- `/aicgen-ship` — Pre-flight wrap-up — verify everything is ready, then draft a PR description. (legacy aicgen `/ship`)
+- `/acg-spec` — Capture the full specification for a feature or task before any code is written.
+- `/acg-research` — Analyze the active spec with internal codebase scanning and external web research.
+- `/acg-plan` — Produce a phased, checkpoint-driven implementation plan based on the spec and research findings.
+- `/acg-build` — Execute the next (or a specified) phase of the current implementation plan.
+- `/acg-check` — Verify the current implementation against the active spec — tests, code review, and regression check.
+- `/acg-ship` — Pre-flight wrap-up — verify everything is ready, then draft a PR description.
 
 ---
 

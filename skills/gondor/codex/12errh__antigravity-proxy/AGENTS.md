@@ -83,16 +83,20 @@ New providers implement `IProviderPlugin` interface in `src/plugins/`, register 
 
 - **Framework**: `node:test` + `node:assert/strict` (no Jest/Vitest)
 - **Smoke test**: `npx tsx test/run.ts smoke` — hits health endpoint, skips gracefully if proxy not running
-- **126 tests** across 11 test files
+- **Tests across 38 test files**
 
 ## Gotchas
 
-- **Port 443 requires admin/root** — use `--port 8443` for non-admin, or `PROXY_PORT=8443`
+- **Port 443 requires admin/root** — the desktop app only dials 443 (routed via hosts file), so root starts auto-correct a `PROXY_PORT` other than 443 back to 443. `--port 8443` is for running the proxy without elevation (direct API testing; app sign-in won't be intercepted).
+- **`sudo antigravity ...`** — `bin/cli.js` is a Node-18-parseable bootstrap that locates a Node 20+ install (nvm/fnm/volta/system) and re-execs under it; `ANTIGRAVITY_NODE` overrides the binary. The real CLI lives in `src/cli/main.ts` (`runCli()`).
+- **Desktop launch under sudo** — `launchAntigravity` drops to the invoking user and injects session env (`D-Bus`, `XDG_RUNTIME_DIR`, `XDG_DATA_DIRS` incl. Flatpak/Snap exports) via `desktopSessionEnv()`; without it `shell.openExternal` silently fails and sign-in spins forever.
+- **Cert trust is repaired on every `start`** — `start` checks `isCertTrusted()` (real OS stores), not just the `.trusted` marker; `switch`/`remove` clear the marker when they untrust.
 - **Windows CI**: uses `npm ci --ignore-scripts` to avoid better-sqlite3 native build issues
 - **Dashboard is raw HTML** (`proxy/dashboard/index.html`) — no build step, edit directly and hard-refresh browser
 - **Config hot-reloads**: `.env` changes (API keys, priority, ports) take effect without restart
-- **`agent-context.md`** at repo root is injected into every request as system prompt for external models — contains Antigravity tool schemas and instructions
-- **`CONTEXT_STRIP_MODE`**: `passthrough` (default) forwards full native Antigravity context; `strip` removes context tags and injects compact reference
+- **`agent-context.md`** at repo root is the full operating manual (~10K tokens). Injected in strip/lite modes as system prompt.
+- **`agent-context-lite.md`** at repo root is the compressed version (~3.5K tokens). Used in lite mode.
+- **`CONTEXT_STRIP_MODE`**: `lite` (recommended) uses compressed context, `strip` uses full context, `passthrough` forwards native Antigravity context unchanged
 - **Model overrides**: `_provider_models` in `models.json` overrides global alias resolution for specific providers
 - **Provider priority**: First provider with valid API key wins. Set `ANTIGRAVITY_PROVIDER_PRIORITY` to reorder.
 
