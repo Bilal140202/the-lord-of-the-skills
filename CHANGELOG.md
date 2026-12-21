@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.2] — 2026-12-21 — Index download fix
+
+- The refreshed catalogue index is ~20 MB; `lotr find` first-run download
+  now requests gzip and allows 180s instead of timing out at 30s.
+
 ## [1.6.1] — 2026-12-21 — Full catalogue refresh
 
 - Re-crawled every catalogue source that still exists upstream (306 of 367

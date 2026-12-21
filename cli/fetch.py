@@ -10,6 +10,7 @@ cannot get the index, instead of a bare traceback.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
@@ -44,9 +45,13 @@ def _cache_paths():
 
 
 def _http_get(url: str, timeout: int = 30) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*",
+                                               "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=timeout) as response:
-        return response.read()
+        data = response.read()
+        if response.headers.get("Content-Encoding") == "gzip":
+            data = gzip.decompress(data)
+        return data
 
 
 def _read_cache():
@@ -71,7 +76,7 @@ def _local_index() -> Optional[Path]:
     return candidate if candidate.is_file() else None
 
 
-def load_index(refresh: bool = False, offline: bool = False, timeout: int = 30):
+def load_index(refresh: bool = False, offline: bool = False, timeout: int = 180):
     """Return (index, source) where source is network | cache | stale-cache | local.
 
     Raises IndexUnavailable when nothing usable is available.
