@@ -1,9 +1,10 @@
 ---
 name: tailwind-patterns
-description: "Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture."
-risk: unknown
-source: community
-date_added: "2026-02-27"
+description: Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture.
+metadata:
+  aas-risk: none
+  aas-source: community
+  aas-date-added: '2026-02-27'
 ---
 
 # Tailwind CSS Patterns (v4 - 2025)
@@ -122,6 +123,8 @@ Use this skill when configuring Tailwind v4, using CSS-first theme and design to
 ## 5. Dark Mode
 
 ### Configuration Strategies
+
+In v4 the default dark variant follows the media query. To use a class selector in CSS-first configuration, define `@custom-variant dark (&:where(.dark, .dark *));`. The table below describes behavior choices, not v4 JavaScript config keys.
 
 | Method | Behavior | Use When |
 |--------|----------|----------|
@@ -266,7 +269,7 @@ Use this skill when configuring Tailwind v4, using CSS-first theme and design to
 |-----------|----------------|
 | **Purge unused** | Automatic in v4 |
 | **Avoid dynamism** | No template string classes |
-| **Use Oxide** | Default in v4, 10x faster |
+| **Use supported build integration** | Benchmark the actual project; no universal speedup |
 | **Cache builds** | CI/CD caching |
 
 ---

@@ -1,1350 +1,441 @@
 ---
-name: azure-functions
-description: Expert patterns for Azure Functions development including isolated
-  worker model, Durable Functions orchestration, cold start optimization, and
-  production patterns. Covers .NET, Python, and Node.js programming models.
-risk: none
-source: vibeship-spawner-skills (Apache 2.0)
-date_added: 2026-02-27
+name: azure-functions-devsec
+description: Build serverless applications on Azure Functions. Configure triggers,
+  bindings, and deployment. Use when implementing serverless workloads on Azure.
+category: devops
+risk: critical
+source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
+source_repo: BagelHole/DevOps-Security-Agent-Skills
+source_type: community
+date_added: '2026-09-20'
+license: MIT
+license_source: https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE
+compatibility: Requires the relevant OS/platform tooling and privileged access where
+  noted. Docs-only; helper scripts and templates not bundled.
+metadata:
+  author: devops-skills
+  version: '1.0'
 ---
 
 # Azure Functions
 
-Expert patterns for Azure Functions development including isolated worker model,
-Durable Functions orchestration, cold start optimization, and production patterns.
-Covers .NET, Python, and Node.js programming models.
+Build and deploy serverless applications with Azure Functions. Covers function app creation, trigger and binding configuration, deployment strategies, real code examples in Python and Node.js, and production best practices.
 
-## Patterns
+## When to Use
 
-### Isolated Worker Model (.NET)
+- You need event-driven compute that scales automatically to zero.
+- You are building APIs, webhooks, or background processing pipelines.
+- You want per-execution billing without managing servers.
+- You need to respond to Azure service events (Blob Storage, Service Bus, Cosmos DB changes).
+- You are implementing lightweight microservices or scheduled tasks.
 
-Modern .NET execution model with process isolation
+Historical snippets require current runtime/plan/region and extension compatibility verification; scale-to-zero, billing and slot support vary by plan. Confirm subscription/resource IDs, cost, secrets, storage and rollback before provisioning/deploying/swapping. Function keys are shared access secrets, not user/object-level authorization. HTTP records here are synthetic examples, not persisted users. Validate/allowlist request fields and never spread arbitrary input into protected output/state.
 
-**When to use**: Building new .NET Azure Functions apps
+## Prerequisites
 
-### Template
+```bash
+# Install Azure CLI
+# Prerequisite: organization-approved Azure CLI installed from a verified signed package.
+az version
 
-// Program.cs - Isolated Worker Model
-using Microsoft.Azure.Functions.Worker;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+# Install Azure Functions Core Tools v4
+npm install -g azure-functions-core-tools@4
 
-var host = new HostBuilder()
-    .ConfigureFunctionsWorkerDefaults()
-    .ConfigureServices(services =>
-    {
-        // Add Application Insights
-        services.AddApplicationInsightsTelemetryWorkerService();
-        services.ConfigureFunctionsApplicationInsights();
+# Verify installation
+func --version
 
-        // Add HttpClientFactory (prevents socket exhaustion)
-        services.AddHttpClient();
+# Login
+az login
+az account set --subscription "my-subscription-id"
 
-        // Add your services
-        services.AddSingleton<IMyService, MyService>();
-    })
-    .Build();
+# Create supporting resources
+az group create --name functions-rg --location eastus
 
-host.Run();
+az storage account create \
+  --name myfuncstorageacct \
+  --resource-group functions-rg \
+  --location eastus \
+  --sku Standard_LRS
+```
 
-// HttpTriggerFunction.cs
-using Microsoft.Azure.Functions.Worker;
-using Microsoft.Azure.Functions.Worker.Http;
-using Microsoft.Extensions.Logging;
+## Function App Creation
 
-public class HttpTriggerFunction
-{
-    private readonly ILogger<HttpTriggerFunction> _logger;
-    private readonly IMyService _service;
+### Consumption Plan (Pay-per-execution)
 
-    public HttpTriggerFunction(
-        ILogger<HttpTriggerFunction> logger,
-        IMyService service)
-    {
-        _logger = logger;
-        _service = service;
-    }
+```bash
+# Python function app on Consumption plan
+az functionapp create \
+  --resource-group functions-rg \
+  --consumption-plan-location eastus \
+  --runtime python \
+  --runtime-version 3.11 \
+  --functions-version 4 \
+  --name myapp-func \
+  --storage-account myfuncstorageacct \
+  --os-type Linux
 
-    [Function("HttpTrigger")]
-    public async Task<HttpResponseData> Run(
-        [HttpTrigger(AuthorizationLevel.Function, "get", "post")] HttpRequestData req)
-    {
-        _logger.LogInformation("Processing request");
+# Node.js function app
+az functionapp create \
+  --resource-group functions-rg \
+  --consumption-plan-location eastus \
+  --runtime node \
+  --runtime-version 20 \
+  --functions-version 4 \
+  --name myapp-node-func \
+  --storage-account myfuncstorageacct \
+  --os-type Linux
+```
 
-        try
-        {
-            var result = await _service.ProcessAsync(req);
+### Premium Plan (VNet integration, no cold start)
 
-            var response = req.CreateResponse(HttpStatusCode.OK);
-            await response.WriteAsJsonAsync(result);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error processing request");
-            var response = req.CreateResponse(HttpStatusCode.InternalServerError);
-            await response.WriteAsJsonAsync(new { error = "Internal server error" });
-            return response;
-        }
-    }
-}
+```bash
+# Create Premium plan
+az functionapp plan create \
+  --resource-group functions-rg \
+  --name myapp-premium-plan \
+  --location eastus \
+  --sku EP1 \
+  --is-linux true
 
-### Notes
+# Create function app on Premium plan
+az functionapp create \
+  --resource-group functions-rg \
+  --plan myapp-premium-plan \
+  --runtime python \
+  --runtime-version 3.11 \
+  --functions-version 4 \
+  --name myapp-premium-func \
+  --storage-account myfuncstorageacct
+```
 
-- In-process model deprecated November 2026
-- Isolated worker supports .NET 8, 9, 10, and .NET Framework
-- Full dependency injection support
-- Custom middleware support
+## Trigger and Binding Examples
 
-### Node.js v4 Programming Model
+### HTTP Trigger -- Python
 
-Modern code-centric approach for TypeScript/JavaScript
-
-**When to use**: Building Node.js Azure Functions
-
-### Template
-
-// src/functions/httpTrigger.ts
-import { app, HttpRequest, HttpResponseInit, InvocationContext } from "@azure/functions";
-
-export async function httpTrigger(
-  request: HttpRequest,
-  context: InvocationContext
-): Promise<HttpResponseInit> {
-  context.log(`Http function processed request for url "${request.url}"`);
-
-  try {
-    const name = request.query.get("name") || (await request.text()) || "world";
-
-    return {
-      status: 200,
-      jsonBody: { message: `Hello, ${name}!` }
-    };
-  } catch (error) {
-    context.error("Error processing request:", error);
-    return {
-      status: 500,
-      jsonBody: { error: "Internal server error" }
-    };
-  }
-}
-
-// Register function with app object
-app.http("httpTrigger", {
-  methods: ["GET", "POST"],
-  authLevel: "function",
-  handler: httpTrigger
-});
-
-// Timer trigger example
-app.timer("timerTrigger", {
-  schedule: "0 */5 * * * *",  // Every 5 minutes
-  handler: async (myTimer, context) => {
-    context.log("Timer function executed at:", new Date().toISOString());
-  }
-});
-
-// Blob trigger example
-app.storageBlob("blobTrigger", {
-  path: "samples-workitems/{name}",
-  connection: "AzureWebJobsStorage",
-  handler: async (blob, context) => {
-    context.log(`Blob trigger processing: ${context.triggerMetadata.name}`);
-    context.log(`Blob size: ${blob.length} bytes`);
-  }
-});
-
-### Notes
-
-- v4 model is code-centric, no function.json files
-- Uses app object similar to Express.js
-- TypeScript first-class support
-- All triggers registered in code
-
-### Python v2 Programming Model
-
-Decorator-based approach for Python functions
-
-**When to use**: Building Python Azure Functions
-
-### Template
-
-# function_app.py
+```python
+# function_app.py (v2 programming model)
 import azure.functions as func
-import logging
 import json
+import logging
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
 
-@app.route(route="hello", methods=["GET", "POST"])
-async def http_trigger(req: func.HttpRequest) -> func.HttpResponse:
-    logging.info("Python HTTP trigger function processed a request.")
+@app.route(route="users/{userId}", methods=["GET"])
+def get_user(req: func.HttpRequest) -> func.HttpResponse:
+    user_id = req.route_params.get("userId")
+    logging.info(f"Fetching user: {user_id}")
 
-    try:
-        name = req.params.get("name")
-        if not name:
-            try:
-                req_body = req.get_json()
-                name = req_body.get("name")
-            except ValueError:
-                pass
-
-        if name:
-            return func.HttpResponse(
-                json.dumps({"message": f"Hello, {name}!"}),
-                mimetype="application/json"
-            )
-        else:
-            return func.HttpResponse(
-                json.dumps({"message": "Hello, World!"}),
-                mimetype="application/json"
-            )
-    except Exception as e:
-        logging.error(f"Error processing request: {str(e)}")
+    if not user_id:
         return func.HttpResponse(
-            json.dumps({"error": "Internal server error"}),
-            status_code=500,
+            json.dumps({"error": "userId is required"}),
+            status_code=400,
             mimetype="application/json"
         )
 
-@app.timer_trigger(schedule="0 */5 * * * *", arg_name="myTimer")
-def timer_trigger(myTimer: func.TimerRequest) -> None:
-    logging.info("Timer trigger executed")
+    user = {"id": user_id, "name": "Jane Doe", "email": "jane@example.com"}
+    return func.HttpResponse(
+        json.dumps(user),
+        status_code=200,
+        mimetype="application/json"
+    )
 
-@app.blob_trigger(arg_name="myblob", path="samples-workitems/{name}",
-                  connection="AzureWebJobsStorage")
-def blob_trigger(myblob: func.InputStream):
-    logging.info(f"Blob trigger: {myblob.name}, Size: {myblob.length} bytes")
+@app.route(route="users", methods=["POST"])
+def create_user(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        body = req.get_json()
+    except ValueError:
+        return func.HttpResponse(
+            json.dumps({"error": "Invalid JSON"}),
+            status_code=400,
+            mimetype="application/json"
+        )
 
-@app.queue_trigger(arg_name="msg", queue_name="myqueue",
-                   connection="AzureWebJobsStorage")
-def queue_trigger(msg: func.QueueMessage) -> None:
-    logging.info(f"Queue message: {msg.get_body().decode('utf-8')}")
+    logging.info(f"Creating user: {body.get('name')}")
+    return func.HttpResponse(
+        json.dumps({"id": "new-id", "name": body.get("name")}),
+        status_code=201,
+        mimetype="application/json"
+    )
+```
 
-### Notes
+### HTTP Trigger -- Node.js
 
-- v2 model uses decorators, no function.json files
-- Python runs out-of-process (always isolated)
-- Linux-based hosting required for Python
-- Async functions supported
+```javascript
+// src/functions/httpTrigger.js (v4 programming model)
+const { app } = require("@azure/functions");
 
-### Durable Functions - Function Chaining
+app.http("getUser", {
+  methods: ["GET"],
+  authLevel: "function",
+  route: "users/{userId}",
+  handler: async (request, context) => {
+    const userId = request.params.userId;
+    context.log(`Fetching user: ${userId}`);
 
-Sequential execution with state persistence
-
-**When to use**: Need sequential workflow with automatic retry
-
-### Template
-
-// C# Isolated Worker - Function Chaining
-using Microsoft.Azure.Functions.Worker;
-using Microsoft.DurableTask;
-using Microsoft.DurableTask.Client;
-
-public class OrderWorkflow
-{
-    [Function("OrderOrchestrator")]
-    public static async Task<OrderResult> RunOrchestrator(
-        [OrchestrationTrigger] TaskOrchestrationContext context)
-    {
-        var order = context.GetInput<Order>();
-
-        // Functions execute sequentially, state persisted between each
-        var validated = await context.CallActivityAsync<ValidatedOrder>(
-            "ValidateOrder", order);
-
-        var payment = await context.CallActivityAsync<PaymentResult>(
-            "ProcessPayment", validated);
-
-        var shipped = await context.CallActivityAsync<ShippingResult>(
-            "ShipOrder", new ShipRequest { Order = validated, Payment = payment });
-
-        var notification = await context.CallActivityAsync<bool>(
-            "SendNotification", shipped);
-
-        return new OrderResult
-        {
-            OrderId = order.Id,
-            Status = "Completed",
-            TrackingNumber = shipped.TrackingNumber
-        };
+    if (!userId) {
+      return { status: 400, jsonBody: { error: "userId is required" } };
     }
 
-    [Function("ValidateOrder")]
-    public static async Task<ValidatedOrder> ValidateOrder(
-        [ActivityTrigger] Order order, FunctionContext context)
-    {
-        var logger = context.GetLogger<OrderWorkflow>();
-        logger.LogInformation("Validating order {OrderId}", order.Id);
-
-        // Validation logic...
-        return new ValidatedOrder { /* ... */ };
-    }
-
-    [Function("ProcessPayment")]
-    public static async Task<PaymentResult> ProcessPayment(
-        [ActivityTrigger] ValidatedOrder order, FunctionContext context)
-    {
-        // Payment processing with built-in retry...
-        return new PaymentResult { /* ... */ };
-    }
-
-    [Function("OrderWorkflow_HttpStart")]
-    public static async Task<HttpResponseData> HttpStart(
-        [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req,
-        [DurableClient] DurableTaskClient client,
-        FunctionContext context)
-    {
-        var order = await req.ReadFromJsonAsync<Order>();
-        string instanceId = await client.ScheduleNewOrchestrationInstanceAsync(
-            "OrderOrchestrator", order);
-
-        return client.CreateCheckStatusResponse(req, instanceId);
-    }
-}
-
-### Notes
-
-- State automatically persisted between activities
-- Automatic retry on transient failures
-- Survives process restarts
-- Built-in status endpoint for monitoring
-
-### Durable Functions - Fan-Out/Fan-In
-
-Parallel execution with result aggregation
-
-**When to use**: Processing multiple items in parallel
-
-### Template
-
-// C# Isolated Worker - Fan-Out/Fan-In
-using Microsoft.Azure.Functions.Worker;
-using Microsoft.DurableTask;
-
-public class ParallelProcessing
-{
-    [Function("ProcessImagesOrchestrator")]
-    public static async Task<ProcessingResult> RunOrchestrator(
-        [OrchestrationTrigger] TaskOrchestrationContext context)
-    {
-        var images = context.GetInput<List<string>>();
-
-        // Fan-out: Start all tasks in parallel
-        var tasks = images.Select(image =>
-            context.CallActivityAsync<ImageResult>("ProcessImage", image));
-
-        // Fan-in: Wait for all tasks to complete
-        var results = await Task.WhenAll(tasks);
-
-        // Aggregate results
-        var successful = results.Count(r => r.Success);
-        var failed = results.Count(r => !r.Success);
-
-        return new ProcessingResult
-        {
-            TotalProcessed = results.Length,
-            Successful = successful,
-            Failed = failed,
-            Results = results.ToList()
-        };
-    }
-
-    [Function("ProcessImage")]
-    public static async Task<ImageResult> ProcessImage(
-        [ActivityTrigger] string imageUrl, FunctionContext context)
-    {
-        var logger = context.GetLogger<ParallelProcessing>();
-        logger.LogInformation("Processing image: {Url}", imageUrl);
-
-        try
-        {
-            // Image processing logic...
-            await Task.Delay(1000); // Simulated work
-
-            return new ImageResult
-            {
-                Url = imageUrl,
-                Success = true,
-                ProcessedUrl = $"processed-{imageUrl}"
-            };
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to process {Url}", imageUrl);
-            return new ImageResult { Url = imageUrl, Success = false };
-        }
-    }
-
-    // Python equivalent
-    // @app.orchestration_trigger(context_name="context")
-    // def process_images_orchestrator(context: df.DurableOrchestrationContext):
-    //     images = context.get_input()
-    //
-    //     # Fan-out: Create parallel tasks
-    //     tasks = [context.call_activity("ProcessImage", img) for img in images]
-    //
-    //     # Fan-in: Wait for all
-    //     results = yield context.task_all(tasks)
-    //
-    //     return {"processed": len(results), "results": results}
-}
-
-### Notes
-
-- Parallel execution for independent tasks
-- Results aggregated when all complete
-- Memory efficient - only stores task IDs
-- Up to thousands of parallel activities
-
-### Cold Start Optimization
-
-Minimize cold start latency in production
-
-**When to use**: Need fast response times in production
-
-### Template
-
-// 1. Use Premium Plan with pre-warmed instances
-// host.json
-{
-  "version": "2.0",
-  "extensions": {
-    "durableTask": {
-      "hubName": "MyTaskHub"
-    }
+    const user = { id: userId, name: "Jane Doe", email: "jane@example.com" };
+    return { status: 200, jsonBody: user };
   },
-  "functionTimeout": "00:30:00"
-}
+});
 
-// 2. Add warmup trigger (Premium Plan)
-[Function("Warmup")]
-public static void Warmup(
-    [WarmupTrigger] object warmupContext,
-    FunctionContext context)
-{
-    var logger = context.GetLogger("Warmup");
-    logger.LogInformation("Warmup trigger executed - initializing dependencies");
+app.http("createUser", {
+  methods: ["POST"],
+  authLevel: "function",
+  route: "users",
+  handler: async (request, context) => {
+    const body = await request.json();
+    context.log(`Creating user: ${body.name}`);
 
-    // Pre-initialize expensive resources
-    // Database connections, HttpClients, etc.
-}
+    return { status: 201, jsonBody: { id: "new-id", name: body.name } };
+  },
+});
+```
 
-// 3. Use static/singleton clients with DI
-public class Startup
-{
-    public void ConfigureServices(IServiceCollection services)
-    {
-        // HttpClientFactory prevents socket exhaustion
-        services.AddHttpClient<IMyApiClient, MyApiClient>(client =>
-        {
-            client.BaseAddress = new Uri("https://api.example.com");
-            client.Timeout = TimeSpan.FromSeconds(30);
-        });
+### Blob Trigger -- Python
 
-        // Singleton for expensive initialization
-        services.AddSingleton<IExpensiveService>(sp =>
-        {
-            // Initialize once, reuse across invocations
-            return new ExpensiveService();
-        });
+```python
+@app.blob_trigger(arg_name="blob", path="uploads/{name}",
+                   connection="AzureWebJobsStorage")
+def process_upload(blob: func.InputStream):
+    logging.info(f"Processing blob: {blob.name}, Size: {blob.length} bytes")
+    content = blob.read()
+    # Process file content here
+```
+
+### Timer Trigger -- Python
+
+```python
+@app.timer_trigger(schedule="0 */5 * * * *", arg_name="timer",
+                    run_on_startup=False)
+def cleanup_job(timer: func.TimerRequest):
+    if timer.past_due:
+        logging.warning("Timer is past due")
+    logging.info("Running scheduled cleanup")
+    # Cleanup logic here
+```
+
+### Service Bus Trigger -- Python
+
+```python
+@app.service_bus_queue_trigger(arg_name="msg", queue_name="orders",
+                                connection="ServiceBusConnection")
+@app.cosmos_db_output(arg_name="doc", database_name="mydb",
+                       container_name="processed-orders",
+                       connection="CosmosDBConnection")
+def process_order(msg: func.ServiceBusMessage, doc: func.Out[func.Document]):
+    order = json.loads(msg.get_body().decode("utf-8"))
+    logging.info(f"Processing order: {order['id']}")
+
+    processed = {
+        "id": order["id"],
+        "status": "processed",
+        "items": order["items"],
+        "total": sum(item["price"] for item in order["items"])
     }
-}
-
-// 4. Reduce package size
-// .csproj - exclude unnecessary dependencies
-<PropertyGroup>
-  <PublishTrimmed>true</PublishTrimmed>
-  <TrimMode>partial</TrimMode>
-</PropertyGroup>
-
-// 5. Run from package deployment
-// Azure CLI
-// az functionapp deployment source config-zip \
-//   --resource-group myResourceGroup \
-//   --name myFunctionApp \
-//   --src myapp.zip \
-//   --build-remote true
-
-### Notes
-
-- Cold starts improved ~53% across all regions/languages
-- Premium Plan provides pre-warmed instances
-- Warmup trigger initializes before traffic
-- Package deployment can reduce cold start
-
-### Queue Trigger with Error Handling
-
-Reliable message processing with poison queue
-
-**When to use**: Processing messages from Azure Storage Queue
-
-### Template
-
-// C# Isolated Worker - Queue Trigger
-using Microsoft.Azure.Functions.Worker;
-
-public class QueueProcessor
-{
-    private readonly ILogger<QueueProcessor> _logger;
-    private readonly IMyService _service;
-
-    public QueueProcessor(ILogger<QueueProcessor> logger, IMyService service)
-    {
-        _logger = logger;
-        _service = service;
-    }
-
-    [Function("ProcessQueueMessage")]
-    public async Task Run(
-        [QueueTrigger("myqueue-items", Connection = "AzureWebJobsStorage")]
-        QueueMessage message)
-    {
-        _logger.LogInformation("Processing message: {Id}", message.MessageId);
-
-        try
-        {
-            var payload = JsonSerializer.Deserialize<MyPayload>(message.Body);
-            await _service.ProcessAsync(payload);
-
-            _logger.LogInformation("Message processed successfully: {Id}", message.MessageId);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error processing message: {Id}", message.MessageId);
-
-            // Message will be retried up to maxDequeueCount (default 5)
-            // Then moved to poison queue: myqueue-items-poison
-            throw;
-        }
-    }
-
-    // Optional: Monitor poison queue
-    [Function("ProcessPoisonQueue")]
-    public async Task ProcessPoison(
-        [QueueTrigger("myqueue-items-poison", Connection = "AzureWebJobsStorage")]
-        QueueMessage message)
-    {
-        _logger.LogWarning("Processing poison message: {Id}", message.MessageId);
-
-        // Log to monitoring, alert, or store for manual review
-        await _service.HandlePoisonMessageAsync(message);
-    }
-}
-
-// host.json - Queue configuration
-// {
-//   "version": "2.0",
-//   "extensions": {
-//     "queues": {
-//       "maxPollingInterval": "00:00:02",
-//       "visibilityTimeout": "00:00:30",
-//       "batchSize": 16,
-//       "maxDequeueCount": 5,
-//       "newBatchThreshold": 8
-//     }
-//   }
-// }
-
-### Notes
-
-- Messages retried up to maxDequeueCount times
-- Failed messages moved to poison queue
-- Configure visibilityTimeout for processing time
-- batchSize controls parallel processing
-
-### HTTP Trigger with Long-Running Pattern
-
-Handle work exceeding 230-second HTTP limit
-
-**When to use**: HTTP request triggers long-running work
-
-### Template
-
-// Async HTTP pattern - return immediately, poll for status
-[Function("StartLongRunning")]
-public static async Task<HttpResponseData> StartLongRunning(
-    [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req,
-    [DurableClient] DurableTaskClient client,
-    FunctionContext context)
-{
-    var input = await req.ReadFromJsonAsync<WorkRequest>();
-
-    // Start orchestration (returns immediately)
-    string instanceId = await client.ScheduleNewOrchestrationInstanceAsync(
-        "LongRunningOrchestrator", input);
-
-    // Return status URLs for polling
-    return client.CreateCheckStatusResponse(req, instanceId);
-}
-
-// Response includes:
-// {
-//   "id": "abc123",
-//   "statusQueryGetUri": "https://.../instances/abc123",
-//   "sendEventPostUri": "https://.../instances/abc123/raiseEvent/{eventName}",
-//   "terminatePostUri": "https://.../instances/abc123/terminate"
-// }
-
-// Alternative: Queue-based pattern without Durable Functions
-[Function("StartWork")]
-[QueueOutput("work-queue")]
-public static async Task<WorkItem> StartWork(
-    [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req,
-    FunctionContext context)
-{
-    var input = await req.ReadFromJsonAsync<WorkRequest>();
-    var workId = Guid.NewGuid().ToString();
-
-    // Queue the work, return immediately
-    var workItem = new WorkItem
-    {
-        Id = workId,
-        Request = input
-    };
-
-    // Return work ID for status checking
-    var response = req.CreateResponse(HttpStatusCode.Accepted);
-    await response.WriteAsJsonAsync(new
-    {
-        workId = workId,
-        statusUrl = $"/api/status/{workId}"
-    });
-
-    return workItem;
-}
-
-[Function("ProcessWork")]
-public static async Task ProcessWork(
-    [QueueTrigger("work-queue")] WorkItem work,
-    FunctionContext context)
-{
-    // Long-running processing here
-    // Update status in storage for polling
-}
-
-### Notes
-
-- HTTP timeout is 230 seconds regardless of plan
-- Use Durable Functions for async patterns
-- Return immediately with status endpoint
-- Client polls for completion
-
-## Sharp Edges
-
-### HTTP Timeout is 230 Seconds Regardless of Plan
-
-Severity: HIGH
-
-Situation: HTTP-triggered functions with long processing time
-
-Symptoms:
-504 Gateway Timeout after ~4 minutes.
-Request terminates before function completes.
-Client receives timeout even though function continues.
-host.json timeout setting has no effect for HTTP.
-
-Why this breaks:
-The Azure Load Balancer has a hard-coded 230-second idle timeout for HTTP
-requests. This applies regardless of your function app timeout setting.
-
-Even if you set functionTimeout to 30 minutes in host.json, HTTP triggers
-will timeout after 230 seconds from the client's perspective.
-
-The function may continue running after timeout, but the client won't
-receive the response.
-
-Recommended fix:
-
-## Use async pattern with Durable Functions
-
-```csharp
-[Function("StartLongProcess")]
-public static async Task<HttpResponseData> Start(
-    [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req,
-    [DurableClient] DurableTaskClient client)
-{
-    var input = await req.ReadFromJsonAsync<WorkRequest>();
-
-    // Start orchestration, returns immediately
-    string instanceId = await client.ScheduleNewOrchestrationInstanceAsync(
-        "LongRunningOrchestrator", input);
-
-    // Returns status URLs for polling
-    return client.CreateCheckStatusResponse(req, instanceId);
-}
-
-// Client polls statusQueryGetUri until complete
+    doc.set(func.Document.from_dict(processed))
 ```
 
-## Use queue-based async pattern
+### Cosmos DB Change Feed Trigger -- Python
 
-```csharp
-[Function("StartWork")]
-public static async Task<HttpResponseData> StartWork(
-    [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req,
-    [QueueOutput("work-queue")] out WorkItem workItem)
-{
-    var workId = Guid.NewGuid().ToString();
-
-    workItem = new WorkItem { Id = workId, /* ... */ };
-
-    var response = req.CreateResponse(HttpStatusCode.Accepted);
-    await response.WriteAsJsonAsync(new {
-        id = workId,
-        statusUrl = $"/api/status/{workId}"
-    });
-    return response;
-}
+```python
+@app.cosmos_db_trigger_v3(arg_name="documents", database_name="mydb",
+                           container_name="orders",
+                           connection="CosmosDBConnection",
+                           lease_container_name="leases",
+                           create_lease_container_if_not_exists=True)
+def on_order_change(documents: func.DocumentList):
+    for doc in documents:
+        logging.info(f"Document changed: {doc['id']}")
 ```
 
-## Use webhook callback pattern
-
-```csharp
-// Client provides callback URL
-// Function queues work, returns 202 Accepted
-// When done, POST result to callback URL
-```
-
-### Socket Exhaustion from HttpClient Instantiation
-
-Severity: HIGH
-
-Situation: Creating HttpClient instances inside function code
-
-Symptoms:
-SocketException: "Unable to connect to remote server"
-"An attempt was made to access a socket in a way forbidden"
-Sporadic connection failures under load.
-Works locally but fails in production.
-
-Why this breaks:
-Creating a new HttpClient for each request creates a new socket connection.
-Sockets linger in TIME_WAIT state for 240 seconds after closing.
-
-In a serverless environment with high throughput, you quickly exhaust
-available sockets. This affects all network clients, not just HttpClient.
-
-Azure Functions shares network resources among multiple customers,
-making this even more critical.
-
-Recommended fix:
-
-## Use IHttpClientFactory (Recommended)
-
-```csharp
-// Program.cs
-var host = new HostBuilder()
-    .ConfigureFunctionsWorkerDefaults()
-    .ConfigureServices(services =>
-    {
-        services.AddHttpClient<IMyApiClient, MyApiClient>(client =>
-        {
-            client.BaseAddress = new Uri("https://api.example.com");
-            client.Timeout = TimeSpan.FromSeconds(30);
-        });
-    })
-    .Build();
-
-// MyApiClient.cs
-public class MyApiClient : IMyApiClient
-{
-    private readonly HttpClient _client;
-
-    public MyApiClient(HttpClient client)
-    {
-        _client = client;  // Injected, managed by factory
-    }
-
-    public async Task<string> GetDataAsync()
-    {
-        return await _client.GetStringAsync("/data");
-    }
-}
-```
-
-## Use static client (Alternative)
-
-```csharp
-public static class MyFunction
-{
-    // Static HttpClient, reused across invocations
-    private static readonly HttpClient _httpClient = new HttpClient
-    {
-        Timeout = TimeSpan.FromSeconds(30)
-    };
-
-    [Function("MyFunction")]
-    public static async Task Run(...)
-    {
-        var result = await _httpClient.GetAsync("...");
-    }
-}
-```
-
-## Same pattern for Azure SDK clients
-
-```csharp
-// Also applies to:
-// - BlobServiceClient
-// - CosmosClient
-// - ServiceBusClient
-// Use DI or static instances
-```
-
-### Blocking Async Calls Cause Thread Starvation
-
-Severity: HIGH
-
-Situation: Using .Result, .Wait(), or Thread.Sleep in async code
-
-Symptoms:
-Deadlocks under load.
-Requests hang indefinitely.
-"A task was canceled" exceptions.
-Works with low concurrency, fails with high.
-
-Why this breaks:
-Azure Functions thread pool is limited. Blocking calls (.Result, .Wait())
-hold a thread hostage while waiting, preventing other work.
-
-Thread.Sleep blocks a thread that could be handling other requests.
-
-With multiple concurrent executions, you quickly run out of threads,
-causing deadlocks and timeouts.
-
-Recommended fix:
-
-## Always use async/await
-
-```csharp
-// BAD - blocks thread
-var result = httpClient.GetAsync(url).Result;
-someTask.Wait();
-Thread.Sleep(5000);
-
-// GOOD - yields thread
-var result = await httpClient.GetAsync(url);
-await someTask;
-await Task.Delay(5000);
-```
-
-## Fix synchronous method calls
-
-```csharp
-// BAD - sync over async
-public void ProcessData()
-{
-    var data = GetDataAsync().Result;  // Blocks!
-}
-
-// GOOD - async all the way
-public async Task ProcessDataAsync()
-{
-    var data = await GetDataAsync();
-}
-```
-
-## Configure async in console/startup
-
-```csharp
-// If you must call async from sync context
-public static void Main(string[] args)
-{
-    // Use GetAwaiter().GetResult() at entry point only
-    MainAsync(args).GetAwaiter().GetResult();
-}
-
-private static async Task MainAsync(string[] args)
-{
-    // Async code here
-}
-```
-
-### Consumption Plan 10-Minute Timeout Limit
-
-Severity: MEDIUM
-
-Situation: Running long processes on Consumption plan
-
-Symptoms:
-Function terminates after 10 minutes.
-"Function timed out" in logs.
-Incomplete processing with no error caught.
-Works in development (with longer timeout) but fails in production.
-
-Why this breaks:
-Consumption plan has a hard limit of 10 minutes execution time.
-Default is 5 minutes if not configured.
-
-This cannot be increased beyond 10 minutes on Consumption plan.
-Long-running work requires Premium plan or different architecture.
-
-Recommended fix:
-
-## Configure maximum timeout (Consumption)
-
-```json
-// host.json
-{
-  "version": "2.0",
-  "functionTimeout": "00:10:00"  // Max for Consumption
-}
-```
-
-## Upgrade to Premium plan for longer timeouts
-
-```json
-// Premium plan - 30 min default, unbounded available
-{
-  "version": "2.0",
-  "functionTimeout": "00:30:00"  // Or remove for unbounded
-}
-```
-
-## Use Durable Functions for long workflows
-
-```csharp
-[Function("LongWorkflowOrchestrator")]
-public static async Task<string> RunOrchestrator(
-    [OrchestrationTrigger] TaskOrchestrationContext context)
-{
-    // Each activity has its own timeout
-    // Workflow can run for days
-    await context.CallActivityAsync("Step1", input);
-    await context.CallActivityAsync("Step2", input);
-    await context.CallActivityAsync("Step3", input);
-    return "Complete";
-}
-```
-
-## Break work into smaller chunks
-
-```csharp
-// Queue-based chunking
-[Function("ProcessChunk")]
-[QueueOutput("work-queue")]
-public static IEnumerable<WorkChunk> ProcessChunk(
-    [QueueTrigger("work-queue")] WorkChunk chunk)
-{
-    var results = Process(chunk);
-
-    // Queue next chunks if more work
-    if (chunk.HasMore)
-    {
-        yield return chunk.Next();
-    }
-}
-```
-
-### .NET In-Process Model Deprecated November 2026
-
-Severity: HIGH
-
-Situation: Creating new .NET functions or maintaining existing
-
-Symptoms:
-Using in-process model in new projects.
-Dependency conflicts with host runtime.
-Cannot use latest .NET versions.
-Future migration burden.
-
-Why this breaks:
-The in-process model runs your code in the same process as the
-Azure Functions host. This causes:
-- Assembly version conflicts
-- Limited to LTS .NET versions
-- No access to latest .NET features
-- Tighter coupling with host runtime
-
-Support ends November 10, 2026. After this date, in-process apps
-may stop working or receive no security updates.
-
-Recommended fix:
-
-## Use isolated worker for new projects
+## Local Development
 
 ```bash
-# Create new isolated worker project
-func init MyFunctionApp --worker-runtime dotnet-isolated
+# Initialize a new Python function project
+func init MyFunctionProject --python
+cd MyFunctionProject
 
-# Or with .NET 8
-dotnet new func --name MyFunctionApp --framework net8.0
+# Create a new function from template
+func new --name HttpExample --template "HTTP trigger" --authlevel function
+
+# Run locally
+func start
+
+# Run locally with specific port
+func start --port 7072
+
+# Test locally
+curl http://localhost:7071/api/HttpExample?name=World
 ```
 
-## Migrate existing in-process to isolated
-
-```csharp
-// OLD - In-process (FunctionName attribute)
-public class InProcessFunction
-{
-    [FunctionName("MyFunction")]
-    public async Task<IActionResult> Run(
-        [HttpTrigger] HttpRequest req,
-        ILogger log)
-    {
-        log.LogInformation("Processing");
-        return new OkResult();
-    }
-}
-
-// NEW - Isolated worker (Function attribute)
-public class IsolatedFunction
-{
-    private readonly ILogger<IsolatedFunction> _logger;
-
-    public IsolatedFunction(ILogger<IsolatedFunction> logger)
-    {
-        _logger = logger;
-    }
-
-    [Function("MyFunction")]
-    public async Task<HttpResponseData> Run(
-        [HttpTrigger(AuthorizationLevel.Function, "get")]
-        HttpRequestData req)
-    {
-        _logger.LogInformation("Processing");
-        return req.CreateResponse(HttpStatusCode.OK);
-    }
-}
-```
-
-## Key migration changes
-- FunctionName → Function attribute
-- HttpRequest → HttpRequestData
-- IActionResult → HttpResponseData
-- ILogger injection → constructor injection
-- Add Program.cs with HostBuilder
-
-### ILogger Not Outputting to Console or AppInsights
-
-Severity: MEDIUM
-
-Situation: Using dependency-injected ILogger in isolated worker
-
-Symptoms:
-Logs not appearing in local console.
-Logs not appearing in Application Insights.
-Logs work with context.GetLogger() but not injected ILogger.
-Must pass logger through all method calls.
-
-Why this breaks:
-In isolated worker model, the dependency-injected ILogger may not
-be properly connected to the Azure Functions logging pipeline.
-
-Local development especially affected - logs may go nowhere.
-Application Insights requires explicit configuration.
-
-The ILogger from FunctionContext works differently than
-the injected ILogger<T>.
-
-Recommended fix:
-
-## Configure Application Insights properly
-
-```csharp
-// Program.cs
-var host = new HostBuilder()
-    .ConfigureFunctionsWorkerDefaults()
-    .ConfigureServices(services =>
-    {
-        // Add App Insights telemetry
-        services.AddApplicationInsightsTelemetryWorkerService();
-        services.ConfigureFunctionsApplicationInsights();
-    })
-    .Build();
-```
-
-## Configure logging levels
-
-```json
-// host.json
-{
-  "version": "2.0",
-  "logging": {
-    "applicationInsights": {
-      "samplingSettings": {
-        "isEnabled": true,
-        "excludedTypes": "Request"
-      }
-    },
-    "logLevel": {
-      "default": "Information",
-      "Host.Results": "Error",
-      "Function": "Information",
-      "Host.Aggregator": "Trace"
-    }
-  }
-}
-```
-
-## Use context.GetLogger for reliability
-
-```csharp
-[Function("MyFunction")]
-public async Task Run(
-    [HttpTrigger] HttpRequestData req,
-    FunctionContext context)
-{
-    // This logger always works
-    var logger = context.GetLogger<MyFunction>();
-    logger.LogInformation("Processing request");
-}
-```
-
-## Local development - check local.settings.json
-
-```json
-{
-  "IsEncrypted": false,
-  "Values": {
-    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
-    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "APPLICATIONINSIGHTS_CONNECTION_STRING": "InstrumentationKey=..."
-  }
-}
-```
-
-### Missing Extension Packages Cause Silent Failures
-
-Severity: MEDIUM
-
-Situation: Using triggers/bindings without installing extensions
-
-Symptoms:
-Function not triggering on events.
-"No job functions found" warning.
-Bindings not working despite correct configuration.
-Works after adding extension package.
-
-Why this breaks:
-Azure Functions v2+ uses extension bundles for triggers and bindings.
-If extensions aren't properly configured or packages aren't installed,
-the function host can't recognize the bindings.
-
-In isolated worker, you need explicit NuGet packages.
-In in-process, you need Microsoft.Azure.WebJobs.Extensions.*.
-
-Recommended fix:
-
-## Check extension bundle (most common)
-
-```json
-// host.json - Extension bundles handle most cases
-{
-  "version": "2.0",
-  "extensionBundle": {
-    "id": "Microsoft.Azure.Functions.ExtensionBundle",
-    "version": "[4.*, 5.0.0)"
-  }
-}
-```
-
-## Install explicit packages for isolated worker
-
-```xml
-<!-- .csproj - Isolated worker packages -->
-<PackageReference Include="Microsoft.Azure.Functions.Worker" Version="1.20.0" />
-<PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="1.16.0" />
-
-<!-- Storage triggers/bindings -->
-<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Storage" Version="6.2.0" />
-
-<!-- Service Bus -->
-<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.ServiceBus" Version="5.14.0" />
-
-<!-- Cosmos DB -->
-<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.CosmosDB" Version="4.6.0" />
-
-<!-- Durable Functions -->
-<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.DurableTask" Version="1.1.0" />
-```
-
-## Verify function registration
+## Deployment
 
 ```bash
-# Check registered functions
-func host start --verbose
+# Deploy using Core Tools
+func azure functionapp publish myapp-func
 
-# Look for:
-# "Found the following functions:"
-# If empty, check extensions and attributes
+# Deploy with build step for Python
+func azure functionapp publish myapp-func --build remote
+
+# Deploy using ZIP package
+zip -r function.zip . -x ".git/*" ".venv/*" "__pycache__/*" "local.settings.json" ".env" ".env.*"
+# Inspect the complete archive allowlist before upload; exclusion patterns alone
+# cannot establish that keys, private files or old archives are absent.
+az functionapp deployment source config-zip \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --src function.zip
+
+# Deploy via CI/CD with GitHub Actions
+az functionapp deployment github-actions add \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --repo "myorg/myrepo" \
+  --branch main \
+  --runtime python \
+  --login-with-github
 ```
 
-### Premium Plan Still Has Cold Start on New Instances
-
-Severity: MEDIUM
-
-Situation: Using Premium plan expecting zero cold start
-
-Symptoms:
-Still experiencing cold starts despite Premium plan.
-First request to new instance is slow.
-Latency spikes during scale-out events.
-Pre-warmed instances not being used.
-
-Why this breaks:
-Premium plan provides pre-warmed instances, but:
-- Only one pre-warmed instance by default
-- Rapid scale-out still creates cold instances
-- Pre-warmed instances still run YOUR code initialization
-- Warmup trigger runs, but your code may still be slow
-
-Pre-warmed means the runtime is ready, not your application.
-
-Recommended fix:
-
-## Add warmup trigger to initialize your code
-
-```csharp
-[Function("Warmup")]
-public void Warmup(
-    [WarmupTrigger] object warmupContext,
-    FunctionContext context)
-{
-    var logger = context.GetLogger("Warmup");
-    logger.LogInformation("Warmup trigger fired");
-
-    // Initialize expensive resources
-    _cosmosClient.GetContainer("db", "container");
-    _httpClient.GetAsync("https://api.example.com/health").Wait();
-}
-```
-
-## Configure pre-warmed instance count
+## Deployment Slots
 
 ```bash
-# Increase pre-warmed instances (costs more)
+# Create a staging slot
+az functionapp deployment slot create \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --slot staging
+
+# Deploy to staging slot
+func azure functionapp publish myapp-func --slot staging
+
+# Test staging slot
+curl https://myapp-func-staging.azurewebsites.net/api/health
+
+# Swap staging to production
+az functionapp deployment slot swap \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --slot staging \
+  --target-slot production
+
+# Roll back by swapping again
+az functionapp deployment slot swap \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --slot staging \
+  --target-slot production
+```
+
+## Application Settings and Security
+
+```bash
+# Set application settings
+az functionapp config appsettings set \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --settings \
+    ServiceBusConnection="Endpoint=sb://..." \
+    CosmosDBConnection="AccountEndpoint=https://..." \
+    CUSTOM_SETTING="my-value"
+
+# Set settings as slot-specific
+az functionapp config appsettings set \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --slot-settings \
+    ENVIRONMENT="staging"
+
+# Enable managed identity
+az functionapp identity assign \
+  --resource-group functions-rg \
+  --name myapp-func
+
+# Configure CORS
+az functionapp cors add \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --allowed-origins "https://myapp.example.com"
+
+# Set minimum TLS version
 az functionapp config set \
-  --name <app-name> \
-  --resource-group <rg> \
-  --prewarmed-instance-count 3
+  --resource-group functions-rg \
+  --name myapp-func \
+  --min-tls-version 1.2
+
+# Enable Application Insights
+az functionapp config appsettings set \
+  --resource-group functions-rg \
+  --name myapp-func \
+  --settings APPINSIGHTS_INSTRUMENTATIONKEY="your-key"
 ```
 
-## Optimize application initialization
+## Terraform Configuration
 
-```csharp
-// Lazy initialize heavy resources
-private static readonly Lazy<ExpensiveClient> _client =
-    new Lazy<ExpensiveClient>(() => new ExpensiveClient());
+```hcl
+resource "azurerm_service_plan" "functions" {
+  name                = "myapp-func-plan"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  os_type             = "Linux"
+  sku_name            = "Y1"  # Consumption plan
+}
 
-// Connection pooling
-services.AddDbContext<MyDbContext>(options =>
-    options.UseSqlServer(connectionString, sql =>
-        sql.MinPoolSize(5)));
+resource "azurerm_linux_function_app" "main" {
+  name                       = "myapp-func"
+  location                   = azurerm_resource_group.main.location
+  resource_group_name        = azurerm_resource_group.main.name
+  service_plan_id            = azurerm_service_plan.functions.id
+  storage_account_name       = azurerm_storage_account.func.name
+  storage_account_access_key = azurerm_storage_account.func.primary_access_key
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  site_config {
+    application_stack {
+      python_version = "3.11"
+    }
+    cors {
+      allowed_origins = ["https://myapp.example.com"]
+    }
+  }
+
+  app_settings = {
+    FUNCTIONS_WORKER_RUNTIME       = "python"
+    WEBSITE_RUN_FROM_PACKAGE       = "1"
+    APPINSIGHTS_INSTRUMENTATIONKEY = azurerm_application_insights.main.instrumentation_key
+  }
+
+  tags = var.tags
+}
 ```
 
-## Use always-ready instances (most expensive)
+## Troubleshooting
 
-```bash
-# Instances always running, no cold start
-az functionapp config set \
-  --name <app-name> \
-  --resource-group <rg> \
-  --minimum-elastic-instance-count 2
-```
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| Cold start latency > 10s | Consumption plan cold start | Measure startup/dependency latency and plan options; run-from-package does not guarantee no cold starts |
+| Function not triggering | Connection string misconfigured | Check `az functionapp config appsettings list` for correct binding values |
+| `ModuleNotFoundError` in Python | Dependencies not installed during deploy | Use `--build remote` flag or include `requirements.txt` in package |
+| HTTP 401 Unauthorized | Auth level mismatch or missing function key | Verify auth level in code matches expectations; pass `x-functions-key` header |
+| Blob trigger not firing | Storage account connection wrong | Verify `AzureWebJobsStorage` points to the correct account |
+| Timer trigger runs twice | Multiple instances on Premium plan | Inspect host IDs, timer storage leases, retries and duplicate registrations; use idempotent business logic. Reducing scale is not a correctness guarantee |
+| Deployment slot swap fails | Slot settings not configured | Ensure slot-specific settings are marked with `--slot-settings` |
+| Out of memory errors | Large payloads or memory leaks | Stream data instead of loading entirely; increase plan tier |
 
-## Validation Checks
+## Related Skills
 
-### Hardcoded Connection String
-
-Severity: ERROR
-
-Connection strings must never be hardcoded
-
-Message: Hardcoded connection string. Use Key Vault or App Settings.
-
-### Hardcoded API Key in Code
-
-Severity: ERROR
-
-API keys should use Key Vault or App Settings
-
-Message: Hardcoded API key. Use Key Vault or environment variables.
-
-### Anonymous Authorization Level in Production
-
-Severity: WARNING
-
-Anonymous endpoints should be protected by other means
-
-Message: Anonymous authorization. Ensure protected by API Management or other auth.
-
-### Blocking .Result Call
-
-Severity: ERROR
-
-Using .Result blocks threads and causes deadlocks
-
-Message: Blocking .Result call. Use await instead.
-
-### Blocking .Wait() Call
-
-Severity: ERROR
-
-Using .Wait() blocks threads
-
-Message: Blocking .Wait() call. Use await instead.
-
-### Thread.Sleep Usage
-
-Severity: ERROR
-
-Thread.Sleep blocks threads
-
-Message: Thread.Sleep blocks threads. Use await Task.Delay() instead.
-
-### New HttpClient Instance
-
-Severity: WARNING
-
-Creating HttpClient per request causes socket exhaustion
-
-Message: New HttpClient per request. Use IHttpClientFactory or static client.
-
-### HttpClient in Using Statement
-
-Severity: WARNING
-
-Disposing HttpClient causes socket exhaustion
-
-Message: HttpClient in using statement. Use IHttpClientFactory for proper lifecycle.
-
-### In-Process FunctionName Attribute
-
-Severity: INFO
-
-In-process model deprecated November 2026
-
-Message: In-process FunctionName attribute. Consider migrating to isolated worker.
-
-### Missing Function Attribute
-
-Severity: WARNING
-
-Isolated worker requires [Function] attribute
-
-Message: HttpTrigger without [Function] attribute (isolated worker requires it).
-
-## Collaboration
-
-### Delegation Triggers
-
-- user needs AWS serverless -> aws-serverless (Lambda, API Gateway, SAM)
-- user needs GCP serverless -> gcp-cloud-run (Cloud Run, Cloud Functions)
-- user needs container-based deployment -> gcp-cloud-run (Azure Container Apps or Cloud Run)
-- user needs database design -> postgres-wizard (Azure SQL, Cosmos DB data modeling)
-- user needs authentication -> auth-specialist (Azure AD, Easy Auth, managed identity)
-- user needs complex orchestration -> workflow-automation (Logic Apps, Power Automate)
-
-## When to Use
-- User mentions or implies: azure function
-- User mentions or implies: azure functions
-- User mentions or implies: durable functions
-- User mentions or implies: azure serverless
-- User mentions or implies: function app
+- `azure-networking` -- VNet integration for Premium plan functions accessing private resources.
+- `azure-sql` -- Database connections from function bindings.
+- `terraform-azure` -- Infrastructure as Code for function app provisioning.
+- `arm-templates` -- Bicep-based function app deployment.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+- Infrastructure commands can disrupt services: confirm target host/scope and have backups/snapshots before mutating state.
+- Docs-only import: upstream scripts and templates not bundled.
+

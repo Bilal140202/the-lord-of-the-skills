@@ -1,7 +1,7 @@
 ---
 name: receiving-code-review
 description: "Code review requires technical evaluation, not emotional performance."
-risk: unknown
+risk: critical
 source: community
 date_added: "2026-02-27"
 ---
@@ -216,7 +216,7 @@ Verify. Question. Then implement.
 No performative agreement. Technical rigor always.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when evaluating incoming review comments against the code before accepting or disputing a change.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
