@@ -1,11 +1,12 @@
 ---
-name: pinecone
+name: rag-pinecone
 description: Managed vector database for production AI applications. Fully managed, auto-scaling, with hybrid search (dense + sparse), metadata filtering, and namespaces. Low latency (<100ms p95). Use for production RAG, recommendation systems, or semantic search at scale. Best for serverless, managed infrastructure.
-version: 1.0.0
-author: Orchestra Research
 license: MIT
-tags: [RAG, Pinecone, Vector Database, Managed Service, Serverless, Hybrid Search, Production, Auto-Scaling, Low Latency, Recommendations]
-dependencies: [pinecone-client]
+metadata:
+  version: 1.0.0
+  author: Orchestra Research
+  tags: [RAG, Pinecone, Vector Database, Managed Service, Serverless, Hybrid Search, Production, Auto-Scaling, Low Latency, Recommendations]
+  dependencies: [pinecone-client]
 ---
 
 # Pinecone - Managed Vector Database
@@ -339,9 +340,9 @@ index.delete(delete_all=True)
 ## Pricing (as of 2025)
 
 **Serverless**:
-- $0.096 per million read units
-- $0.06 per million write units
-- $0.06 per GB storage/month
+- USD 0.096 per million read units
+- USD 0.06 per million write units
+- USD 0.06 per GB storage/month
 
 **Free tier**:
 - 1 serverless index

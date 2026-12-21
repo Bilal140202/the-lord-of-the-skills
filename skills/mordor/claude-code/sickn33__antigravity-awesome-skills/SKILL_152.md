@@ -5,7 +5,24 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/pentest-commands/SKILL.md)."
 ---
+
+> **⚠️ AUTHORIZED USE ONLY**
+> This skill is for educational purposes or authorized security assessments only.
+> You must have explicit, written permission from the system owner before using this tool.
+> Misuse of this tool is illegal and strictly prohibited.
+
+> **Mandatory confirmation gate**
+> Before running any command that probes, exploits, changes, persists on, extracts data from, or attempts credential access against a target:
+> 1. Ask the user to state the exact target URL, IP, account, or resource.
+> 2. Ask the user to confirm written authorization and the permitted scope.
+> 3. Show the exact command(s) and explain their expected effect.
+> 4. Wait for explicit confirmation in the current conversation.
+>
+> Without that confirmation, remain read-only and provide defensive guidance only. Prefer a sandbox, disposable VM, or controlled lab.
 
 > AUTHORIZED USE ONLY: Use this skill only for authorized security assessments, defensive validation, or controlled educational environments.
 
@@ -51,7 +68,7 @@ nmap -sn 192.168.1.0/24
 **Port Scanning:**
 
 ```bash
-# TCP SYN scan (stealth)
+# TCP SYN scan (detectable; not a guarantee of stealth)
 nmap -sS 192.168.1.1
 
 # Full TCP connect scan
@@ -399,7 +416,7 @@ nmap -sV -sC -A -p- 192.168.1.1
 nmap -sV -T4 192.168.1.1
 ```
 
-### Password Hash Types
+### Hashcat Numeric Modes (not John format names)
 
 | Mode | Type |
 |------|------|
@@ -409,6 +426,10 @@ nmap -sV -T4 192.168.1.1
 | 1800 | sha512crypt |
 | 3200 | bcrypt |
 | 13100 | Kerberoast |
+
+## Assessment limits
+
+Select individual NSE scripts after reviewing their effects; the vuln category can include intrusive checks. Database dumping, OS shells, credential attempts and wireless deauthentication require their own approved scope and stop conditions. Avoid collecting real user records when a minimal synthetic proof suffices. Bound attempts and traffic, protect credential/capture files, and define cleanup before generating payloads. A missing scan finding is not proof that a target is secure.
 
 ## Constraints
 
@@ -435,7 +456,7 @@ nikto -h http://target && sqlmap -u "http://target/page?id=1" --dbs
 
 | Issue | Solution |
 |-------|----------|
-| Scan too slow | Increase timing (-T4, -T5) |
+| Scan too slow | Check the approved rate and test window; increase timing only within those limits |
 | Ports filtered | Try different scan types |
 | Exploit fails | Check target version compatibility |
 | Passwords not cracking | Try larger wordlists, rules |

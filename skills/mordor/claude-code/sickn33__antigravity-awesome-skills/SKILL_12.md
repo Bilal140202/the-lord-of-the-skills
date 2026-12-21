@@ -5,18 +5,22 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/ssh-penetration-testing/SKILL.md)."
 ---
-
-> AUTHORIZED USE ONLY: Use this skill only for authorized security assessments, defensive validation, or controlled educational environments.
-
+> **⚠️ AUTHORIZED USE ONLY**
+> This skill is for educational purposes or authorized security assessments only.
+> You must have explicit, written permission from the system owner before using this tool.
+> Misuse of this tool is illegal and strictly prohibited.
+> **Mandatory confirmation gate**
+> Before any command that probes, exploits, changes, persists on, extracts data from, or attempts credential access against a target, ask for the exact target URL, IP, account, or resource and confirmation of written authorization and permitted scope.
+> Show the exact command(s), explain their expected effect, and wait for explicit confirmation in the current conversation.
+> Without that confirmation, remain read-only and provide defensive guidance only. Prefer a sandbox, disposable VM, or controlled lab.
 # SSH Penetration Testing
-
 ## Purpose
-
 Conduct comprehensive SSH security assessments including enumeration, credential attacks, vulnerability exploitation, tunneling techniques, and post-exploitation activities. This skill covers the complete methodology for testing SSH service security.
-
 ## Prerequisites
-
 ### Required Tools
 - Nmap with SSH scripts
 - Hydra or Medusa for brute-forcing
@@ -31,7 +35,6 @@ Conduct comprehensive SSH security assessments including enumeration, credential
 - Linux command-line proficiency
 
 ## Outputs and Deliverables
-
 1. **SSH Enumeration Report** - Versions, algorithms, configurations
 2. **Credential Assessment** - Weak passwords, default credentials
 3. **Vulnerability Assessment** - Known CVEs, misconfigurations
@@ -40,7 +43,6 @@ Conduct comprehensive SSH security assessments including enumeration, credential
 ## Core Workflow
 
 ### Phase 1: SSH Service Discovery
-
 Identify SSH services on target networks:
 
 ```bash
@@ -106,6 +108,8 @@ Key configuration weaknesses to identify:
 - Deprecated protocol versions
 
 ### Phase 4: Credential Attacks
+
+Use only approved synthetic/test accounts, a bounded attempt/rate/time budget and explicit lockout/stop conditions. Recovered private keys, password cracking, persistence and pivoting each need separate scope. Do not print credentials or read unrelated users' histories. Host identity must be verified out of band; never disable host-key validation to make a test connect.
 
 #### Brute-Force with Hydra
 
@@ -340,14 +344,15 @@ import sys
 def ssh_connect(host, username, password):
     """Attempt SSH connection with credentials"""
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.load_system_host_keys()
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
     
     try:
         client.connect(host, username=username, password=password, timeout=5)
-        print(f"[+] Success: {username}:{password}")
+        print("[+] Authentication succeeded for authorized test account")
         return client
     except paramiko.AuthenticationException:
-        print(f"[-] Failed: {username}:{password}")
+        print("[-] Authentication failed (credential redacted)")
         return None
     except Exception as e:
         print(f"[!] Error: {e}")
@@ -434,7 +439,7 @@ sessions -i 1
 |---------|---------|
 | `nc <host> 22` | Banner grabbing |
 | `ssh-audit <host>` | Configuration audit |
-| `nmap --script ssh*` | SSH NSE scripts |
+| Select reviewed individual NSE scripts | Do not run a wildcard including unreviewed intrusive scripts |
 | `searchsploit openssh` | Find exploits |
 
 ### Brute-Force Options
@@ -478,7 +483,7 @@ sessions -i 1
 
 ### Evasion Techniques
 - Use slow brute-force: `-t 1 -w 5`
-- Distribute attacks across IPs
+- Do not distribute attempts to evade lockouts/rate limits; respect the agreed test budget
 - Use timing-based enumeration carefully
 - Respect lockout thresholds
 
