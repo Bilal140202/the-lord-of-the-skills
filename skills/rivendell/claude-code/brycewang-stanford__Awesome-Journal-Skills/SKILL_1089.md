@@ -14,11 +14,11 @@ description: Use when applying Journal of Monetary Economics (JME) house style �
 
 ## Implementing JME style (verified specifics)
 
-- **Abstract**: **no more than 100 words**, and it **must not start with "This paper" or "We."** Open with the finding or the question instead.
+- **Abstract**: **no more than 100 words**, and it **must not start with "This paper" or "We."** Open with the finding or the question instead. (Source status, 2026-11-24: this is the JME style checklist, whose jmeonline.org host is now offline; the current Elsevier Guide for Authors caps abstracts at 250 words. Writing to 100 satisfies both.)
 - **References**: **author-date** style ("Smith (1992) reported that..."; "(e.g., Smith et al., 1969)"). **Journal titles are spelled out in full — never abbreviated.** The **reference list appears after appendices but before tables and figures.**
 - **Formatting**: manuscripts **double-spaced, 12-point type, 1-inch margins**, with **line numbers** on both submissions and final manuscripts.
 - **Notes**: use **footnotes**, numbered consecutively with **superscript Arabic numerals — not endnotes.**
-- **Keywords / classification**: up to **five keywords** and **at least one JEL (Journal of Economic Literature) classification code** are required.
+- **Keywords / classification**: up to **five keywords** and **at least one JEL (Journal of Economic Literature) classification code** are required by the JME style checklist (the Elsevier Guide allows 1-7 keywords; five or fewer satisfies both).
 - **Tables and figures**: numbered consecutively with Arabic numerals.
 - **Length**: accepted papers must not exceed **40 pages** of text/references/footnotes, with no more than **10 tables and figures** combined (online supplements exempt) — write to that target.
 - **AI declaration**: include a declaration of any use of generative AI in manuscript preparation, per Elsevier policy.
@@ -26,6 +26,13 @@ description: Use when applying Journal of Monetary Economics (JME) house style �
 ## Writing for a macro audience
 
 JME readers are macroeconomists and central bankers. The intro should state the **question, the identified shock or mechanism, the headline result, and the policy lesson** quickly. Define the shock units (e.g., a 100-bp policy surprise) early. Keep the prose disciplined: the 40-page cap rewards a tight argument, with derivations and extra robustness in the online supplement.
+
+## Before/after micro-rewrites in the JME register
+
+- **Abstract opener.** Before: *"We show that monetary policy shocks have heterogeneous effects across firms."* After: *"Contractionary monetary policy surprises depress investment roughly twice as strongly at financially constrained firms, dampening aggregate transmission when credit spreads are wide."* The rewrite leads with the finding (legal under the no-"We" rule), quantifies it, and lands the aggregate policy margin inside one sentence.
+- **Method-inventory sentence.** Before: *"We estimate a VAR and also run local projections as a robustness check."* After: *"High-frequency policy surprises identify the shock; the VAR and local projections deliver the same peak impulse response, so the mechanism — not the estimator — carries the result."* Referees read the second version as an identification claim, not a to-do list.
+- **DSGE contribution sentence.** Before: *"Our model extends the standard framework with financial frictions."* After: *"Adding an intermediary balance-sheet constraint lets the model match the observed spread response to a 100-bp surprise and reverses the welfare ranking of the two policy rules."* Name the friction, the matched moment, and the counterfactual it overturns.
+- **Hedge pruning.** Delete "it could be argued that," "somewhat," and "interestingly"; each costs words against the 40-page cap without adding an estimate, a moment, or a mechanism.
 
 ## Checklist
 

@@ -1,6 +1,6 @@
 ---
 name: coaching
-description: Multi-pass coaching session for processing a hard conversation, decision, or accumulated tension that won't fit in a daily journal. Runs panel passes with corrections, surfaces patterns to track over time, files a synthesized accountability record, and updates the rolling Panel Feedback Log. Use when the user wants honest panel feedback on a specific event (a difficult call, a decision they're second-guessing, accumulated friction with a person), wants to track whether they're growing on a specific theme over weeks/months, or wants the panel to run multiple passes with their corrections instead of one shot. Do NOT use for daily journal entries (use /journal), weekly/monthly reviews (use /weekly or /monthly), one-off panel reactions inside a journal (those run inline in /journal), or pattern detection across many sessions (use /patterns).
+description: "Use to work through a hard conversation, a decision you doubt, or friction with someone, with the panel's takes and growth tracked over weeks. /coaching"
 ---
 
 # Coaching Session — Multi-Pass Panel + Accountability Tracking
@@ -22,6 +22,8 @@ This skill produces files at three different timescales:
 2. **Synthesized accountability record (per session)** — `🏠 Home/Coaching Sessions/YYYY-MM-DD - <topic>.md`. What surfaced, commitments named, re-eval date one month out. This is the file `/weekly` and `/monthly` look at to ask "did the pattern repeat? did the commitments land?"
 
 3. **Rolling pattern aggregator (across sessions)** — `🏠 Home/Panel Feedback Log.md`. Patterns table at the top tracks mention counts. Single mention = watch. 2+ mentions across different contexts = promote to acute action item. The aggregator is what tells you "this is a real recurring pattern" vs "this was a one-off."
+
+**All three tiers honor `__SKIP`.** Coaching sessions are exactly where someone says something out loud to think about it, not to record it. Before writing any of the three files, strip every line whose first token is `__SKIP`, then confirm one line per dropped item (`Dropped __SKIP line N (token preview: ...)`). Never paraphrase the dropped content into the synthesized record — tier 2 summarizing what tier 1 was told not to keep is the exact leak the convention exists to stop.<!-- vault-only --> Enforced by `block-skip-prefix-in-vault-write.py`; full rule at `templates/rules/skip-prefix-convention.md`.<!-- /vault-only -->
 
 ## When to use vs. /journal
 
@@ -63,12 +65,12 @@ If the user has a transcript already, link to it. If not, capture what they say 
 
 ### Step 3: Initial panel pass
 
-Read `⚙️ Meta/rules/advisory-panel.md`. Convene 3-5 voices most relevant to the triggering event. Apply the rules:
+Read `⚙️ Meta/rules/advisory-panel.md`. The Technology & AI, LatAm and Colombia sections only count for people they apply to. If `About me/My panel.md` exists, it decides: its `## Sections` turn those sections on or off, the names under `## Removed` are left out, and the names under `## Added` are full panelists. Convene 3-5 voices most relevant to the triggering event. Apply the rules:
 
 - 3-5 voices, each 1-2 sentences in their authentic voice
 - At least one MUST dissent
 - Cite sources for any factual claims
-- Use only named panelists from the file (no archetypes, no invented experts)
+- Use only named panelists from the file, plus anyone under `## Added` in `About me/My panel.md` (no archetypes, no invented experts)
 - Subject-match weighting (rule 10): the panelist whose expertise matches the actual subject carries more weight than headcount
 - Output-confidence filter (rule 11): flag any recommendation below 80% conviction as low-conviction (keep for texture, not for decisions)
 - Peer-review pass (rule 9): after the 3-5 voices speak, run one chairman pass with the 5-bucket taxonomy — consensus (where they converged), contradictions (where they clashed), partial coverage (a dimension only one voice addressed), unique insights (a point only one voice raised), blind spots (what they all missed). The chairman analyzes, does not merge: surface the disagreement, never collapse it into a balanced-view paragraph
@@ -112,7 +114,7 @@ panelists_seated:
   - <Name 1>
   - <Name 2>
   - ...
-related: [<wikilinks to verbatim file, source transcripts, decision logs>]
+related: ["[[verbatim file]]", "[[source transcript]]", "[[decision log]]"]   # quote EVERY wikilink individually
 status: open
 re_eval_date: YYYY-MM-DD (one month from session)
 ---

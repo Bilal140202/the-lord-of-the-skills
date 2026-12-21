@@ -11,7 +11,7 @@ This is the router. It does not replace any specialized skill; it tells you **wh
 
 Default assumption: unless the user says otherwise, treat the target as **The Accounting Review (TAR)** — the flagship journal of the American Accounting Association (AAA, aaahq.org), covering archival/empirical and analytical accounting across financial accounting, capital markets, auditing and assurance, management accounting, taxation, and accounting information systems. TAR's stated policy is explicitly **open to all rigorous research methods** and names no preferred methodology; the single overriding publication criterion is the **significance of the contribution to the accounting literature**. In practice the published mix is dominated by large-sample archival/empirical work, alongside a substantial experimental stream and analytical/theory papers (待核实 as a characterization, not policy). The action editor and a minimum of two reviewers will ask "what do we learn about accounting that we did not know?" as hard as "is identification clean?"
 
-> Editorial team: Senior Editor Kathryn Kadous (Emory), with Mohan Venkatachalam (Duke) succeeding her as Senior Editor in June 2026; named Lead Editors (Mittendorf, Maydew, Rennekamp, Hribar) handle assignments, decision letters, desk rejections, and appeals; Ad hoc Editors cover specialized topics/methods. Submission fee ($270 member / $645 non-member) and roster — 待核实; confirm on the official AAA pages.
+> Editorial team: Senior Editor **Mohan Venkatachalam (Duke, Fuqua)** — sitting since June 2026, succeeding Kathryn Kadous (Emory); named Lead Editors (Hribar, Maydew, Mittendorf, Rennekamp) handle assignments, decision letters, desk rejections, and appeals; Ad hoc Editors cover specialized topics/methods. Submission fee ($285 member / $680 non-member, re-verified 2026-06-23) and full roster — 待核实; confirm on the official AAA pages.
 
 ## When to trigger
 
@@ -62,6 +62,27 @@ Default assumption: unless the user says otherwise, treat the target as **The Ac
 - "An analytical model needs comparative statics" → `tar-theory-development`
 - "Submitting this week" → `tar-submission`
 - "Got an R&R with two reviewers + the editor" → `tar-review-process` then `tar-rebuttal`
+
+## Submission-day upload set
+
+When every routing symptom above is cleared, the Editorial Manager package should look like this — if any piece is missing, the annotation names the skill that produces it:
+
+```text
+editorialmanager.com/accr upload set (TAR, double-blind)
+├── manuscript.pdf         # <=55 pages initial; Chicago Manual of Style;
+│                          # no author names, acknowledgments, or
+│                          # self-identifying citations       gaps → tar-writing-style / tar-tables-figures
+├── title-page.pdf         # separate file: authors, affiliations,
+│                          # ORCID iDs, acknowledgments        gaps → tar-submission
+├── online-appendix.pdf    # robustness tests and variable
+│                          # definitions cited from the text   gaps → tar-data-analysis
+├── data-authenticity/     # code that rebuilds the sample from
+│                          # raw sources (e.g., Compustat pull
+│                          # -> final panel)                   gaps → tar-data-analysis
+└── disclosures/           # AI-use disclosure; submission fee
+                           # $285 member / $680 non-member
+                           # (待核实 on the AAA pages)          gaps → tar-submission
+```
 
 ## Difference vs. JAR / JAE and the AAA family
 

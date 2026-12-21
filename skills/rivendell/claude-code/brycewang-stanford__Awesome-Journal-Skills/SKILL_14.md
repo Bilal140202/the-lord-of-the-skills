@@ -15,7 +15,7 @@ failure modes dominate: an **over-the-page-budget** manuscript (JOP counts **pag
 - Unsure which files/metadata Editorial Manager expects
 - Confirming the category's page limit is met and the manuscript is properly anonymized
 
-## Process facts (verify volatile items on the official page)
+## Process facts (refreshed 2026-06-20; live-check volatile items on the official page)
 
 - **Owner / publisher:** Southern Political Science Association (SPSA) / University of Chicago Press.
 - **Portal:** **Editorial Manager** (`editorialmanager.com/jop`).
@@ -25,7 +25,10 @@ failure modes dominate: an **over-the-page-budget** manuscript (JOP counts **pag
 - **Online Appendix:** separate file, **≤ 25 pages**, **excluded** from the 35-page limit.
 - **Abstract:** **≤ 150 words** (question + approach + findings; no citations); **4–5 keywords**.
 - **Style:** **The JOP Style Guide** (house author-date).
-- **Fee:** no submission fee stated; no membership requirement (待核实; confirm any post-acceptance OA APC).
+- **Fee:** no submission/upload-stage charge (verified 2026-06-22 — UChicago Press author
+  instructions/open-access page state no submission fee; green self-archiving is free). Gold OA is
+  optional and granted at the editor's discretion (typically for funder mandates); a UChicago OA
+  request fee around **USD 2,500** has been cited — confirm the current figure on the live page.
 
 ## Preflight checklist
 
@@ -49,13 +52,35 @@ failure modes dominate: an **over-the-page-budget** manuscript (JOP counts **pag
 - [ ] Replication package staged for the JOP Dataverse, ready for the analyst at conditional acceptance
       (see `jop-replication-and-data-policy`)
 
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue jop-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
+
 ## Anti-patterns
 
 - Editing to a word count and submitting an over-the-page-budget manuscript
 - Leaving author identifiers in the text, acknowledgments, or file metadata (breaks anonymity)
 - Online Appendix over 25 pages, or smuggling main-text content into it to dodge the 35-page cap
 - Sending a long paper to the Short Article category
-- Budgeting for a submission fee that is not charged (verify)
+- Budgeting for an upload-stage charge without checking the live Editorial Manager/UChicago screen
 
 ## Desk-reject triggers at the upload gate
 
@@ -85,7 +110,7 @@ bibliography is trimmed, and footnotes fold into the text, bringing it to 34 pag
 - *"Anonymity is compromised."* The most common leak is PDF document properties, not the text — strip
   metadata and keep the title page a separate file.
 - *"Confirm fee / OA terms."* Fee and open-access policies can change; confirm against the journal's
-  current submission guidelines rather than assuming (待核实).
+  current submission guidelines and Editorial Manager screen rather than assuming.
 
 ## Output format
 
