@@ -13,7 +13,7 @@
 
 | Metric | Count |
 |:---|---:|
-| Total artifacts | 81 |
+| Total artifacts | 20 |
 | Source repositories | 16 |
 | Canonical (⭐) | 1 |
 | Frameworks represented | 7 |
@@ -22,7 +22,7 @@
 
 | Framework | Artifacts |
 |:---|---:|
-| antigravity | 66 |
+| antigravity | 5 |
 | general | 10 |
 | cursor | 1 |
 | goose | 1 |

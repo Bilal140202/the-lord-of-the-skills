@@ -12,16 +12,16 @@
 
 | Metric | Count |
 |:---|---:|
-| Total artifacts | 366 |
-| Source repositories | 3 |
+| Total artifacts | 846 |
+| Source repositories | 41 |
 | Canonical (⭐) | 0 |
-| Frameworks represented | 1 |
+| Frameworks represented | 4 |
 
 ## ⚙ Frameworks
 
 | Framework | Artifacts |
 |:---|---:|
-| claude-code | 366 |
+| claude-code | 832 |
 
 ## 📁 Directory Layout
 

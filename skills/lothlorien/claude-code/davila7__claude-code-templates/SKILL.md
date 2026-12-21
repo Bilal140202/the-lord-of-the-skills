@@ -1,11 +1,12 @@
 ---
-name: nemo-curator
+name: data-processing-nemo-curator
 description: GPU-accelerated data curation for LLM training. Supports text/image/video/audio. Features fuzzy deduplication (16× faster), quality filtering (30+ heuristics), semantic deduplication, PII redaction, NSFW detection. Scales across GPUs with RAPIDS. Use for preparing high-quality training datasets, cleaning web data, or deduplicating large corpora.
-version: 1.0.0
-author: Orchestra Research
 license: MIT
-tags: [Data Processing, NeMo Curator, Data Curation, GPU Acceleration, Deduplication, Quality Filtering, NVIDIA, RAPIDS, PII Redaction, Multimodal, LLM Training Data]
-dependencies: [nemo-curator, cudf, dask, rapids]
+metadata:
+  version: 1.0.0
+  author: Orchestra Research
+  tags: [Data Processing, NeMo Curator, Data Curation, GPU Acceleration, Deduplication, Quality Filtering, NVIDIA, RAPIDS, PII Redaction, Multimodal, LLM Training Data]
+  dependencies: [nemo-curator, cudf, dask, rapids]
 ---
 
 # NeMo Curator - GPU-Accelerated Data Curation
@@ -344,16 +345,16 @@ cluster.close()
 ## Cost comparison
 
 **CPU-based curation** (AWS c5.18xlarge × 10):
-- Cost: $3.60/hour × 10 = $36/hour
+- Cost: USD 3.60/hour × 10 = USD 36/hour
 - Time for 8TB: 120 hours
-- **Total**: $4,320
+- **Total**: USD 4,320
 
 **GPU-based curation** (AWS p4d.24xlarge × 2):
-- Cost: $32.77/hour × 2 = $65.54/hour
+- Cost: USD 32.77/hour × 2 = USD 65.54/hour
 - Time for 8TB: 7.5 hours
-- **Total**: $491.55
+- **Total**: USD 491.55
 
-**Savings**: 89% reduction ($3,828 saved)
+**Savings**: 89% reduction (USD 3,828 saved)
 
 ## Supported data formats
 
