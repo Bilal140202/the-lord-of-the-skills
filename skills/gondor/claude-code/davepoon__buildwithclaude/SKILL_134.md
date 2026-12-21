@@ -464,8 +464,12 @@ curl -s -X POST "https://graph.facebook.com/v20.0/${META_ACCOUNT}/adrules_librar
 ```
 
 For "Scale winners":
+
+> ⚠️ **Scope this to prospecting ad sets.** A bare `purchase_roas > 3` filter auto-scales *retargeting* ad sets too — whose ROAS is inflated by warm-audience demand capture (conversions that would have happened anyway), not incremental growth. Blanket-scaling them pours budget into demand you already own while starving prospecting, and the funnel contracts a month later. Add an ad-set-name/audience filter that excludes retargeting/remarketing (or restrict the rule to your prospecting ad sets), and confirm a winner's lift with a holdout before scaling on ROAS alone.
+
 ```bash
 # Increase budget 20% for ad sets with ROAS > 3x in last 7 days
+# NOTE: restrict to prospecting ad sets — see caveat above
 curl -s -X POST "https://graph.facebook.com/v20.0/${META_ACCOUNT}/adrules_library" \
   -H "Authorization: Bearer ${META_TOKEN}" \
   -H "Content-Type: application/json" \
@@ -1853,13 +1857,13 @@ Cross-platform ad optimization agent. Reads Meta + Google Ads data, computes ble
 
 Spawn the marketing optimizer agent:
 ```
-Agent(prompt="Run the marketing optimizer agent. Read ops-marketing-dash data for Meta Ads and Google Ads spend/conversions/ROAS. Compute blended ROAS across platforms. Identify the highest-ROAS platform. Recommend budget shifts with specific dollar amounts. List top 3 actions by expected impact. Use the marketing-optimizer.md agent instructions.", model="claude-sonnet-4-5")
+Agent(prompt="Run the marketing optimizer agent. Read ops-marketing-dash data for Meta Ads and Google Ads spend/conversions/ROAS. Compute blended ROAS across platforms as a top-line number only, then segment (Google brand vs non-brand, Meta prospecting vs retargeting) and base every recommendation on the segmented ROAS and the multi-week trend. Recommend budget shifts with specific dollar amounts. List top 3 actions by expected impact. Use the marketing-optimizer.md agent instructions.", model="claude-sonnet-4-5")
 ```
 
 If Agent Teams are available (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`):
 ```
 TeamCreate("optimizer")
-Agent(team_name="optimizer", name="marketing-optimizer", prompt="You are the marketing optimizer. Read ops-marketing-dash pre-gathered data. Compute blended ROAS for Meta + Google. Recommend budget reallocation. Show unified attribution table.")
+Agent(team_name="optimizer", name="marketing-optimizer", prompt="You are the marketing optimizer. Read ops-marketing-dash pre-gathered data. Compute blended ROAS for Meta + Google as a top-line number only, then segment (brand vs non-brand, prospecting vs retargeting) and recommend budget reallocation from the segmented ROAS and the multi-week trend. Show unified attribution table.")
 ```
 
 ### Output format
