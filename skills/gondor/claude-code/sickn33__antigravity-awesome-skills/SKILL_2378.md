@@ -1,7 +1,7 @@
 ---
 name: database-migrations-sql-migrations
 description: "SQL database migrations with zero-downtime strategies for PostgreSQL, MySQL, and SQL Server. Focus on data integrity and rollback plans."
-risk: unknown
+risk: critical
 source: community
 date_added: "2026-02-27"
 ---
@@ -47,6 +47,7 @@ The user needs SQL database migrations that ensure data integrity, minimize down
 ## Resources
 
 - Focus on production-ready SQL migrations with zero-downtime deployment strategies, comprehensive validation, and enterprise-grade safety mechanisms.
+- For SQLite WAL concurrency, foreign-key enforcement, and 12-step table-rebuild migrations, see [SQLite Development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/sqlite-development/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
