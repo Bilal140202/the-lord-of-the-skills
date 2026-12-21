@@ -104,6 +104,20 @@ rddensity  X, c(0)                                             // CJM 操纵检�
 | 聚类数过少（<~40） | wild cluster bootstrap | `boottest`（见 er-robustness） |
 | 空间相关 | Conley 空间 HAC | `acreg` |
 
+## 执行桥（StatsPAI / Stata MCP）
+
+把设计**跑出来并审计**，而不是只做描述。完整映射见
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md)。《经济研究》是中文经济学顶刊，识别可信度通常是约束；交错 DID、弱工具稳健 IV、RDD 与机制检验。
+
+- `detect_design` → `recommend` → 用 `as_handle=true` 拟合 → `audit_result` 列出尚欠的检查。
+- **观察性因果：**交错 DID（`callaway_santanna` / `sun_abraham` + `bacon_decomposition` +
+  `honest_did_from_result`）；IV（`effective_f_test` + `anderson_rubin_ci`）；RDD（`rdrobust` +
+  `mccrary_test`）。
+- **实验：**随机化推断 + `romano_wolf` 做多结果族错误率控制。
+- **敏感性：**`oster_delta` / `sensemakr`。
+
+正文报告**经济量级**，完整 battery 进附录；每个数字都能复现。端到端真跑示例见
+[JF 执行 walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md)。若 StatsPAI/Stata 未连接，改用 `resources/code/` 并标注未验证数字。
 ## 必查清单
 
 - [ ] 交叠 DID：Bacon 分解 + 至少一种异质性稳健估计量 + 事件研究图

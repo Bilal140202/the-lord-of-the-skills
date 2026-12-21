@@ -33,6 +33,19 @@ no identifying clues (institution names, data-source giveaways in titles).
 7. **Match the package.** Exhibit numbers/values must match the analysis output and the deposited
    materials (see `aerj-transparency-and-data-policy`).
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Generate exhibits from the fitted result, not by retyping numbers (the usual source of
+body-vs-supplement drift). Full map: [`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). AERJ is empirical education research — field experiments and observational school data; multilevel inference and many-outcome corrections are central.
+
+- **Tables:** `etable` (multi-model columns) or `did_summary_to_latex` straight from the
+  `result_id`.
+- **Figures:** `plot_from_result` / `enhanced_event_study_plot` / `event_study_table` —
+  axis units and the SE/clustering note baked in.
+- **Every note** names the estimator + clustering and states the effect size in
+  interpretable units.
+
+See a full fitted-result → exhibit chain in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Anti-patterns
 
 - Tables readable only with the surrounding paragraph
@@ -42,10 +55,10 @@ no identifying clues (institution names, data-source giveaways in titles).
 - Identifying clues in titles/notes that break masking
 - Exhibit values that drift from the replication package
 
-## What AERJ exhibit referees check (both sections)
+## What AERJ exhibit referees check
 
-Reviewers in **Social and Institutional Analysis (SIA)** and **Teaching, Learning, and Human
-Development (TLHD)** read exhibits before they read prose, so an unreadable exhibit damages the paper
+Reviewers across AERJ's policy/institutional, teaching/learning, development, and cross-cutting lenses
+read exhibits before they read prose, so an unreadable exhibit damages the paper
 before the argument is even heard. Use this as a pre-submission exhibit triage.
 
 | Exhibit type | What an AERJ referee expects to see | Desk-screen / first-round red flag |
@@ -58,7 +71,7 @@ before the argument is even heard. Use this as a pre-submission exhibit triage.
 
 ## Worked exhibit vignette (illustrative)
 
-Take a TLHD-section study of a middle-school **reading-comprehension intervention** in 40 schools.
+Take an AERJ study of a middle-school **reading-comprehension intervention** in 40 schools.
 The core table reports a treatment coefficient of **0.18 SD** (95% CI [0.04, 0.32]), a school-level
 ICC of **0.14**, and **N = 3,200** students in **40** schools (all numbers illustrative). A strong
 AERJ exhibit puts the estimate, the interval, the ICC, and both N levels in one self-contained note;

@@ -1,6 +1,6 @@
 ---
 name: cfe-submission
-description: Use when running the final pre-submission preflight for 《财经研究》 — format, word count, double-blind, references, anti-plagiarism, author info, and supplementary files.
+description: Use when running the final pre-submission preflight for 《财经研究》 (Journal of Finance and Economics) — format, word count, double-blind, references, anti-plagiarism, author info, and supplementary files.
 ---
 
 # 投稿前 Preflight（cfe-submission）
@@ -68,6 +68,8 @@ description: Use when running the final pre-submission preflight for 《财经�
 ## 投稿系统操作要点
 
 - 《财经研究》投稿请通过官网（https://cjyj.sufe.edu.cn/）进入在线投稿系统，注册并按提示提交
+- **收费/稿酬**：上海财经大学期刊社《财经研究》投稿指南明确"本刊不收审稿费和版面费，并对刊用稿支付作者稿酬"（2026-06-22 复核 qks.sufe.edu.cn 投稿指南；唯一正确投稿方式为官网在线投稿，谨防代投/收费陷阱，**投稿前仍以官网为准**）
+- **主编/编委（背景信息）**：主编刘元春、常务副主编郑春荣、副主编姚澜/鲍晓华/黄俊（2026-06-22 复核期刊社官网；**以官网最新刊期版权页为准**）
 - 单次上传文件大小以系统提示为准
 - 推荐 / 回避审稿人按系统要求填写（推荐同领域、有相关发表、无合作关系者）
 - 选择"研究类型 / 学科方向"务必准确（财政 / 金融 / 产业 / 公司财务 / 贸易 / 劳动等）
@@ -107,3 +109,25 @@ description: Use when running the final pre-submission preflight for 《财经�
 - **决策账本**：返回“主张 / 证据 / 阻断点 / 下一处改稿”四列，避免只给笼统建议。
 - **改投比较**：对照《经济研究》用于更强理论/全国性贡献，《管理世界》用于管理实践与政策治理，《金融研究》用于金融专门议题；若相邻刊物拥有更强读者匹配，先建议改投而不是继续润色。
 - **核验底线**：给投稿就绪判断前，必须重开 `resources/official-source-map.md`，列出仍可能改变建议的一个未核实事实。
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue journal-of-finance-and-economics-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.

@@ -41,6 +41,22 @@ can judge — and a replicator could reproduce — the result.
 - Report how the strands were **integrated** (joint displays, meta-inferences) and what the integration
   revealed that neither strand alone could. Do not report two disconnected analyses.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Run the battery, don't just enumerate it. Full map:
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). AERJ is empirical education research — field experiments and observational school data; multilevel inference and many-outcome corrections are central.
+
+- **Many outcomes / specifications:** `romano_wolf` (step-down FWER) or
+  `benjamini_hochberg` — report the adjusted threshold.
+- **OVB sensitivity:** `oster_delta` / `sensemakr`.
+- **Inference:** `wild_cluster_bootstrap` (few clusters), `twoway_cluster` / `conley`;
+  multilevel data → cluster at the right level.
+- **Re-fit off one handle:** `audit_result(result_id)` lists the missing checks and the
+  exact `suggest_function` for each.
+- **Exhibits:** `etable` / `did_summary_to_latex` from the handle — no retyped numbers.
+
+Keep the decisive checks in the body and the exhaustive battery in the supplement. See
+the executed chain in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Anti-patterns
 
 - OLS/single-level models on clustered data; ignoring ICC
@@ -51,8 +67,9 @@ can judge — and a replicator could reproduce — the result.
 
 ## Warrant-and-transparency checklist by method (AERJ referees)
 
-The AERA reporting standards apply to every tradition AERJ publishes, but referees in each section
-probe different things. Audit your results section against the row that matches your design.
+The AERA reporting standards apply to every tradition AERJ publishes, but referees probe different
+things by design and evidentiary tradition. Audit your results section against the row that matches
+your design.
 
 | Design | What must be reported for warrant | What transparency requires made explicit |
 |--------|-----------------------------------|------------------------------------------|
@@ -64,7 +81,7 @@ probe different things. Audit your results section against the row that matches 
 
 ## Worked analysis vignette (illustrative)
 
-A SIA-section quasi-experimental evaluation of a **ninth-grade early-warning system** uses a
+An AERJ quasi-experimental evaluation of a **ninth-grade early-warning system** uses a
 difference-in-differences design across 25 districts. Warranted reporting states the estimand (effect
 on on-track-to-graduate rates), shows the parallel pre-trend, reports an illustrative **+4.1
 percentage points** (95% CI [1.2, 7.0]) with district-clustered SEs, and adds a sensitivity check

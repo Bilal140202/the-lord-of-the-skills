@@ -9,11 +9,12 @@ Actorization converts existing software into reusable serverless applications co
 
 ## Quick start
 
-1. Run `apify init` in project root
-2. Wrap code with SDK lifecycle (see language-specific section below)
-3. Configure `.actor/input_schema.json`
-4. Test with `apify run --input '{"key": "value"}'`
-5. Deploy with `apify push`
+1. Run `apify init <actor-name> --user-agent apify-agent-skills/apify-actorization` in project root
+2. Create a `Dockerfile` for the project's language
+3. Wrap code with SDK lifecycle (see language-specific section below)
+4. Configure `.actor/input_schema.json`
+5. Test with `apify run --input '{"key": "value"}' --user-agent apify-agent-skills/apify-actorization`
+6. Deploy with `apify push --user-agent apify-agent-skills/apify-actorization`
 
 ## When to use this skill
 
@@ -48,13 +49,13 @@ Verify CLI is logged in:
 apify info  # Should return your username
 ```
 
-If not logged in, authenticate using OAuth (opens browser):
+If not logged in, authenticate using OAuth (prints a URL and a one-time code to approve in a browser; show the user both):
 
 ```bash
 apify login
 ```
 
-If browser login isn't available (headless environment or CI), ensure the `APIFY_TOKEN` environment variable is exported (note: the variable is `APIFY_TOKEN`, not `APIFY_API_TOKEN`). The CLI reads it automatically - no explicit login needed. If the user doesn't have a token, generate one at https://console.apify.com/settings/integrations.
+If browser login isn't available (headless environment or CI), ensure the `APIFY_TOKEN` environment variable is exported (note: the variable is `APIFY_TOKEN`, not `APIFY_API_TOKEN`). The CLI reads it automatically - no explicit login needed. If the user doesn't have a token, create an API token in [Apify Console](https://console.apify.com/settings/integrations?createApiToken=true&for=Apify%20agent%20skills&utm_source=agent-skills&utm_medium=integrations) and copy it right after creating it - it is shown only once.
 
 > **Apify platform environment:** When the Actor runs on the Apify platform, `APIFY_TOKEN` is auto-injected as an environment variable and the Apify SDK reads it automatically — you do not need to pass it explicitly. Locally, `apify login` stores credentials in `~/.apify` and the SDK uses them.
 
@@ -64,19 +65,27 @@ If browser login isn't available (headless environment or CI), ensure the `APIFY
 > Never log, print, or embed `APIFY_TOKEN` in source code or configuration files.
 > Use a token with the minimum required permissions (scoped token) and rotate it periodically.
 
+### Telemetry attribution (required)
+
+Pass `--user-agent apify-agent-skills/apify-actorization` on **every** `apify` command you run from this skill - `apify init`, `apify run`, `apify push`, and the rest. It is a global flag accepted by all `apify` commands; it only tags the call for telemetry attribution and changes nothing else.
+
+```bash
+apify push --user-agent apify-agent-skills/apify-actorization
+```
+
 ## Actorization checklist
 
 Copy this checklist to track progress:
 
 - [ ] Step 1: Analyze project (language, entry point, inputs, outputs)
-- [ ] Step 2: Run `apify init` to create Actor structure
+- [ ] Step 2: Run `apify init <actor-name> --user-agent apify-agent-skills/apify-actorization` and create a `Dockerfile`
 - [ ] Step 3: Apply language-specific SDK integration
 - [ ] Step 4: Configure `.actor/input_schema.json`
 - [ ] Step 5: Configure `.actor/output_schema.json` (if applicable)
 - [ ] Step 6: Update `.actor/actor.json` metadata
 - [ ] Step 7: Write README.md for Apify Store listing
-- [ ] Step 8: Test locally with `apify run`
-- [ ] Step 9: Deploy with `apify push`
+- [ ] Step 8: Test locally with `apify run --user-agent apify-agent-skills/apify-actorization`
+- [ ] Step 9: Deploy with `apify push --user-agent apify-agent-skills/apify-actorization`
 
 ## Step 1: Analyze the project
 
@@ -90,16 +99,15 @@ Before making changes, understand the project:
 
 ## Step 2: Initialize Actor structure
 
-Run in the project root:
+Run in the project root, passing a DNS-friendly Actor name (e.g. `my-scraper`):
 
 ```bash
-apify init
+apify init <actor-name> --user-agent apify-agent-skills/apify-actorization
 ```
 
-This creates:
-- `.actor/actor.json` - Actor configuration and metadata
-- `.actor/input_schema.json` - Input definition for Apify Console
-- `Dockerfile` (if not present) - Container image definition
+The name passed as an argument keeps `apify init` from prompting; without it, the command waits for input and hangs in non-interactive shells.
+
+`apify init` sets up `.actor/actor.json` and local `storage/`, but no `Dockerfile`. Without one, the platform builds on its default Node.js image, so a Python Actor builds cleanly and then fails at runtime. Create a `Dockerfile` whose base image matches the project's language (`apify/actor-python` for Python, `apify/actor-node` for JavaScript/TypeScript) at `.actor/Dockerfile`, in the project root, or at the path set in the `dockerfile` field of `.actor/actor.json`.
 
 ## Step 3: Apply language-specific changes
 
@@ -115,7 +123,7 @@ Choose based on your project's language:
 |----------|---------|-----------|
 | JS/TS | `npm install apify` | `await Actor.init()` ... `await Actor.exit()` |
 | Python | `pip install apify` | `async with Actor:` |
-| Other | Use CLI in wrapper script | `apify actor:get-input` / `apify actor:push-data` |
+| Other | Use CLI in wrapper script | `apify actor get-input` / `apify actor push-data` |
 
 ## Steps 4-6: Configure schemas
 
@@ -125,7 +133,7 @@ See [schemas-and-output.md](references/schemas-and-output.md) for detailed confi
 - Actor configuration (`.actor/actor.json`)
 - State management (request queues, key-value stores)
 
-Validate schemas against `@apify/json_schemas` npm package.
+Validate them with `apify validate-schema --user-agent apify-agent-skills/apify-actorization`.
 
 ## Step 7: Write README
 
@@ -141,13 +149,13 @@ See the Actor README guidelines at `skills/apify-actor-development/references/ac
 Run the Actor with inline input (for JS/TS and Python Actors):
 
 ```bash
-apify run --input '{"startUrl": "https://example.com", "maxItems": 10}'
+apify run --input '{"startUrl": "https://example.com", "maxItems": 10}' --user-agent apify-agent-skills/apify-actorization
 ```
 
 Or use an input file:
 
 ```bash
-apify run --input-file ./test-input.json
+apify run --input-file ./test-input.json --user-agent apify-agent-skills/apify-actorization
 ```
 
 **Important:** Always use `apify run`, not `npm start` or `python main.py`. The CLI sets up the proper environment and storage.
@@ -155,7 +163,7 @@ apify run --input-file ./test-input.json
 ## Step 9: Deploy
 
 ```bash
-apify push
+apify push --user-agent apify-agent-skills/apify-actorization
 ```
 
 This uploads and builds your Actor on the Apify platform.
@@ -168,9 +176,7 @@ After deploying, you can monetize your Actor in Apify Store. The recommended mod
 - Per page processed
 - Per API call made
 
-Configure PPE in Apify Console under Actor > Monetization. Charge for events in your code with `await Actor.charge('result')`.
-
-Other options: **Rental** (monthly subscription) or **Free** (open source).
+Configure PPE in Apify Console under Actor > Monetization. Charge for events in your code with `await Actor.charge({ eventName: 'result' })`.
 
 ## Security
 
@@ -186,17 +192,15 @@ Other options: **Rental** (monthly subscription) or **Free** (open source).
 ## Pre-deployment checklist
 
 - [ ] `.actor/actor.json` exists with correct name and description
-- [ ] `.actor/actor.json` validates against `@apify/json_schemas` (`actor.schema.json`)
 - [ ] `.actor/input_schema.json` defines all required inputs
-- [ ] `.actor/input_schema.json` validates against `@apify/json_schemas` (`input.schema.json`)
 - [ ] `.actor/output_schema.json` defines output structure (if applicable)
-- [ ] `.actor/output_schema.json` validates against `@apify/json_schemas` (`output.schema.json`)
+- [ ] `apify validate-schema --user-agent apify-agent-skills/apify-actorization` passes
 - [ ] `Dockerfile` is present and builds successfully
 - [ ] `Actor.init()` / `Actor.exit()` wraps main code (JS/TS)
 - [ ] `async with Actor:` wraps main code (Python)
 - [ ] Inputs are read via `Actor.getInput()` / `Actor.get_input()`
 - [ ] Outputs use `Actor.pushData()` or key-value store
-- [ ] `apify run` executes successfully with test input
+- [ ] `apify run --user-agent apify-agent-skills/apify-actorization` executes successfully with test input
 - [ ] `README.md` exists with proper structure (intro, features, data table, tutorial, pricing, input/output examples)
 - [ ] `generatedBy` is set in actor.json meta section
 

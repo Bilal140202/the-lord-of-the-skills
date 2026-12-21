@@ -52,6 +52,22 @@ For the **single strongest rival theory**, write one sentence: *"If the rival me
 instead of mine, the crime data would look like ___; instead they look like ___."* If you cannot, the
 design does not yet identify the contribution.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Estimate and audit the design, don't only describe it. Full map:
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). Criminology is observational — place/person panels where selection is pervasive; foreground DiD/IV/RDD and the selection objection.
+
+- `detect_design` → `recommend` → fit with `as_handle=true` → `audit_result`.
+- **Observational causal claims:** staggered DiD (`callaway_santanna` / `sun_abraham` +
+  `bacon_decomposition` + `honest_did_from_result`); IV (`effective_f_test` +
+  `anderson_rubin_ci`); RDD (`rdrobust` + `mccrary_test`).
+- **Experiments:** randomization-based inference, `romano_wolf` for many-outcome
+  family-wise control, and `mediate` for mediation (not naive controlling-away).
+- **Sensitivity:** `oster_delta` / `sensemakr` for observational claims.
+
+Report the effect size in interpretable units; route the full battery to the
+appendix/supplement. A run end-to-end (synthetic data, real returns) is in the
+[JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Anti-patterns
 
 - Naive TWFE on staggered policy adoption; clustering below the assignment level
@@ -75,7 +91,7 @@ neutralizes it. Selection into offending and into treatment is the recurring wor
 ## Worked micro-example: a deterrence-policy quasi-experiment (illustrative)
 
 A state raises a sentencing penalty in some counties before others. A naive TWFE gives a 9% drop
-(illustrative); a referee flags forbidden comparisons among staggered adopters. Refit with a
+(illustrative); a referee flags invalid comparisons among staggered adopters. Refit with a
 heterogeneity-robust staggered estimator: flat pre-trends and a credibly identified 4% first-year drop.
 Cluster at the county (assignment) level; with 14 treated counties add a wild-cluster bootstrap, and
 note a NIBRS transition could inflate pre-period UCR counts.
