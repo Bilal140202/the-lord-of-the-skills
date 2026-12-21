@@ -1,14 +1,21 @@
 ---
-source: "https://github.com/huggingface/skills/tree/main/skills/huggingface-datasets"
-name: hugging-face-dataset-viewer
-description: Query Hugging Face datasets through the Dataset Viewer API for splits, rows, search, filters, and parquet links.
+name: huggingface-datasets
+description: Use this skill for Hugging Face Dataset Viewer API workflows that fetch
+  subset/split metadata, paginate rows, search text, apply filters, download parquet
+  URLs, and read size or statistics.
+source_repo: huggingface/skills
+source_type: official
+source: huggingface
+date_added: '2026-09-21'
 risk: unknown
+license: Apache-2.0
+license_source: "https://github.com/huggingface/skills/blob/abc20ae526d8b4c0e4dff89f904adce28a4a0eb6/LICENSE"
+license_attribution: "Adapted for AAS from huggingface/skills (skills/huggingface-datasets/SKILL.md)."
 ---
+## When to Use
+- Use when you need to inspect dataset splits, filter rows or page through records with the Hugging Face Dataset Viewer API.
 
 # Hugging Face Dataset Viewer
-
-## When to Use
-Use this skill when you need read-only exploration of a Hugging Face dataset through the Dataset Viewer API.
 
 Use this skill to execute read-only Dataset Viewer API calls for dataset exploration and extraction.
 
@@ -58,36 +65,7 @@ Search/filter notes:
 - `/filter` requires predicate syntax in `where` and optional sort in `orderby`.
 - Keep filtering and searches read-only and side-effect free.
 
-## Querying Datasets
-
-Use `npx parquetlens` with Hub parquet alias paths for SQL querying.
-
-Parquet alias shape:
-
-```text
-hf://datasets/<namespace>/<repo>@~parquet/<config>/<split>/<shard>.parquet
-```
-
-Derive `<config>`, `<split>`, and `<shard>` from Dataset Viewer `/parquet`:
-
-```bash
-curl -s "https://datasets-server.huggingface.co/parquet?dataset=cfahlgren1/hub-stats" \
-  | jq -r '.parquet_files[] | "hf://datasets/\(.dataset)@~parquet/\(.config)/\(.split)/\(.filename)"'
-```
-
-Run SQL query:
-
-```bash
-npx -y -p parquetlens -p @parquetlens/sql parquetlens \
-  "hf://datasets/<namespace>/<repo>@~parquet/<config>/<split>/<shard>.parquet" \
-  --sql "SELECT * FROM data LIMIT 20"
-```
-
-### SQL export
-
-- CSV: `--sql "COPY (SELECT * FROM data LIMIT 1000) TO 'export.csv' (FORMAT CSV, HEADER, DELIMITER ',')"`
-- JSON: `--sql "COPY (SELECT * FROM data LIMIT 1000) TO 'export.json' (FORMAT JSON)"`
-- Parquet: `--sql "COPY (SELECT * FROM data LIMIT 1000) TO 'export.parquet' (FORMAT PARQUET)"`
+For CLI-based parquet URL discovery or SQL, use the `hf-cli` skill with `hf datasets parquet` and `hf datasets sql`.
 
 ## Creating and Uploading Datasets
 
@@ -125,7 +103,29 @@ npx -y @huggingface/hub upload datasets/<namespace>/<repo> ./local/parquet-folde
 
 After upload, call `/parquet` to discover `<config>/<split>/<shard>` values for querying with `@~parquet`.
 
+## Agent Traces
+
+The Hub supports raw agent session traces from Claude Code, Codex, and Pi Agent. Upload them to Hugging Face Datasets as original JSONL files and the Hub can auto-detect the trace format, tag the dataset as `Traces`, and enable the trace viewer for browsing sessions, turns, tool calls, and model responses. Common local session directories:
+
+- Claude Code: `~/.claude/projects`
+- Codex: `~/.codex/sessions`
+- Pi: `~/.pi/agent/sessions`
+
+Session traces contain private prompts/files/tool outputs and possibly secrets or third-party information. Read-only exploration does not authorize upload. For an explicit trace-export request, select only named sessions, prepare a redacted export and verify actual destination visibility/retention before transmission. Creating with --private/--exist-ok does not prove an already-existing repo is private. Preserve raw originals locally.
+
+```bash
+hf repos create <namespace>/<repo> --type dataset --private --exist-ok
+hf upload <namespace>/<repo> /absolute/reviewed-redacted-export codex/<selected-project> --type dataset
+```
+
+
+## Examples
+
+> I need the first ten rows of a validation split to inspect the label format.
+
+Check the available dataset configurations and splits first. Request only the required page and report field names, label types and missing values without copying personal data.
+
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+- Imported upstream skill; verify credentials, permissions, and safety boundaries before execution.
+- Does not replace environment-specific validation, testing, or maintainer review.

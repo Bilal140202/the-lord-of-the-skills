@@ -2,16 +2,25 @@
 name: android-cli
 description: Orchestrates Android development tasks including project creation, deployment, SDK management, and environment diagnostics using the `android` command-line tool.
 category: tools
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-06-15"
 author: Owais
 tags: [android, cli, adb, mobile, build, emulator]
 tools: [claude, cursor, gemini, antigravity]
+plugin:
+  targets:
+    codex: blocked
+    claude: blocked
+  setup:
+    type: manual
+    summary: "Installer guidance executes remote Android CLI setup scripts; keep out of plugin-safe bundles."
+    docs: SKILL.md
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/06a5d2ea5022dbeb66133361590bd9ca517d00c4/LICENSE-CONTENT"
+license_attribution: "Guide submitted by GeekLuffy in PR #685. Credited to Owais. Applies to original written content. Code and third-party material have separate terms."
 ---
-
-<!-- security-allowlist: curl-pipe-bash -->
 
 # Android CLI Specialist
 
@@ -26,11 +35,19 @@ This skill provides instructions for using the `android` CLI tool. The tool incl
 
 ## Installation
 
-If the `android` tool is not in the path, install it. To install, run the following command:
+If the `android` tool is not in the path, download the platform installer to a private temporary directory, inspect it, then run it only after the user confirms the source and contents:
 
-- **Linux:** `curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash`
-- **macOS:** `curl -fsSL https://dl.google.com/android/cli/latest/darwin_arm64/install.sh | bash`
-- **Windows:** `curl.exe -fsSL https://dl.google.com/android/cli/latest/windows_x86_64/install.cmd -o "%TEMP%\i.cmd" && "%TEMP%\i.cmd"`
+```bash
+tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/android-cli.XXXXXX")" || exit 1
+curl --fail --show-error --silent --location --max-time 30 https://dl.google.com/android/cli/latest/linux_x86_64/install.sh -o "$tmpdir/install.sh"
+# Read the ENTIRE downloaded file and any secondary fetches it performs.
+# Record its digest; first 160 lines alone are not a complete review.
+cat "$tmpdir/install.sh"
+# After review and explicit user confirmation:
+bash "$tmpdir/install.sh"
+```
+
+Use the matching `darwin_arm64/install.sh` or `windows_x86_64/install.cmd` URL for macOS or Windows. Do not pipe mutable network installer scripts directly into a shell.
 
 ## SDK Management
 
@@ -64,7 +81,7 @@ The `docs` command searches authoritative, high-quality Android developer docume
 By providing a few keywords, this tool will return high quality articles that contain examples or guidance on how to use Android APIs or libraries.
 Use this tool to obtain additional information on how to achieve Android-specific tasks or to know more about Android APIs, surfaces, libraries, or devices.
 
-Always use this tool to get the most up-to-date information about Android concepts. Typical good use cases are:
+Use installed-version help and dated official Android documentation; a returned search result is not guaranteed current or authoritative for the exact SDK. Typical good use cases are:
   - Finding migration guides for APIs.
   - Finding examples for APIs.
   - Finding up-to-date information about Android APIs.
@@ -100,7 +117,15 @@ Update the Android CLI using the `android update` command.
 - Device, emulator, SDK, and documentation commands can depend on local Android SDK state, network access, and attached hardware.
 - Treat generated commands as environment-sensitive: inspect paths, package names, device serials, and install/update targets before running them.
 
-## Android Help Output
+## Historical Android Help Output
+
+Snapshot only: compare `android --version` and relevant `--help` output before
+using flags; do not confuse this CLI with the deprecated SDK `android` tool.
+Official CLI source documentation: https://developer.android.com/tools/agents/android-cli
+and https://developer.android.com/tools/agents/android-cli/download .
+Installing/updating and `init`/`skills` can modify local tools or agent configuration;
+review destination, provenance, downloads and telemetry settings first. Do not
+automatically change global tools, licenses or persistent agent instructions.
 
 ```text
 Usage: android [-hV] [--sdk=PARAM] [COMMAND]
@@ -237,3 +262,13 @@ update
           Update the Android CLI
                 --url=PARAM   The URL to download the update from
 ```
+
+## Device and data boundaries
+
+Select a single authorized test serial for BOTH `android --device` and `adb -s`;
+never rely on a default when several devices are connected. Install/run/uninstall,
+SDK removal, emulator deletion and UI actions can change data or cause purchases,
+messages or account operations. Use synthetic test accounts and scoped approval.
+Screenshots/layout dumps may expose passwords, tokens, notifications or third-party
+content; store privately with bounded retention and redact before sharing.
+No installation/device/journey was run by this static guide review.

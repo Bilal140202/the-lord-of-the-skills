@@ -2,7 +2,7 @@
 name: dos-verify-done-claims
 description: "Before accepting an agent's 'done / shipped / fixed' claim, verify it against ground truth (git ancestry + the commit's own diff) using the DOS kernel's `dos verify` and `dos commit-audit` — never the agent's own narration."
 category: quality
-risk: safe
+risk: critical
 source: community
 source_repo: anthony-chaudhary/dos-kernel
 source_type: community
@@ -12,6 +12,14 @@ tags: [verification, git, ai-agents, trust, quality-gate]
 tools: [claude, cursor, gemini]
 license: "MIT"
 license_source: "https://github.com/anthony-chaudhary/dos-kernel/blob/master/LICENSE"
+plugin:
+  targets:
+    codex: blocked
+    claude: blocked
+  setup:
+    type: manual
+    summary: "Setup installs and executes an external PyPI CLI; keep out of plugin-safe bundles."
+    docs: SKILL.md
 ---
 
 # Verify done-claims against ground truth, not the agent's word
@@ -48,13 +56,14 @@ This skill adapts the DOS reference "witness-claim" pattern
 ### Step 1: Install the kernel (once)
 
 ```bash
-pip install dos-kernel        # provides the `dos` CLI; deterministic, no key
+python3 -m venv .dos-venv
+. .dos-venv/bin/activate
+python -m pip install 'dos-kernel==<reviewed-version>'  # provides the `dos` CLI
 ```
 
 ### Step 2: Audit the latest commit's claim vs its diff
 
-A commit subject is forgeable (whoever wrote the message authored it); the files
-it touched are not (git did). `dos commit-audit` grades the subject against the
+Commit subjects, registry rows and file contents can all be authored by the same agent. Git binds bytes and ancestry; it does not certify their truth. `dos commit-audit` grades the subject against the
 actual diff:
 
 ```bash
@@ -88,8 +97,7 @@ Grade `shipped: true` by the `source`, because git fallback grades itself by
 **forgeability** — and forgeable evidence is exactly what this skill exists to
 distrust:
 
-- `registry` or `grep-artifact` — **non-forgeable** (a registry row, or an
-  artefact/diff rung). This closes the claim.
+- `registry` or `grep-artifact` — **artifact-backed, still authored** (a registry row or artifact/diff match). Inspect the artifact and its provenance; presence alone does not close a behavioral claim.
 - `grep-subject` (or bare `grep`) — **forgeable**: a commit *subject* or body
   carried the phase token, which an agent can write without doing the work (even
   on an empty commit). Treat this as *shipped-per-the-subject*, not confirmed —
@@ -118,7 +126,7 @@ dos commit-audit --workspace . HEAD --json | jq -r '.[0].verdict'
 
 ```bash
 dos verify --workspace . AUTH AUTH2 --json --no-ci
-# shipped: true, source: registry|grep-artifact -> non-forgeable; safe to close
+# shipped: true, source: registry|grep-artifact -> artifact-backed; inspect actual behavior and required tests
 # shipped: true, source: grep-subject|grep       -> forgeable subject/body match;
 #   shipped-per-the-subject only -> corroborate with commit-audit before closing
 # shipped: false, source: none -> no evidence; keep the ticket open
@@ -128,7 +136,7 @@ dos verify --workspace . AUTH AUTH2 --json --no-ci
 
 - ✅ Run `dos commit-audit HEAD` immediately after every agent commit.
 - ✅ Treat `source: none` / `CLAIM_UNWITNESSED` as "not done", not as a tool error.
-- ✅ Close a claim on a **non-forgeable** `source` (`registry`, `grep-artifact`).
+- ✅ Inspect an **artifact-backed, still authored** `source` (`registry`, `grep-artifact`).
   Treat `grep-subject` / bare `grep` as forgeable (an agent can write the subject
   text) — corroborate before closing.
 - ✅ Keep the test suite as the separate correctness gate — this skill checks shipping, not correctness.
@@ -144,7 +152,8 @@ dos verify --workspace . AUTH AUTH2 --json --no-ci
 
 ## Security & Safety Notes
 
-- This skill runs shell commands: `pip install dos-kernel` and the read-only
+- This skill runs shell commands: installing `dos-kernel` into an isolated
+  virtualenv and the read-only
   `dos` verbs (`dos commit-audit`, `dos verify`). These verbs never **mutate**
   the repo or push. `dos commit-audit` only reads git history and the working
   tree (no network). `dos verify` is also git-only **unless** the workspace has
@@ -153,7 +162,8 @@ dos verify --workspace . AUTH AUTH2 --json --no-ci
   (as the examples above do) to force the git-only path and guarantee no network.
 - `pip install dos-kernel` installs from PyPI. The distribution name is
   `dos-kernel` (the bare `dos` on PyPI is an unrelated package — do not install
-  it). Pin a version in locked environments.
+  it). Pin a reviewed version; do not install an unpinned latest release into a
+  global Python environment.
 - Run in the repository you intend to adjudicate; the `--workspace .` argument
   scopes every verdict to that repo.
 
@@ -171,3 +181,5 @@ dos verify --workspace . AUTH AUTH2 --json --no-ci
 - The upstream DOS reference screenplays (`dos-witness-claim`, `dos-goal-gate`)
   in `anthony-chaudhary/dos-kernel` cover the multi-agent fan-out and
   self-stopping-agent variants of this same witness discipline.
+
+A registry/diff witness can prove byte presence or ancestry, not that the promised feature works, tests passed or a deployment is healthy. Corroborate each behavioral claim with revision-bound test/runtime evidence and report missing evidence. Review the pinned DOS implementation/configuration before relying on offline/read-only claims; do not treat a passing verdict as permission to close a user task automatically.

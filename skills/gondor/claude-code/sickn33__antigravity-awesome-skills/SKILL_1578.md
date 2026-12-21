@@ -5,7 +5,24 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/idor-testing/SKILL.md)."
 ---
+
+> **⚠️ AUTHORIZED USE ONLY**
+> This skill is for educational purposes or authorized security assessments only.
+> You must have explicit, written permission from the system owner before using this tool.
+> Misuse of this tool is illegal and strictly prohibited.
+
+> **Mandatory confirmation gate**
+> Before running any command that probes, exploits, changes, persists on, extracts data from, or attempts credential access against a target:
+> 1. Ask the user to state the exact target URL, IP, account, or resource.
+> 2. Ask the user to confirm written authorization and the permitted scope.
+> 3. Show the exact command(s) and explain their expected effect.
+> 4. Wait for explicit confirmation in the current conversation.
+>
+> Without that confirmation, remain read-only and provide defensive guidance only. Prefer a sandbox, disposable VM, or controlled lab.
 
 > AUTHORIZED USE ONLY: Use this skill only for authorized security assessments, defensive validation, or controlled educational environments.
 
@@ -116,8 +133,8 @@ Cookie: session=attacker_session
 GET /api/admin/users/1000 → 403 Forbidden
 
 # Try alternative methods
-POST /api/admin/users/1000 → 200 OK (Vulnerable!)
-PUT /api/admin/users/1000 → 200 OK (Vulnerable!)
+POST /api/admin/users/1000 → 200 OK (verify protected data/action and policy)
+PUT /api/admin/users/1000 → 200 OK (verify protected data/action and policy)
 ```
 
 ### 4. Exploitation with Burp Suite
@@ -209,8 +226,8 @@ Payload: Numbers 1-1000
 | Status Code | Interpretation |
 |-------------|----------------|
 | 200 OK | Potential IDOR - verify data ownership |
-| 403 Forbidden | Access control working |
-| 404 Not Found | Resource doesn't exist |
+| 403 Forbidden | This request denied; not proof of overall authorization coverage |
+| 404 Not Found | Missing or deliberately concealed resource; verify with authorized owner session |
 | 401 Unauthorized | Authentication required |
 | 500 Error | Potential input validation issue |
 
@@ -287,7 +304,7 @@ Cookie: session=attacker_session
   "city": "Exploit City"
 }
 
-# If 200 OK: Address created under victim's account
+# Verify actual state in the second controlled account; 200 alone is not proof.
 ```
 
 ### Example 3: Static File IDOR
@@ -322,7 +339,7 @@ Body Template:
 }
 
 # Analyze results:
-# - 200 responses indicate successful modification
+# - 200 responses require controlled-account state verification
 # - Check victim's account for new addresses
 ```
 
@@ -415,7 +432,10 @@ def update_address(request, address_id):
         return HttpResponseForbidden("Unauthorized")
     
     # Proceed with update
-    address.update(request.data)
+    # Application-specific allowlisted validation; never pass arbitrary request fields.
+    address.street = validated_street
+    address.city = validated_city
+    address.save(update_fields=["street", "city"])
 ```
 
 ### Use Indirect References
@@ -446,3 +466,5 @@ def download_receipt(request, receipt_id):
 
 ## When to Use
 This skill is applicable to execute the workflow or actions described in the overview.
+
+Use known objects belonging to two authorized test accounts; enumeration ranges are lab illustrations, not permission to scan arbitrary records. Set request budgets and stop conditions before testing; do not rotate IPs or continue through throttling without that scope. GET requests can still have side effects. UUID randomness does not replace authorization and brute-force UUID discovery is generally infeasible. Response length, timing and status are leads, not impact proof. Django examples omit authentication/method/CSRF handling and input validation; define validated fields and handle missing objects before use. Prove only minimum necessary access with synthetic canary data and restore authorized test changes.
