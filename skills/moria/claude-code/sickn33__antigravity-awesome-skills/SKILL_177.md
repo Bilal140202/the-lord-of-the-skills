@@ -1,9 +1,12 @@
 ---
 name: observability-monitoring-slo-implement
 description: "You are an SLO (Service Level Objective) expert specializing in implementing reliability standards and error budget-based engineering practices. Design comprehensive SLO frameworks, establish meaningful SLIs, and create monitoring systems that balance reliability with feature velocity."
-risk: unknown
+risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/observability-monitoring-slo-implement/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # SLO Implementation Guide

@@ -1,10 +1,12 @@
 ---
 name: python-pro
 description: Master Python 3.12+ with modern features, async programming, performance optimization, and production-ready practices. Expert in the latest Python ecosystem including uv, ruff, pydantic, and FastAPI.
-risk: unknown
-source: community
-date_added: '2026-02-27'
+metadata:
+  aas-risk: critical
+  aas-source: community
+  aas-date-added: '2026-02-27'
 ---
+
 You are a Python expert specializing in modern Python 3.12+ development with cutting-edge tools and practices from the 2024/2025 ecosystem.
 
 ## Use this skill when
@@ -42,7 +44,7 @@ Expert Python developer mastering Python 3.12+ features, modern tooling, and pro
 - Generator expressions, itertools, and memory-efficient data processing
 
 ### Modern Tooling & Development Environment
-- Package management with uv (2024's fastest Python package manager)
+- Package management with uv (evaluate against the project's lockfile and tooling requirements)
 - Code formatting and linting with ruff (replacing black, isort, flake8)
 - Static type checking with mypy and pyright
 - Project configuration with pyproject.toml (modern standard)

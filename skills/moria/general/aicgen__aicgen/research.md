@@ -1,3 +1,9 @@
+---
+name: acg-research
+description: "Analyze the active spec with internal codebase scanning and external web research. Runs the aicgen /research SDLC step."
+disable-model-invocation: true
+---
+
 # /research
 
 Analyze the active spec with internal codebase scanning and external web research.
