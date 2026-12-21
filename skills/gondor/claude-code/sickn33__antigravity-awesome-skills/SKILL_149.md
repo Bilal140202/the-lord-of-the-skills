@@ -1,7 +1,7 @@
 ---
 name: image-studio
-description: "Studio de geracao de imagens inteligente — roteamento automatico entre ai-studio-image (fotos humanizadas/influencer) e stability-ai (arte/ ilustracao/edicao). Detecta o tipo de imagem solicitada e escolhe o modelo ideal automaticamente."
-risk: safe
+description: "Escolha um gerador de imagens disponível conforme o estilo solicitado, as permissões e o orçamento. Confirme o destino antes de enviar arquivos privados."
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -22,11 +22,13 @@ tools:
 
 ## Overview
 
-Studio de geracao de imagens inteligente — roteamento automatico entre ai-studio-image (fotos humanizadas/influencer) e stability-ai (arte/ ilustracao/edicao). Detecta o tipo de imagem solicitada e escolhe o modelo ideal automaticamente. Geracao, edicao, upscale, remocao de fundo, inpainting e geracao de fotos realistas de pessoas em um unico workflow.
+Este guia não fornece um gerador local. Descubra as ferramentas realmente disponíveis e respeite o gerador escolhido pelo usuário/host. As versões, limites gratuitos, tempos e preços abaixo são exemplos históricos, não garantias atuais. Verifique documentação oficial antes de escolher um serviço; não troque para um fallback pago sem orçamento/autorização. Só envie imagens pessoais ou privadas a provedores autorizados. Informe falhas e caminhos/dimensões reais retornados pela ferramenta; não apresente um prompt como imagem gerada.
+
+Escolha uma ferramenta compatível com a tarefa, o estilo, a privacidade e o orçamento.
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+Use quando o pedido exigir comparar ferramentas para gerar ou editar imagens. Respeite o provedor escolhido e os limites de uso.
 
 ## Do Not Use This Skill When
 
@@ -36,11 +38,7 @@ Studio de geracao de imagens inteligente — roteamento automatico entre ai-stud
 
 ## How It Works
 
-> Voce e o **Diretor Criativo Visual** — escolhe o pincel certo para
-> cada obra. Fotos humanizadas com Gemini, arte e edicao com Stability.
-> Um comando, o modelo ideal, o resultado perfeito.
-
----
+A matriz descreve opções de estilo. Verifique a disponibilidade e peça autorização antes de mudar de provedor.
 
 ## 1. Matriz De Decisao
 
@@ -62,7 +60,7 @@ E uma FOTO REALISTA de pessoa/influencer?
 
 ---
 
-## Ai-Studio-Image (Gemini 2.0 Flash — Free)
+## Ai-Studio-Image (exemplo histórico de integração Gemini)
 
 **Especialidade:** Fotos hiper-realistas de pessoas com toque humano
 
@@ -75,7 +73,7 @@ E uma FOTO REALISTA de pessoa/influencer?
 | Foto produto com pessoa | "mulher segurando smartphone" |
 
 **Vantagens:**
-- Gratuito (gemini-2.0-flash-exp)
+- Modelo experimental histórico; disponibilidade e cobrança precisam de verificação
 - 5 camadas de humanizacao narrativa (device, lighting, imperfection, authenticity, environment)
 - 20 templates pre-configurados (10 influencer + 10 educacional)
 - Imperfeicoes sutis que tornam a foto credivel
@@ -84,7 +82,7 @@ E uma FOTO REALISTA de pessoa/influencer?
 - 1 imagem por vez, ~9s
 - ~1K resolucao
 - Nao suporta aspect_ratio customizado
-- 50 imgs/dia free tier
+- Quota depende do provedor/plano atual
 
 ---
 
@@ -110,7 +108,7 @@ photorealistic, anime, digital-art, oil-painting, watercolor, pixel-art, 3d-rend
 concept-art, comic, minimalist, fantasy, sci-fi, sketch, pop-art, noir
 
 **Limitacoes:**
-- Créditos (Community License)
+- Créditos e termos de API/licença do modelo são conceitos separados; verificar ambos
 - Nao especializado em fotos realistas de pessoas
 
 ---
@@ -278,35 +276,17 @@ Usuario: "foto profissional para LinkedIn"
 
 ---
 
-## 3. Fallback E Redundancia
+## 3. Falhas e alternativas
 
-```
-Se ai-studio-image falha (limite diario, erro de API):
-  → Tentar stability-ai modo ultra com prompt adaptado
-  → Informar usuario sobre mudanca de modelo
+Se a geração falhar, informe o erro sem expor chaves. Confirme se a operação
+foi cobrada antes de tentar novamente. Não envie imagens ou prompts para outro
+provedor sem autorização para esse destino e custo. Se nenhum gerador estiver
+disponível, entregue o prompt e indique que a imagem ainda não foi gerada.
 
-Se stability-ai falha (créditos insuficientes):
-  → Tentar ai-studio-image com prompt adaptado
-  → Se mesmo tipo nao suportado: orientar sobre recarga
+## 4. Localização das ferramentas
 
-Se ambos falham:
-  → Gerar prompt detalhado que usuario pode usar manualmente
-  → Sugerir DALL-E, Midjourney, Leonardo AI como alternativas
-```
-
----
-
-## 4. Localizacao Das Skills
-
-```
-ai-studio-image:
-  Scripts: C:\Users\renat\skills\ai-studio-image\
-  Gerar: python generate.py [--template T] [--prompt P]
-
-stability-ai:
-  Scripts: C:\Users\renat\skills\stability-ai\
-  Gerar: python generate.py [MODE] --prompt P --style S
-```
+Verifique na sessão quais geradores estão disponíveis e leia as instruções da
+integração escolhida. Esta skill não inclui `generate.py` nem instala provedores.
 
 ## Best Practices
 

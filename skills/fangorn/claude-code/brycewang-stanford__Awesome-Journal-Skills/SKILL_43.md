@@ -32,6 +32,19 @@ A JBES paper is judged by method experts who read the tables as the evidence. Ex
 
 State the DGP or data source, sample size(s), number of Monte Carlo replications, nominal level, the estimator/test, the inference method, and units. A reader should not need the body to interpret the table.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Generate exhibits from the fitted result, not by retyping numbers (the usual source of
+body-vs-appendix drift). Full map: [`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md).
+
+- **Tables:** `etable` (multi-model columns) or `did_summary_to_latex` straight from the
+  `result_id` — one variable definition, one set of numbers, body and appendix in sync.
+- **Figures:** `plot_from_result` / `enhanced_event_study_plot` / `event_study_table` —
+  axis units and the SE/clustering note baked in.
+- **Every note** names the estimator + clustering (from the result's diagnostics) and
+  states the magnitude in interpretable units.
+
+See a full fitted-result → exhibit chain in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Checklist
 
 - [ ] Size and power readable side-by-side, with nominal level marked
@@ -63,7 +76,9 @@ A hypothetical JBES paper reports a Monte Carlo size-power table for a new break
 | "No baseline, so 'improvement' is unquantified." | Place the incumbent in the same exhibit under identical DGPs |
 | "The note does not let me interpret the table alone." | State DGP/data, n, replications, level, method, and units in every note |
 
-Calibration anchor (hedged): JBES exhibits serve two audiences — a statistician reading Monte Carlo properties and an applied economist reading the payoff — so every table must be legible to both. Exact format specifics are **待核实**.
+Calibration anchor (hedged): JBES exhibits serve two audiences — a statistician reading Monte Carlo
+properties and an applied economist reading the payoff — so every table must be legible to both. Exact
+format specifics are live T&F preflight items.
 
 ## Exhibit pass for Journal of Business & Economic Statistics
 

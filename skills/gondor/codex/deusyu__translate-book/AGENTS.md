@@ -2,21 +2,32 @@
 
 ## Project
 
-translate-book is a Codex Skill that translates books (PDF/DOCX/EPUB) into any language using parallel subagents. Published on ClawHub as `translate-book` and on GitHub as `deusyu/translate-book`.
+translate-book is an Agent Skill for Claude Code, Codex, Cursor, OpenClaw, and other Agent Skills–compatible agents that translates books (PDF/DOCX/EPUB/Markdown) into any language using parallel subagents. Published on ClawHub as `translate-book` and on GitHub as `deusyu/translate-book`.
 
 ## Structure
 
-- `SKILL.md` — Skill definition, the orchestration logic that Codex / OpenClaw follows
-- `scripts/convert.py` — PDF/DOCX/EPUB → Markdown chunks (via Calibre HTMLZ)
+- `SKILL.md` — Skill definition, the orchestration logic that the host agent follows
+- `.claude-plugin/marketplace.json` — Plugin-marketplace manifest for Claude Code / GitHub Copilot CLI / Cursor (single plugin, source `./`)
+- `scripts/convert.py` — PDF/DOCX/EPUB → Markdown chunks (via Calibre HTMLZ); Markdown input (e.g. from MinerU/Marker) skips Calibre
 - `scripts/manifest.py` — SHA-256 chunk tracking and merge validation
+- `scripts/sections.py` — EPUB section detection and shared Markdown boundary checks. Keep decisions in the manifest so preserved originals never enter translation or glossary work.
+- `scripts/docx_sections.py` and `scripts/docx_input.py` — Recognize Word styles and page breaks, then mark selected ranges in a temporary DOCX before Calibre conversion.
+- `scripts/markdown_sections.py` — Identify sections in imported Markdown without invoking Calibre or Pandoc. Use the same preservation plan as for EPUB and DOCX.
 - `scripts/glossary.py` — Term-consistency glossary; per-chunk term tables injected into sub-agent prompts
 - `scripts/chunk_context.py` — Read-only previous/next chunk excerpts injected into sub-agent prompts
 - `scripts/meta.py` — Per-chunk sub-agent observation file schema
 - `scripts/merge_meta.py` — Batch-boundary merge of sub-agent observations into the canonical glossary
 - `scripts/run_state.py` — Selective re-translation planner and run_state.json recorder
-- `scripts/merge_and_build.py` — Merge translated chunks → HTML/DOCX/EPUB/PDF
+- `scripts/figure_text.py` — Text inside figures: lists images awaiting recognition, validates the recognition sidecars, injects their text into chunks so it is translated with the body
+- `scripts/bilingual.py` — Paragraph markers (`<!-- tb:NNNN.KKK -->`) that `convert.py --bilingual` puts between the top-level blocks of chunks and records in `<temp_dir>/bilingual.json`, and pairing source and translation by them
+- `scripts/merge_and_build.py` — Merge translated chunks → HTML/DOCX/EPUB/PDF; also `book_bilingual.html` when the temp dir has `bilingual.json`; without it the merge removes nothing from the chunks
 - `scripts/calibre_html_publish.py` — Calibre format conversion wrapper
-- `scripts/template.html`, `scripts/template_ebook.html` — HTML templates
+- `scripts/calibre_runner.py` — Finds Calibre's `ebook-convert`; runs programs in a session of their own and ends the whole process group when the call ends, except when a signal lands in the few instructions right after an unexpected error
+- `scripts/template.html`, `scripts/template_ebook.html` — HTML templates; the bilingual page's template is `template.html` with the styles `merge_and_build.py` adds when it builds the page
+
+## Prerequisites
+
+- **macOS or Linux.** Native Windows is not supported: every script in `scripts/` that has a command line, and `tests/process_guard.py`, stops at once with a message that points to WSL (Windows Subsystem for Linux). `tests/test_platform.py` and `tests/test_process_guard.py` check this.
 
 ## Testing changes
 
@@ -45,17 +56,27 @@ Verify: all output_chunk*.md files exist, manifest validation passes, output for
 ## Conventions
 
 - Only `chunk*.md` naming — no `page*` legacy support
+- Pipeline output artifacts use the canonical names `book.html`, `book_doc.html`, `book.docx`, `book.epub`, `book.pdf`, and `book_bilingual.html` for a bilingual build. Internal scripts and skip/cache logic depend on these names; if title-based filenames are added later they must be optional aliases/copies, not silent replacements
+- `--delete-outputs` deletes only the files a build recorded in `build_outputs.json` (size and SHA-256), and only while they are unchanged; it never deletes by name. Code that writes an output or copy must call `merge_and_build._record_outputs` once the write has succeeded, and not for a file a step skipped; `--delete-outputs` leaves every file that is not recorded
 - SKILL.md frontmatter must stay single-line per field (OpenClaw parser requirement)
-- Script paths in SKILL.md use `{baseDir}` not hardcoded paths
-- Subagent instructions in SKILL.md must be platform-neutral (work on Codex, OpenClaw, Codex)
+- Script paths in SKILL.md use `"{baseDir}"` (quoted) not hardcoded paths
+- SKILL.md commands hold only fixed text and the placeholders `"{baseDir}"`, `<temp_dir>` and `<NNNN>`; book paths, titles and other external text reach the scripts through files (the Step 2 request file, fixed files in the temp dir). `tests/test_packaging.py` fails on any other command shape and on Markdown outside the plain subset it reads. Fences open with ```` ```bash ````, each line a command, or ```` ```json ````, one object whose fields are in `JSON_FIELDS` and whose strings are in `JSON_STRINGS` or hold no shell syntax; inline code with a space is a command unless it is listed in `PROSE_SPANS`
+- Every test module's first statement is `import process_guard` (`tests/process_guard.py`): from then on a test can start a process only through its runners (`run_skill_command`, `run_script`, `run_tool`, `library_processes`), which give the process its own `HOME`, `TMPDIR` and working directory under a temporary root; any other way that Python code or an audit event can take fails the test, and the guard's docstring lists what it cannot see, such as code that turns it off on purpose. `tests/test_process_guard.py` checks this. A test that runs Pandoc or zsh asks for it with `process_guard.needs()` or `process_guard.installed()`, so that it fails instead of skipping where `TRANSLATE_BOOK_REQUIRED_TOOLS` names the tool
+- SKILL.md defines `{baseDir}` right under its title (the directory containing SKILL.md); only OpenClaw substitutes it, other hosts rely on that definition
+- When the host cannot spawn sub-agents, SKILL.md tells the user and stops; it never falls back to translating chunks sequentially in the main context
+- `.claude-plugin/marketplace.json` has no `version` field, so hosts use the commit SHA as the version and releases need no manifest bump
+- README host tables mark an agent "Verified" only after it passes the minimal test in the README's Compatibility section
+- Subagent instructions in SKILL.md must be platform-neutral (work on Codex, Claude Code, OpenClaw)
 - Checked-in baseline inputs live under `tests/baselines/<book-id>/`; generated full-pipeline outputs live under `tests/.artifacts/`
-- README changes must be synced to both README.md and README.zh-CN.md
-- Releases follow `.claude/commands/release.md` — three commands in order: `git push origin main`, `git tag vX.Y.Z && git push --tags`, `npx clawhub@latest publish ./ --version X.Y.Z`. Do not skip the git tag; it's the only version anchor in the repo
+- `scripts/` and `tests/` must run on Python 3.9: no syntax or standard-library API added after it, such as `match`, `X | Y` types, `zip(strict=True)`, `tomllib`, `contextlib.chdir` or `TestCase.enterContext` (`tests/compat.py` stands in for the last two). The CI job "macOS, system Python" runs everything on the `/usr/bin/python3` of macOS (3.9.6)
+- README changes must be synced to README.md, README.zh-CN.md, and README.ja.md
+- The package published to ClawHub contains only `SKILL.md`, `LICENSE` and `scripts/`; new docs, assets and tests must also be added to `.clawhubignore`
+- Releases follow `.claude/commands/release.md`; agents that cannot run it as a slash command (Codex, Cursor, OpenClaw) read the file directly and follow it, replacing `$1` with the version number
 
 ## Do not
 
 - Do not reintroduce `page*` file support — it was intentionally removed
-- Do not hardcode `~/.Codex/skills/` paths in SKILL.md — use `{baseDir}`
+- Do not hardcode per-runtime skill paths (`~/.agents/skills/`, `~/.claude/skills/`) in SKILL.md — use `{baseDir}`
 - Do not put platform-specific tool names (Agent, sessions_spawn) in `allowed-tools` as the only option — keep the whitelist cross-platform
 - Do not add mtime-based incremental rebuild for HTML/format generation — the current skip logic is intentionally simple (existence check). Metadata/template changes require manual cleanup. This is documented in the README.
 
@@ -63,9 +84,9 @@ Verify: all output_chunk*.md files exist, manifest validation passes, output for
 
 ### Environment
 
-- Python 3.12+ is pre-installed; no version manager needed.
+- Python 3.12 or later is pre-installed; no version manager needed. The project supports Python 3.9+ (see Conventions); `uv python install 3.9` gives a 3.9 to check a change on.
 - System dependencies (Calibre, Pandoc) and pip packages (pypandoc, beautifulsoup4) are installed by the update script.
-- Unit tests only依赖 Python stdlib（不需要 pip 包或外部二进制，直接 `python3 -m unittest discover` 即可运行）。
+- Unit tests depend only on the Python stdlib (no pip packages or external binaries needed; `python3 -m unittest discover` runs as-is). Tests that need Pandoc or zsh skip without them; set `TRANSLATE_BOOK_REQUIRED_TOOLS="pandoc zsh"`, as every CI job does, to make them fail instead. CI runs four jobs (Linux with Python 3.12; Linux with Python 3.15, python-markdown and beautifulsoup4; macOS with Python 3.15; macOS with its system Python, 3.9); that Linux job adds `python-markdown beautifulsoup4` to that list.
 
 ### Running tests
 
@@ -86,5 +107,6 @@ python3 ../../scripts/merge_and_build.py --temp-dir standard-alice_temp --title 
 
 ### Known issues
 
-- Ubuntu's Calibre 7.6.0 package has an EPUB generation bug (bytes/str mismatch in `container.py`). DOCX and PDF generation work fine. This is a distro packaging issue, not a codebase bug.
+- Ubuntu's Calibre 7.6.0 package has an EPUB generation bug (bytes/str mismatch in `container.py`). DOCX and PDF generation work fine for small books. This is a distro packaging issue, not a codebase bug.
+- The same package cannot make the PDF of a book of about a thousand chunks or more: its renderer (Qt WebEngine 6.4) runs out of memory and Calibre stalls until the time limit (240 seconds per MB of `book_doc.html`, at least 600; about 24 minutes for 1216 chunks), so `.pdf` is FAILED (timed out) and `merge_and_build.py` exits 3. The calibre-ebook.com build makes it, using about 9 GB for 1216 chunks. To test large books, install that build in its own directory and put its `ebook-convert` first on PATH.
 - `pypandoc` installs its CLI script to `~/.local/bin` which may not be on PATH, but the Python library import works regardless.

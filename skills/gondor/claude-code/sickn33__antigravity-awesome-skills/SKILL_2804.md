@@ -1,24 +1,30 @@
 ---
-name: deep-research
-description: "Run autonomous research tasks that plan, search, read, and synthesize information into comprehensive reports."
-risk: safe
-source: "https://github.com/sanjay3290/ai-skills/tree/main/skills/deep-research"
-date_added: "2026-02-27"
+name: gemini-deep-research
+description: "Run autonomous multi-step research with Google's Gemini Deep Research Agent: kick off a query, poll progress, and collect a cited report for market analysis or literature reviews."
+category: research
+risk: critical
+source: https://github.com/sanjay3290/ai-skills/tree/main/skills/deep-research
+source_repo: sanjay3290/ai-skills
+source_type: community
+date_added: "2026-07-09"
+author: sanjay3290
+tags: [research, gemini, google, reports]
+tools: [claude, cursor, gemini]
+license: "Apache-2.0"
+license_source: "https://github.com/sanjay3290/ai-skills/blob/main/LICENSE"
 ---
 
 # Gemini Deep Research Skill
 
+## When to Use
+
+- Use when a question needs autonomous multi-step research with cited sources (market analysis, literature reviews, competitive scans)
+- Use when you want to start a Gemini Deep Research run, poll its progress, and collect the final report
+- Use when a quick web search is not enough and a structured, source-grounded report is required
+
 Run autonomous research tasks that plan, search, read, and synthesize information into comprehensive reports.
 
-## When to Use This Skill
-
-Use this skill when:
-- Performing market analysis
-- Conducting competitive landscaping
-- Creating literature reviews
-- Doing technical research
-- Performing due diligence
-- Need detailed, cited research reports
+Modified: polling compatibility and cache/privacy review; no live API test. Streaming is disabled because the bundled legacy parser uses obsolete event names.
 
 ## Requirements
 
@@ -33,7 +39,14 @@ Use this skill when:
    ```bash
    export GEMINI_API_KEY=your-api-key-here
    ```
-   Or create a `.env` file in the skill directory.
+   Or create a gitignored `.env` file in the skill directory; dotenv is optional and environment values take precedence.
+
+## Safety Gate
+
+Before starting a research job, show the user the exact query, the fact that it will be sent
+to Google's Gemini service, the expected cost range, and the output destination. Start a job
+only after explicit approval. Do not include private workspace material, credentials, personal
+data, or confidential customer information in a query.
 
 ## Usage
 
@@ -102,9 +115,9 @@ python3 scripts/research.py --list
 
 ## Workflow
 
-1. User requests research → Run `--query "..."`
+1. Present exact query, destination and current cost estimate; obtain the Safety Gate approval before `--query`.
 2. Inform user of estimated time (2-10 minutes)
-3. Monitor with `--stream` or poll with `--status`
+3. Poll with `--status`; `--stream` is disabled before starting a job.
 4. Return formatted results
 5. Use `--continue` for follow-up questions
 
@@ -115,6 +128,13 @@ python3 scripts/research.py --list
 - **130**: Cancelled by user (Ctrl+C)
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+- The local cache writes IDs/status/timestamps; old history may contain prompts. Serialize writers. Timeout or Ctrl+C stops local waiting only and does not cancel remote billing.
+- Prices/timings above are historical examples; verify the preview model and pricing before use.
+- Each research job is a paid, third-party API request; costs and availability can change, and
+  the listed estimate is not a spending authorization.
+- Reports may contain incomplete, stale, or incorrect citations. Verify consequential claims
+  against primary sources.
+- This skill cannot guarantee that a prompt is safe to disclose; redact proprietary or personal
+  material before requesting user approval.
+- An API key must remain local and must never be committed, printed, or sent in a query.

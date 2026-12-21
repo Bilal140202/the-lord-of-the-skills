@@ -1,7 +1,7 @@
 ---
 name: azure-containerregistry-py
 description: Azure Container Registry SDK for Python. Use for managing container images, artifacts, and repositories.
-risk: unknown
+risk: critical
 source: community
 date_added: '2026-02-27'
 ---
@@ -27,6 +27,7 @@ AZURE_CONTAINERREGISTRY_ENDPOINT=https://<registry-name>.azurecr.io
 ### Entra ID (Recommended)
 
 ```python
+import os
 from azure.containerregistry import ContainerRegistryClient
 from azure.identity import DefaultAzureCredential
 
@@ -214,6 +215,8 @@ async def list_repos():
 
 ## Clean Up Old Images
 
+Do not execute deletion directly from age or missing tags alone: untagged digests can still be deployed or referenced by multi-architecture manifests. Inventory dependencies and current workloads, present the exact candidate digests and obtain deletion authorization with a retention/recovery policy. Use a dry-run candidate report before the mutating loop below.
+
 ```python
 from datetime import datetime, timedelta, timezone
 
@@ -252,7 +255,7 @@ for manifest in client.list_manifest_properties("my-image"):
 7. **Check manifest.tags** before deleting to avoid removing tagged images
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to inspect container repositories, tags and artifact manifests.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -1,3 +1,9 @@
+---
+name: acg-plan
+description: "Produce a phased, checkpoint-driven implementation plan based on the spec and research findings. Runs the aicgen /plan SDLC step."
+disable-model-invocation: true
+---
+
 # /plan
 
 Produce a phased, checkpoint-driven implementation plan based on the spec and research findings.

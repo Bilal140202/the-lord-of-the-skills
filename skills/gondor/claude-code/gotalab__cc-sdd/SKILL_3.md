@@ -1,12 +1,13 @@
 ---
 name: kiro-validate-impl
 description: Validate feature-level integration after all tasks are implemented. Checks cross-task consistency, full test suite, and overall spec coverage.
+allowed-tools: Read, Bash, Grep, Glob, Agent
+argument-hint: <feature-name> [task-numbers]
 ---
 
+# kiro-validate-impl Skill
 
-# Implementation Integration Validation
-
-<background_information>
+## Role
 Individual tasks are usually reviewed during implementation. Your job is to catch problems that only become visible when looking across all tasks together.
 
 Boundary terminology continuity:
@@ -15,6 +16,7 @@ Boundary terminology continuity:
 - tasks constrain execution with `_Boundary:_`
 - feature validation checks for cross-task `Boundary Violations`
 
+## Core Mission
 - **Success Criteria**:
   - All tasks marked `[x]` in tasks.md
   - Full test suite passes (not just per-task tests)
@@ -23,55 +25,41 @@ Boundary terminology continuity:
   - Design structure is reflected end-to-end (not just per-component)
   - No orphaned code, conflicting implementations, integration seams, or boundary spillover
 
-**What This Skill Does NOT Do**: This skill is not a full replacement for task-local review during `@kiro-impl`. This skill does NOT re-check every individual task acceptance criterion, every per-file reality check, or every single-task spec detail unless a concrete integration finding forces it.
+## What This Skill Does NOT Do
+This skill is not a full replacement for task-local review during `/kiro-impl`. This skill does **not** re-check:
+- Individual task acceptance criteria
+- Per-file reality checks (mock/stub detection)
+- Single-task spec alignment
 
 This skill's main question is: when the completed tasks are viewed together, do they still respect the designed boundary seams and dependency direction?
-</background_information>
 
-<instructions>
 ## Execution Steps
 
-### 1. Detect Validation Target
+### Step 1: Detect Validation Target
 
-**If no arguments provided** (`$1` empty):
-- Parse conversation history for `@kiro-impl <feature> [tasks]` commands
-- Extract feature names and task numbers from each execution
-- Aggregate all implemented tasks by feature
+**If no arguments provided**:
+- Parse conversation history for `/kiro-impl` commands to detect recently implemented features and tasks
+- Scan `{{KIRO_DIR}}/specs/` for features with completed tasks `[x]`
 - Report detected implementations (e.g., "user-auth: 1.1, 1.2, 1.3")
-- If no history found, scan `{{KIRO_DIR}}/specs/` for features with completed tasks `[x]`
 
-**If feature provided** (`$1` present, `$2` empty):
+**If feature provided** (feature specified, tasks empty):
 - Use specified feature
-- Detect all completed tasks `[x]` in `{{KIRO_DIR}}/specs/$1/tasks.md`
+- Detect all completed tasks `[x]` in `{{KIRO_DIR}}/specs/{feature}/tasks.md`
 
-**If both feature and tasks provided** (`$1` and `$2` present):
+**If both feature and tasks provided** (explicit mode):
 - Validate specified feature and tasks only (e.g., `user-auth 1.1,1.2`)
 
-#### Sub-agent Dispatch (parallel)
+### Step 2: Gather Context
 
-The following validation dimensions are independent and can be dispatched as **sub-agents**. The agent should decide the optimal decomposition based on feature scope — split, merge, or skip sub-agents as appropriate. Each sub-agent returns a **structured findings summary** to keep the main context clean for GO/NO-GO synthesis.
-
-**Typical validation dimensions** (adjust as appropriate):
-- **Test execution**: Run the complete test suite, report pass/fail with details
-- **Requirements coverage**: Build requirements → implementation matrix, report gaps
-- **Design alignment**: Verify architecture matches design.md, report drift and dependency violations
-- **Cross-task integration**: Verify data flows, API contracts, shared state consistency
-
-If multi-agent is not available, run checks sequentially in main context.
-
-After all checks complete, synthesize findings for GO/NO-GO/MANUAL_VERIFY_REQUIRED assessment.
-
-If the implementation run explicitly skipped task-local review (for example `--review off`), tighten scrutiny on obvious task-level gaps that surface during integration validation and call out that reduced review coverage in the report.
-
-### 2. Load Context
-
-For each detected feature:
+Reuse steering/spec context already available from conversation; load missing context below for each detected feature.
+Select skills for the current task even when steering/spec context is already available:
 - Read `{{KIRO_DIR}}/specs/<feature>/spec.json` for metadata
 - Read `{{KIRO_DIR}}/specs/<feature>/requirements.md` for requirements
 - Read `{{KIRO_DIR}}/specs/<feature>/design.md` for design structure
 - Read `{{KIRO_DIR}}/specs/<feature>/tasks.md` for task list and Implementation Notes
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to the validated boundaries, runtime prerequisites, integrations, domain rules, security/performance constraints, or team conventions that affect the GO/NO-GO call
+- Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
 
 **Discover canonical validation commands**:
 - Inspect repository-local sources of truth in this order: project scripts/manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, app manifests), task runners (`Makefile`, `justfile`), CI/workflow files, existing e2e/integration configs, then `README*`
@@ -80,9 +68,25 @@ For each detected feature:
 - For `SMOKE_COMMANDS`, choose the lightest trustworthy runtime-liveness check for the app shape (for example: root URL load, Electron launch, CLI `--help`, service health endpoint, mobile simulator/e2e harness if one already exists)
 - If multiple candidates exist, prefer the command with the smallest setup cost that still exercises the real built artifact
 
-### 3. Execute Integration Validation
+### Step 3: Execute Integration Validation
+
+#### Subagent Dispatch (parallel)
+
+The following validation dimensions are independent and can be dispatched as **subagents** via the Agent tool. The agent should decide the optimal decomposition based on feature scope — split, merge, or skip subagents as appropriate. Each subagent returns a **structured findings summary** to keep the main context clean for GO/NO-GO synthesis.
+
+**Typical validation dimensions** (adjust as appropriate):
+- **Test execution**: Run the complete test suite, report pass/fail with details
+- **Requirements coverage**: Build requirements → implementation matrix, report gaps
+- **Design alignment**: Verify architecture matches design.md, report drift and dependency violations
+- **Cross-task integration**: Verify data flows, API contracts, shared state consistency
+
+For simple features (few tasks, small scope), run checks in main context without subagent dispatch.
+
+If the implementation run explicitly skipped task-local review (for example `--review off`), tighten scrutiny on obvious task-level gaps that surface during integration validation and call out that reduced review coverage in the report.
 
 #### Mechanical Checks (run commands, use results)
+
+These checks apply at the feature level. Use command output as the primary signal.
 
 **A. Full Test Suite**
 - Run the discovered canonical full-test command. Use the exit code.
@@ -137,7 +141,7 @@ For each detected feature:
 - Check for any tasks still marked `_Blocked:_` — report why and assess impact on feature completeness
 - Review `## Implementation Notes` in tasks.md for cross-cutting insights that need attention
 
-### 4. Generate Report
+### Step 4: Generate Report
 
 Before returning `GO`, apply the `kiro-verify-completion` protocol to the feature-level claim. Tests alone are insufficient: include full-suite, runtime liveness, coverage, integration, design-alignment, and blocked-task status in the evidence.
 
@@ -175,17 +179,16 @@ Provide summary in the language specified in spec.json:
 - REMEDIATION: <if NO-GO: specific, actionable steps to fix each issue>
 ```
 
-If NO-GO, REMEDIATION is mandatory — identify the exact issue and what needs to change.
+If NO-GO, REMEDIATION is mandatory — identify the exact issue and what needs to change. Vague feedback is not acceptable.
 
 ## Important Constraints
 - **Strict Final Gate**: Return `GO` only when all integration checks passed; return `NO-GO` for concrete failures and `MANUAL_VERIFY_REQUIRED` when mandatory validation could not be completed
 - **Boundary integrity over convenience**: Do not return `GO` if the feature only works by smearing responsibilities across boundaries, even when tests pass
-</instructions>
 
 ## Safety & Fallback
 
 ### Error Scenarios
-- **No Implementation Found**: If no `@kiro-impl` in history and no `[x]` tasks, report "No implementations detected"
+- **No Implementation Found**: If no `[x]` tasks found, report "No implementations detected"
 - **Test Command Unknown**: Return `MANUAL_VERIFY_REQUIRED` and explain which validation command is missing; do not return `GO`
 - **Missing Spec Files**: Stop with error if spec.json/requirements.md/design.md missing
 
@@ -195,12 +198,9 @@ If NO-GO, REMEDIATION is mandatory — identify the exact issue and what needs t
 - Feature validated end-to-end and ready for deployment or next feature
 
 **If NO-GO Decision**:
-- Address integration issues listed
-- Re-run `@kiro-impl <feature> [tasks]` for targeted fixes
-- Re-validate with `@kiro-validate-impl [feature]`
-
-**Session Interrupted**:
-- Safe to re-run — validation is read-only and idempotent
+- Address issues listed in REMEDIATION
+- Re-run `/kiro-impl {feature} [tasks]` for targeted fixes
+- Re-validate with `/kiro-validate-impl {feature}`
 
 **If MANUAL_VERIFY_REQUIRED**:
 - Do not treat the feature as complete

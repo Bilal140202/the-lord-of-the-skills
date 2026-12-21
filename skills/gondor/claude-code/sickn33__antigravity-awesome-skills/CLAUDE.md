@@ -1,28 +1,29 @@
-# dbos-typescript
+---
+name: dbos-typescript
+description: "Guide for building reliable, fault-tolerant TypeScript applications with DBOS durable workflows. Use when adding DBOS to existing TypeScript code, creating workflows and steps, or using queues for concurrency control."
+risk: critical
+source: "https://docs.dbos.dev/"
+date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/dbos-inc/agent-skills/blob/c3767039ea30dc5b92851f631c315caa1d473365/LICENSE"
+license_attribution: "Adapted for AAS from dbos-inc/agent-skills (skills/dbos-typescript/SKILL.md)."
+---
 
-> **Note:** `CLAUDE.md` is a symlink to this file.
+# DBOS TypeScript Best Practices
 
-## Overview
+Guide for building reliable, fault-tolerant TypeScript applications with DBOS durable workflows.
 
-DBOS TypeScript SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing TypeScript code with DBOS, creating workflows and steps, using queues, using DBOSClient from external applications, or building applications that need to be resilient to failures.
+## When to Use
+Reference these guidelines when:
+- Adding DBOS to existing TypeScript code
+- Creating workflows and steps
+- Using queues for concurrency control
+- Implementing workflow communication (events, messages, streams)
+- Configuring and launching DBOS applications
+- Using DBOSClient from external applications
+- Testing DBOS applications
 
-## Structure
-
-```
-dbos-typescript/
-  SKILL.md       # Main skill file - read this first
-  AGENTS.md      # This navigation guide
-  CLAUDE.md      # Symlink to AGENTS.md
-  references/    # Detailed reference files
-```
-
-## Usage
-
-1. Read `SKILL.md` for the main skill instructions
-2. Browse `references/` for detailed documentation on specific topics
-3. Reference files are loaded on-demand - read only what you need
-
-## Reference Categories
+## Rule Categories by Priority
 
 | Priority | Category | Impact | Prefix |
 |----------|----------|--------|--------|
@@ -36,59 +37,79 @@ dbos-typescript/
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
 
-Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md`).
+## Critical Rules
 
-## Available References
+### Installation
 
-**Advanced** (`advanced-`):
-- `references/advanced-patching.md`
-- `references/advanced-versioning.md`
+Install a supported SDK version compatible with the existing application and pin it in the lockfile. For a new project, first verify the current official release:
 
-**Client** (`client-`):
-- `references/client-enqueue.md`
-- `references/client-setup.md`
+```bash
+npm install @dbos-inc/dbos-sdk@<verified-version>
+```
 
-**Communication** (`comm-`):
-- `references/comm-events.md`
-- `references/comm-messages.md`
-- `references/comm-streaming.md`
+### DBOS Configuration and Launch
 
-**Lifecycle** (`lifecycle-`):
-- `references/lifecycle-config.md`
-- `references/lifecycle-express.md`
+A DBOS application MUST configure and launch DBOS before running any workflows:
 
-**Pattern** (`pattern-`):
-- `references/pattern-classes.md`
-- `references/pattern-debouncing.md`
-- `references/pattern-idempotency.md`
-- `references/pattern-scheduled.md`
-- `references/pattern-sleep.md`
+```typescript
+import { DBOS } from "@dbos-inc/dbos-sdk";
 
-**Queue** (`queue-`):
-- `references/queue-basics.md`
-- `references/queue-concurrency.md`
-- `references/queue-deduplication.md`
-- `references/queue-listening.md`
-- `references/queue-partitioning.md`
-- `references/queue-priority.md`
-- `references/queue-rate-limiting.md`
+async function main() {
+  DBOS.setConfig({
+    name: "my-app",
+    systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL,
+  });
+  await DBOS.launch();
+  await myWorkflow();
+}
 
-**Step** (`step-`):
-- `references/step-basics.md`
-- `references/step-retries.md`
-- `references/step-transactions.md`
+main().catch(error => { console.error(error); process.exitCode = 1; });
+```
 
-**Testing** (`test-`):
-- `references/test-setup.md`
+### Workflow and Step Structure
 
-**Workflow** (`workflow-`):
-- `references/workflow-background.md`
-- `references/workflow-constraints.md`
-- `references/workflow-control.md`
-- `references/workflow-determinism.md`
-- `references/workflow-introspection.md`
-- `references/workflow-timeout.md`
+Workflows are comprised of steps. Any function performing complex operations or accessing external services must be run as a step using `DBOS.runStep`:
 
----
+```typescript
+import { DBOS } from "@dbos-inc/dbos-sdk";
 
-*31 reference files across 9 categories*
+async function fetchData() {
+  return await fetch("https://api.example.com").then(r => r.json());
+}
+
+async function myWorkflowFn() {
+  const result = await DBOS.runStep(fetchData, { name: "fetchData" });
+  return result;
+}
+const myWorkflow = DBOS.registerWorkflow(myWorkflowFn);
+```
+
+### Key Constraints
+
+- Do NOT call, start, or enqueue workflows from within steps
+- Do NOT use threads or uncontrolled concurrency to start workflows - use `DBOS.startWorkflow` or queues
+- Workflows MUST be deterministic - non-deterministic operations go in steps
+- Do NOT modify global variables from workflows or steps
+
+## How to Use
+
+Read individual rule files for detailed explanations and examples:
+
+```
+references/lifecycle-config.md
+references/workflow-determinism.md
+references/queue-concurrency.md
+```
+
+## References
+
+- https://docs.dbos.dev/
+- https://github.com/dbos-inc/dbos-transact-ts
+
+## Limitations
+- Examples are version-specific sketches; verify signatures and migration guidance against the installed SDK. Register workflows/steps before launch. Keep database credentials private.
+- Step replay/retries can repeat external effects. Use stable provider-side idempotency keys and application transactions; a workflow ID alone does not guarantee a card is charged only once.
+- Database reset, cancellation, resume and fork examples require an explicit target and authorization; they may destroy data, bypass queue limits or repeat effects.
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -50,13 +50,25 @@ When delivering Well-Architected guidance:
 
 ## Skills
 
-Well-Architected skills are available as reusable playbooks in the `skills/` directory. If the user requests a specific audit or plan (e.g. WA review, security assessment, reliability improvement plan), locate and follow the step-by-step instructions in the corresponding skill directory:
-- [wa-review](file:///skills/wa-review/SKILL.md) (Full Well-Architected review)
-- [security-assessment](file:///skills/security-assessment/SKILL.md) (Security posture assessment)
-- [reliability-improvement-plan](file:///skills/reliability-improvement-plan/SKILL.md) (Reliability remediation plan)
-- [cost-optimization-review](file:///skills/cost-optimization-review/SKILL.md) (Cost optimization audit)
-- [performance-efficiency](file:///skills/performance-efficiency/SKILL.md) (Performance efficiency review)
-- [sustainability-optimization](file:///skills/sustainability-optimization/SKILL.md) (Sustainability optimization review)
-- [migration-readiness](file:///skills/migration-readiness/SKILL.md) (Migration readiness assessment)
-- [architecture-decision-record](file:///skills/architecture-decision-record/SKILL.md) (Architecture decision record template)
-- [wa-builder](file:///skills/wa-builder/SKILL.md) (Understand Well-Architected for your workload and generate visual artifacts: annotated diagrams, decision trees, roadmaps)
+Well-Architected skills are available as slash commands:
+
+**Core skills:**
+- `/aws-well-architected-framework-review` — Full or pillar-scoped WA assessment (supports all 6 pillars as deep-dives)
+- `/wa-builder` — Learn WA + produce artifacts (diagrams, decision trees, roadmaps, ADRs)
+- `/wa-guardrails` — Generate preventive controls (Config rules, SCPs, CI checks)
+- `/wafr-facilitator` — Prepare conversational WAFR facilitation with customers
+- `/migration-readiness` — 7 Rs migration assessment
+
+**Pillar aliases** (route to aws-well-architected-framework-review with pillar scope):
+- `/security-assessment` → Security pillar deep-dive
+- `/reliability-improvement-plan` → Reliability pillar deep-dive
+- `/cost-optimization-review` → Cost Optimization pillar deep-dive
+- `/performance-efficiency` → Performance Efficiency pillar deep-dive
+- `/sustainability-optimization` → Sustainability pillar deep-dive
+- `/operational-excellence` → Operational Excellence pillar deep-dive
+- `/architecture-decision-record` → wa-builder ADR mode
+
+<!--
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+SPDX-License-Identifier: MIT-0
+-->

@@ -12,7 +12,7 @@ description: Use when building or auditing tables and figures for a Quantitative
 - Figures/tables are collected at the end instead of placed in-text
 - You are preparing final files and need the right formats and notes
 
-## QE house rules for exhibits (verified 2026-06-01)
+## QE house rules for exhibits (source map refreshed 2026-06-20)
 
 QE applies specific presentation rules that differ from most journals:
 
@@ -35,6 +35,17 @@ QE applies specific presentation rules that differ from most journals:
 - Avoid chartjunk (no 3D, minimal color); vector output for print resolution.
 - Caption states what the reader should conclude, with the key number in the text.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Generate exhibits from the fitted result, not by retyping numbers. Full map:
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). Quantitative Economics spans structural and applied micro; the chain serves its reduced-form lane, structural estimation uses its own toolkit.
+
+- **Tables:** `etable` (multi-model) or `did_summary_to_latex` straight from the `result_id`.
+- **Figures:** `plot_from_result` / `enhanced_event_study_plot` / `event_study_table` —
+  axis units and the SE/clustering note baked in.
+- **Every note** names the estimator + clustering and states the magnitude in interpretable units.
+
+See a full fitted-result → exhibit chain in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Checklist
 
 - [ ] No asterisks or boldface for significance anywhere in tables or figures

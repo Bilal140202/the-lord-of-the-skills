@@ -1,6 +1,7 @@
 ---
 name: deep-research
 description: Multi-source deep research using firecrawl and exa MCPs. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations.
+origin: EGC
 ---
 
 # Deep Research
@@ -123,7 +124,7 @@ Sub-questions investigated: [list]
 
 ## Parallel Research with Subagents
 
-For broad topics, use Gemini Code's Task tool to parallelize:
+For broad topics, use Claude Code's Task tool to parallelize:
 
 ```
 Launch 3 research agents in parallel:

@@ -1,53 +1,51 @@
 ---
-name: ry-deploy
-description: "Подготовь Gemini deploy/release handoff. EN: prepare Gemini deploy or release handoff."
+name: ry-start
+description: "Выполни полный Antigravity rldyour task lifecycle. EN: full Antigravity rldyour task lifecycle."
 ---
 
 # Purpose
 
-Prepare and verify deployment, release, or publication work for Gemini adapter
-changes.
+Implement a scoped task in this Antigravity CLI adapter with validated code, docs, and
+sync state.
 
-# Native Gemini Boundary
+# Native Antigravity Boundary
 
-Gemini headless prompts are allowed for smoke/doctor/CI checks only. Persistent
-orchestration remains cmux visible-terminal-only.
+Use Antigravity-native commands, skills, subagents, hooks, policies, and settings.
+Antigravity subagents are local delegation helpers, not cmux orchestration.
 
 # When To Use
 
-Use when a request includes deploy, release, publish, rollout, server, or
-production handoff.
+Use when the owner asks Antigravity CLI to implement or repair a scoped task.
 
 # Inputs
 
-- Target environment or release repository.
-- Branch, tag, artifact, credential, health-check, and rollback requirements.
-- Current validator and GitHub release evidence.
+- User request and acceptance criteria.
+- Context from `ry-init` when needed.
+- Source files, validators, tests, and relevant official documentation.
 
 # Procedure
 
-1. Confirm target, credentials policy, and rollback path.
-2. Run required validators and artifact hygiene checks.
-3. Confirm GitHub release/CI evidence where applicable.
-4. Execute only explicitly authorized deploy/release steps.
-5. Report artifact paths, run URLs, health checks, and rollback criteria.
+1. Gather enough context before editing.
+2. Plan the smallest coherent change.
+3. Implement using local patterns and Antigravity-native surfaces.
+4. Run scope-matching validators and tests.
+5. Sync memories/docs/git state only when project policy allows and facts changed.
 
 # Evidence Required
 
-Commands, artifact paths, release tags, GitHub run URLs, health check output,
-and explicit `NOT_PROVEN` gaps.
+Changed paths, commands run, validator/test results, release or runtime evidence,
+and remaining blockers.
 
 # Forbidden Actions
 
-Do not invent credentials, servers, release tags, CI proof, or background
-orchestrators.
+No fake green checks, unbounded hooks, secrets, runtime caches, hidden
+orchestrators, or branch deletion without explicit owner confirmation.
 
 # Acceptance Checks
 
-Release/deploy state is reproducible from source-of-truth commands and clean
-artifacts.
+The changed scope passes its adapter validators plus the root integration gates
+that reference it.
 
 # Failure Reporting
 
-Lead with blockers that prevent safe deploy or release.
-
+Lead with blockers and exact failed commands, then list safe next actions.

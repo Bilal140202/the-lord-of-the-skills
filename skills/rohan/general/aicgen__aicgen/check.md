@@ -1,3 +1,9 @@
+---
+name: acg-check
+description: "Verify the current implementation against the active spec — tests, code review, and regression check. Runs the aicgen /check SDLC step."
+disable-model-invocation: true
+---
+
 # /check
 
 Verify the current implementation against the active spec — tests, code review, and regression check.

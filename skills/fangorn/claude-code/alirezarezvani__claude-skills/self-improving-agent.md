@@ -1,173 +1,84 @@
----
-title: "Self-Improving Agent — Agent Skill & Codex Plugin"
-description: "Curate Claude Code's auto-memory into durable project knowledge. Analyze MEMORY.md for patterns, promote proven learnings to CLAUDE.md and."
----
+# Self-Improving Agent — Claude Code Instructions
 
-# Self-Improving Agent
+This plugin helps you curate Claude Code's auto-memory into durable project knowledge.
 
-<div class="page-meta" markdown>
-<span class="meta-badge">:material-code-braces: Engineering - Core</span>
-<span class="meta-badge">:material-identifier: `self-improving-agent`</span>
-<span class="meta-badge">:material-github: <a href="https://github.com/alirezarezvani/claude-skills/tree/main/engineering-team/self-improving-agent/skills/self-improving-agent/SKILL.md">Source</a></span>
-</div>
+## Commands
 
-<div class="install-banner" markdown>
-<span class="install-label">Install:</span> <code>claude /plugin install engineering-skills</code>
-</div>
+Use the `/si:` namespace for all commands:
 
+- `/si:memory-review` — Analyze auto-memory health and find promotion candidates
+- `/si:promote <pattern>` — Graduate a learning to CLAUDE.md or `.claude/rules/`
+- `/si:extract <pattern>` — Create a reusable skill from a proven pattern
+- `/si:memory-status` — Quick memory health dashboard
+- `/si:remember <knowledge>` — Explicitly save something to auto-memory
 
-> Auto-memory captures. This plugin curates.
+## How auto-memory works
 
-Claude Code's auto-memory (v2.1.32+) automatically records project patterns, debugging insights, and your preferences in `MEMORY.md`. This plugin adds the intelligence layer: it analyzes what Claude has learned, promotes proven patterns into project rules, and extracts recurring solutions into reusable skills.
+Claude Code maintains `~/.claude/projects/<project-path>/memory/MEMORY.md` automatically. The first 200 lines load into every session. When it grows too large, Claude moves details into topic files like `debugging.md` or `patterns.md`.
 
-## Quick Reference
+This plugin reads that directory — it never creates its own storage.
 
-| Command | What it does |
-|---------|-------------|
-| `/si:review` | Analyze MEMORY.md — find promotion candidates, stale entries, consolidation opportunities |
-| `/si:promote` | Graduate a pattern from MEMORY.md → CLAUDE.md or `.claude/rules/` |
-| `/si:extract` | Turn a proven pattern into a standalone skill |
-| `/si:status` | Memory health dashboard — line counts, topic files, recommendations |
-| `/si:remember` | Explicitly save important knowledge to auto-memory |
+## When to use each command
 
-## How It Fits Together
-
+### After completing a feature or debugging session
 ```
-┌─────────────────────────────────────────────────────────┐
-│                  Claude Code Memory Stack                │
-├─────────────┬──────────────────┬────────────────────────┤
-│  CLAUDE.md  │   Auto Memory    │   Session Memory       │
-│  (you write)│   (Claude writes)│   (Claude writes)      │
-│  Rules &    │   MEMORY.md      │   Conversation logs    │
-│  standards  │   + topic files  │   + continuity         │
-│  Full load  │   First 200 lines│   Contextual load      │
-├─────────────┴──────────────────┴────────────────────────┤
-│              ↑ /si:promote        ↑ /si:review          │
-│         Self-Improving Agent (this plugin)               │
-│              ↓ /si:extract    ↓ /si:remember            │
-├─────────────────────────────────────────────────────────┤
-│  .claude/rules/    │    New Skills    │   Error Logs     │
-│  (scoped rules)    │    (extracted)   │   (auto-captured)│
-└─────────────────────────────────────────────────────────┘
+/si:memory-review
 ```
+Check if anything Claude learned should become a permanent rule.
 
-## Installation
-
-### Claude Code (Plugin)
+### When a pattern keeps coming up
 ```
-/plugin marketplace add alirezarezvani/claude-skills
-/plugin install self-improving-agent@claude-code-skills
+/si:promote "Always run migrations before tests in this project"
 ```
+Moves it from MEMORY.md (background note) to CLAUDE.md (enforced rule).
 
-### OpenClaw
-```bash
-clawhub install self-improving-agent
+### When you solved something non-obvious that could help other projects
 ```
-
-### Codex CLI
-```bash
-./scripts/codex-install.sh --skill self-improving-agent
+/si:extract "Docker build fix for ARM64 platform mismatch"
 ```
+Creates a standalone skill with SKILL.md, ready to install elsewhere.
 
-## Memory Architecture
-
-### Where things live
-
-| File | Who writes | Scope | Loaded |
-|------|-----------|-------|--------|
-| `./CLAUDE.md` | You (+ `/si:promote`) | Project rules | Full file, every session |
-| `~/.claude/CLAUDE.md` | You | Global preferences | Full file, every session |
-| `~/.claude/projects/<path>/memory/MEMORY.md` | Claude (auto) | Project learnings | First 200 lines |
-| `~/.claude/projects/<path>/memory/*.md` | Claude (overflow) | Topic-specific notes | On demand |
-| `.claude/rules/*.md` | You (+ `/si:promote`) | Scoped rules | When matching files open |
-
-### The promotion lifecycle
-
+### To check memory capacity
 ```
-1. Claude discovers pattern → auto-memory (MEMORY.md)
-2. Pattern recurs 2-3x → /si:review flags it as promotion candidate
-3. You approve → /si:promote graduates it to CLAUDE.md or rules/
-4. Pattern becomes an enforced rule, not just a note
-5. MEMORY.md entry removed → frees space for new learnings
+/si:memory-status
 ```
+Shows line counts, topic files, stale entries, and recommendations.
 
-## Core Concepts
+## Key principle
 
-### Auto-memory is capture, not curation
+**Don't fight auto-memory — orchestrate it.**
 
-Auto-memory is excellent at recording what Claude learns. But it has no judgment about:
-- Which learnings are temporary vs. permanent
-- Which patterns should become enforced rules
-- When the 200-line limit is wasting space on stale entries
-- Which solutions are good enough to become reusable skills
-
-That's what this plugin does.
-
-### Promotion = graduation
-
-When you promote a learning, it moves from Claude's scratchpad (MEMORY.md) to your project's rule system (CLAUDE.md or `.claude/rules/`). The difference matters:
-
-- **MEMORY.md**: "I noticed this project uses pnpm" (background context)
-- **CLAUDE.md**: "Use pnpm, not npm" (enforced instruction)
-
-Promoted rules have higher priority and load in full (not truncated at 200 lines).
-
-### Rules directory for scoped knowledge
-
-Not everything belongs in CLAUDE.md. Use `.claude/rules/` for patterns that only apply to specific file types:
-
-```yaml
-# .claude/rules/api-testing.md
----
-paths:
-  - "src/api/**/*.test.ts"
-  - "tests/api/**/*"
----
-- Use supertest for API endpoint testing
-- Mock external services with msw
-- Always test error responses, not just happy paths
-```
-
-This loads only when Claude works with API test files — zero overhead otherwise.
+- Auto-memory is great at capturing patterns. Let it do its job.
+- This plugin adds judgment: what's worth keeping, what should be promoted, what's stale.
+- Promoted rules in CLAUDE.md have higher priority than MEMORY.md entries.
+- Removing promoted entries from MEMORY.md frees space for new learnings.
 
 ## Agents
 
-### memory-analyst
-Analyzes MEMORY.md and topic files to identify:
-- Entries that recur across sessions (promotion candidates)
-- Stale entries referencing deleted files or old patterns
-- Related entries that should be consolidated
-- Gaps between what MEMORY.md knows and what CLAUDE.md enforces
-
-### skill-extractor
-Takes a proven pattern and generates a complete skill:
-- SKILL.md with proper frontmatter
-- Reference documentation
-- Examples and edge cases
-- Ready for `/plugin install` or `clawhub publish`
+- **memory-analyst**: Spawned by `/si:memory-review` to analyze patterns across memory files
+- **skill-extractor**: Spawned by `/si:extract` to generate complete skill packages
 
 ## Hooks
 
-### error-capture (PostToolUse → Bash)
-Monitors command output for errors. When detected, appends a structured entry to auto-memory with:
-- The command that failed
-- Error output (truncated)
-- Timestamp and context
-- Suggested category
+The `error-capture.sh` hook fires on `PostToolUse` (Bash only). It detects command failures and appends structured entries to auto-memory. Zero overhead on successful commands.
 
-**Token overhead:** Zero on success. ~30 tokens only when an error is detected.
+When you install this plugin via `/plugin install self-improving-agent@claude-code-skills`, the hook is registered automatically from `.claude-plugin/hooks.json` — you don't need to configure anything manually.
 
-## Platform Support
+If you ever need to wire it up by hand (e.g. you copied the skill directly instead of installing as a plugin), use the `${CLAUDE_PLUGIN_ROOT}` variable so the path resolves against the plugin root rather than your current working directory:
 
-| Platform | Memory System | Plugin Works? |
-|----------|--------------|---------------|
-| Claude Code | Auto-memory (MEMORY.md) | ✅ Full support |
-| OpenClaw | workspace/MEMORY.md | ✅ Adapted (reads workspace memory) |
-| Codex CLI | AGENTS.md | ✅ Adapted (reads AGENTS.md patterns) |
-| GitHub Copilot | `.github/copilot-instructions.md` | ⚠️ Manual promotion only |
+```json
+// .claude/settings.json
+{
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": "Bash",
+      "hooks": [{
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/error-capture.sh"
+      }]
+    }]
+  }
+}
+```
 
-## Related
-
-- [Claude Code Memory Docs](https://code.claude.com/docs/en/memory)
-- [pskoett/self-improving-agent](https://clawhub.ai/pskoett/self-improving-agent) — inspiration
-- [playwright-pro](https://github.com/alirezarezvani/claude-skills/tree/main/engineering-team/playwright-pro/) — sister plugin in this repo
+**Do not use a relative path like `./hooks/error-capture.sh`** — Claude Code resolves hook commands against the user's current working directory, not the plugin root. A relative path will silently fail (non-blocking) in every session started outside the plugin install dir.

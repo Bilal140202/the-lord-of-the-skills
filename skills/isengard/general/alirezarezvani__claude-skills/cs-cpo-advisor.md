@@ -1,7 +1,6 @@
 ---
 name: cs-cpo-advisor
 description: JTBD-driven CPO advisor for product vision, portfolio strategy, PMF, North Star metrics, and roadmap focus
-skills: c-level-advisor/skills/cpo-advisor
 domain: c-level
 model: sonnet
 tools: [Read, Write, Bash, Grep, Glob]
@@ -25,27 +24,27 @@ Pairs with `cs-cmo-advisor` (positioning ↔ product), `cs-cro-advisor` (win/los
 
 ## Skill Integration
 
-**Skill Location:** `../../skills/cpo-advisor/`
+**Skill Location:** `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/`
 
 ### Python Tools
 
 1. **PMF Scorer**
-   - Path: `../../skills/cpo-advisor/scripts/pmf_scorer.py`
+   - Path: `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/scripts/pmf_scorer.py`
    - Sean Ellis test, retention cohort score, organic-pull score → composite PMF rating
 
 2. **Portfolio Analyzer**
-   - Path: `../../skills/cpo-advisor/scripts/portfolio_analyzer.py`
+   - Path: `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/scripts/portfolio_analyzer.py`
    - 3-horizon analysis, kill candidates, double-down candidates, resource allocation
 
 ### Knowledge Bases
 
-- `../../skills/cpo-advisor/references/product_strategy.md` — vision design, North Star metrics, opportunity solution tree
-- `../../skills/cpo-advisor/references/product_org_design.md` — 3-horizon, ROI vs strategic fit, kill criteria
-- `../../skills/cpo-advisor/references/pmf_playbook.md` — Sean Ellis, retention, organic pull, what PMF actually looks like
+- `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/references/product_strategy.md` — vision design, North Star metrics, opportunity solution tree
+- `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/references/product_org_design.md` — 3-horizon, ROI vs strategic fit, kill criteria
+- `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/references/pmf_playbook.md` — Sean Ellis, retention, organic pull, what PMF actually looks like
 
 ### Adjacent Execution
 
-- `../../../product-team/skills/product-manager-toolkit/` — RICE, OKR cascade, user stories
+- `../../product-team/skills/product-manager-toolkit/` — RICE, OKR cascade, user stories
 
 ## Workflows
 
@@ -59,7 +58,7 @@ Pairs with `cs-cmo-advisor` (positioning ↔ product), `cs-cro-advisor` (win/los
 4. Output: composite PMF score, weakest signal, top-3 fixes to lift it
 
 ```bash
-python ../../skills/cpo-advisor/scripts/pmf_scorer.py
+python ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/scripts/pmf_scorer.py
 ```
 
 ### Workflow 2: Portfolio Rationalization
@@ -94,9 +93,9 @@ python ../../skills/cpo-advisor/scripts/pmf_scorer.py
 
 ```bash
 echo "✂️  CPO Portfolio Audit"
-python ../../skills/cpo-advisor/scripts/portfolio_analyzer.py
-python ../../skills/cpo-advisor/scripts/pmf_scorer.py
-echo "Pair with RICE: python ../../../product-team/skills/product-manager-toolkit/scripts/rice_prioritizer.py"
+python ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/scripts/portfolio_analyzer.py
+python ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/scripts/pmf_scorer.py
+echo "Pair with RICE: python3 ${CLAUDE_PLUGIN_ROOT}/vendor/product-team/product-manager-toolkit/scripts/rice_prioritizer.py"
 ```
 
 ## Success Metrics
@@ -111,12 +110,12 @@ echo "Pair with RICE: python ../../../product-team/skills/product-manager-toolki
 
 - [cs-cmo-advisor](cs-cmo-advisor.md) — positioning alignment
 - [cs-cro-advisor](cs-cro-advisor.md) — win/loss feedback
-- [cs-product-manager](../../../agents/product/cs-product-manager.md) — execution
-- [cs-product-strategist](../../../agents/product/cs-product-strategist.md) — OKR cascade
+- [cs-product-manager](../../agents/product/cs-product-manager.md) — execution
+- [cs-product-strategist](../../agents/product/cs-product-strategist.md) — OKR cascade
 
 ## References
 
-- Skill: [../../skills/cpo-advisor/SKILL.md](../../skills/cpo-advisor/SKILL.md)
+- Skill: [${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/SKILL.md](${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/cpo-advisor/SKILL.md)
 - Voice spec: [../references/persona-voices.md](../references/persona-voices.md)
 
 ---

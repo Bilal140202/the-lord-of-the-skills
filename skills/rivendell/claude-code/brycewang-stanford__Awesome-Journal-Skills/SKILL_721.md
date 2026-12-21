@@ -11,7 +11,7 @@ This is the router. It does not replace any specialized skill; it tells you **wh
 
 Default assumption: unless the user says otherwise, treat the target as **MIS Quarterly (MISQ)** — a leading information systems journal published by the MIS Research Center (MISRC), Carlson School of Management, University of Minnesota, and an official journal of the Association for Information Systems (AIS). It appears quarterly (March, June, September, December). MISQ is deliberately **pluralistic across four IS research traditions — behavioral, design science, economics, and organizational** — and rewards a rigorous theory contribution within any of them, including cross-tradition blends. So the first routing question is not "is the method sound?" but **"which tradition is this paper, and did the author pick the matching manuscript category?"**
 
-> Editorial team and policies change: Susan A. (Sue) Brown (University of Arizona) is the 14th Editor-in-Chief (term Jan 1, 2024 – Dec 31, 2026); verify the current masthead and the category page-limit table at misq.umn.edu. Treat any acceptance-rate or impact-factor figure as 待核实.
+> Editorial team and policies change: Susan A. (Sue) Brown (University of Arizona, Eller College of Management) is the 14th Editor-in-Chief (term began Jan 1, 2024; exact end date 待核实); verify the current masthead and the category page-limit table at misq.umn.edu. Treat any acceptance-rate or impact-factor figure as 待核实.
 
 ## When to trigger
 
@@ -61,6 +61,35 @@ Default assumption: unless the user says otherwise, treat the target as **MIS Qu
 - "Archival IT event; treatment may be endogenous" → `misq-methods` then `misq-data-analysis`
 - "Over the page limit / lots of supplementary files" → `misq-tables-figures` then `misq-submission`
 - "Got a major revision with an SE letter" → `misq-review-process` then `misq-rebuttal`
+
+## Stage ledger (keep it live in the conversation)
+
+MISQ is pluralistic across four traditions and enforces a page limit that counts everything, so the two load-bearing rows are **tradition/category match** and **page budget**. Track them explicitly:
+
+```text
+MIS QUARTERLY MANUSCRIPT STAGE LEDGER
+=====================================
+Tradition (primary): behavioral | design science | economics | organizational   Blend: ______
+Category           : Research Article (55pp) | Research Note (30pp) | Methods Article (55pp)
+                     | Theory Development (55pp) | Theory-Generative Synthesis (65pp) | Issues & Opinions (30pp)
+IT artifact central: yes | no (FIX — likely wrong venue)
+Stage gates (✓ / ✗ / n/a):
+  [ ] misq-topic-selection        IS question; tradition named; category chosen
+  [ ] misq-theory-development      mechanism / design theory / model / process theory built
+  [ ] misq-literature-positioning  IS conversation engaged; canonical work cited
+  [ ] misq-methods                 design/evaluation matches question & tradition
+  [ ] misq-data-analysis           validity / identification / artifact evaluation sound
+  [ ] misq-contribution-framing    contribution explicit for IS theory AND practice
+  [ ] misq-tables-figures          exhibits within the page limit
+  [ ] misq-writing-style           APA-7 / MISQ style
+  [ ] misq-submission              ScholarOne preflight + transparency commitment
+  [ ] misq-review-process          SE/AE double-anonymous expectations set
+  [ ] misq-rebuttal                (revision only) revise first, then respond
+Page count         : ___ / limit ___   (limit counts text+tables+figures+refs+appendices)
+Current bottleneck : ______             Next skill: misq-______
+```
+
+Refresh after each sub-skill. A ✗ on tradition/category match is a *fit* failure that outranks any quality gate downstream — resolve it before polishing.
 
 ## Anti-patterns
 

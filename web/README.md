@@ -64,5 +64,5 @@ The app fetches `skills/index.json` from GitHub raw (with 1-hour cache) and disp
 
 ## 📊 Data Source
 
-The app reads from [`skills/index.json`](../skills/index.json) — a 7 MB manifest containing all 17,670 skills with titles, summaries, tags, kingdom, framework, and source repo.
+The app reads from [`skills/index.json`](../skills/index.json) — a 20 MB manifest containing all 26,582 skills with titles, summaries, tags, kingdom, framework, and source repo.
 

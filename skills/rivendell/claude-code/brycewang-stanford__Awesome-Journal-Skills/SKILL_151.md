@@ -35,6 +35,20 @@ The credibility question is about **assumptions, existence, and discipline**, no
   the dynamic structure being estimated — e.g., VAR identification, local projections, structural estimation).
 - Tie the empirical object back to **what it disciplines in the dynamic model**.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Estimate and audit the design, don't only describe it. Full map:
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). RED is quantitative macro — mostly structural/calibration, which is outside this causal-inference toolchain; apply the chain to its empirical/reduced-form papers.
+
+- `detect_design` → `recommend` → fit with `as_handle=true` → `audit_result`.
+- **Observational causal claims:** staggered DiD (`callaway_santanna` / `sun_abraham` +
+  `bacon_decomposition` + `honest_did_from_result`); IV (`effective_f_test` +
+  `anderson_rubin_ci`); RDD (`rdrobust` + `mccrary_test`).
+- **Experiments:** randomization-based inference + `romano_wolf` for many-outcome control.
+- **Sensitivity:** `oster_delta` / `sensemakr` for observational claims.
+
+Report the magnitude in interpretable units; route the full battery to the appendix. A
+run end-to-end (synthetic data, real returns) is in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Checklist
 
 - [ ] The right branch is chosen for the paper type
@@ -92,7 +106,7 @@ volatility. Illustrative review of its parameter discipline:
 |---|---|---|
 | "A free parameter drives the result" | quantitative | sensitivity table or a narrower claim |
 | "Equilibrium existence is assumed silently" | theory | state it as an assumption or prove it |
-| "Accuracy unverified at the calibrated point" | computational | Euler/den Haan check at exactly that parameterization |
+| "Accuracy not stress-tested at the calibrated point" | computational | Euler/den Haan check at exactly that parameterization |
 | "The reduced-form estimate maps to no model object" | empirical | name the structural parameter or moment the estimate disciplines |
 
 ## Supplementary resources

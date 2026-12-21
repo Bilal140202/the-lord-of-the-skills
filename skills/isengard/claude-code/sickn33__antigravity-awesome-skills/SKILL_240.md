@@ -4,6 +4,9 @@ description: Debug the current iOS project on a booted simulator with XcodeBuild
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (ios-debugger-agent/SKILL.md)."
 ---
 
 # iOS Debugger Agent
@@ -56,6 +59,12 @@ Use these when asked to inspect or interact with the running app.
 - If build fails, ask whether to retry with `preferXcodebuild: true`.
 - If the wrong app launches, confirm the scheme and bundle id.
 - If UI elements are not hittable, re-run `describe_ui` after layout changes.
+
+## Example
+
+**User request:**
+
+> Run, debug, or inspect an iOS app on a simulator.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

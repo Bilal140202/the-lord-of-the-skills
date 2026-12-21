@@ -1,55 +1,52 @@
 ---
-name: ry-sync
-description: "Синхронизируй Gemini docs, memories, git и fullrepo. EN: synchronize Gemini docs, memories, git, and fullrepo."
+name: ry-newp
+description: "Спроектируй новый Antigravity/rldyour project scope. EN: design a new Antigravity/rldyour project scope."
 ---
 
 # Purpose
 
-Finalize Gemini adapter work into synchronized source, docs, memories, git,
-GitHub, and fullrepo state.
+Design a new project, adapter surface, command, skill, policy, or validation
+scope before implementation.
 
-# Native Gemini Boundary
+# Native Antigravity Boundary
 
-Use Gemini-native docs and runtime surfaces. Fullrepo is a branch policy, not a
-Gemini runtime feature.
+Author designs in Antigravity-native terms: TOML commands, Agent Skills, subagents,
+hooks JSON protocol, policies, settings, extension manifest, and MCP servers.
 
 # When To Use
 
-Use at the end of a completed task or when a Stop/post-task sync hook asks for
-final synchronization.
+Use for new project design, new feature scope, or new adapter capability
+planning.
 
 # Inputs
 
-- Current git status and upstream state.
-- Serena memory freshness state.
-- Instruction docs state.
-- Fullrepo policy and branch state.
+- Owner goals and constraints.
+- Existing templates, standards, commands, skills, and contracts.
+- Official docs for external technology choices.
 
 # Procedure
 
-1. Confirm memories are current before docs/fullrepo sync.
-2. Inspect uncommitted changes and exclude secrets, runtime markers, caches, and
-   browser artifacts.
-3. Run scope-matching checks.
-4. Commit/push coherent source changes when appropriate.
-5. Publish fullrepo only when policy allows and report advisory branch cleanup.
+1. Ask for missing product constraints when needed.
+2. Research current official sources for external dependencies.
+3. Propose architecture, native surfaces, validators, release path, and risks.
+4. Wait for owner approval before scaffolding or mutation.
+5. Keep future or unsupported claims marked `NOT_PROVEN`.
 
 # Evidence Required
 
-Git status, memory state, validator output, commit/tag IDs, fullrepo state, and
-GitHub sync status.
+Source URLs, local templates, affected contracts, validator plan, and open
+questions.
 
 # Forbidden Actions
 
-Do not delete branches, force-push, publish fullrepo, or mutate system configs
-unless policy and owner authorization allow that exact action.
+Do not scaffold, install, publish, or commit before explicit approval.
 
 # Acceptance Checks
 
-Working tree is clean, memories are current, runtime markers are absent, and
-fullrepo state matches policy.
+The design names source-of-truth files, native Antigravity surfaces, and verification
+commands.
 
 # Failure Reporting
 
-Report exact blockers and the command needed to clear each one.
+Report unresolved product/technical decisions and safe options.
 

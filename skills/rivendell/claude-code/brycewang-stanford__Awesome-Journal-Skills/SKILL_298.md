@@ -11,7 +11,7 @@ This is the router. It does not replace any specialized skill; it tells you **wh
 
 Default assumption: unless the user says otherwise, treat the target as ISR — the INFORMS quarterly at the intersection of technology, organizations, economics, and society, and a member of the IS field's **Senior Scholars' Basket of Eight**. ISR's identity is deliberately **sociotechnical and intradisciplinary**: it is receptive to the design, management, use, valuation, and impacts of IT across multiple levels of analysis (individuals, groups, firms, networks, societies, nations), and it houses **both** rigorous behavioral/empirical research **and** analytical economic, econometric, and design-science modeling as **co-equal** first-class genres. The recurring editorial question is not only "is the method sound?" but "does this **bridge IS silos** and advance our intradisciplinary understanding of the sociotechnical?"
 
-> Editorial team changes: Suprateek Sarker (University of Virginia, McIntire) is the current Editor-in-Chief (inaugural editorial ISR 34(1):1-4, Feb 27, 2023); the 2025 multimethod-research framework editorial (ISR 36(2)) formalizes guidance for combining qualitative, quantitative, and analytical methods. Verify the current masthead and policies at pubsonline.informs.org/journal/isre — exact term dates and the submission fee are 待核实.
+> Editorial team context: Suprateek Sarker (University of Virginia, McIntire) is the current Editor-in-Chief; his inaugural editorial appeared in ISR 34(1):1-4 on February 27, 2023. The 2025 multimethod-research framework editorial (ISR 36(2)) formalizes guidance for combining qualitative, quantitative, analytical, and design-science methods. Re-check the current masthead and policies at pubsonline.informs.org/journal/isre before submission.
 
 ## When to trigger
 
@@ -59,6 +59,35 @@ Default assumption: unless the user says otherwise, treat the target as ISR — 
 - **MISQ**: sister Basket-of-Eight journal with a stronger **design-science genre identity** and its own theory/method conventions — different house norms.
 - **JMIS**: Basket-of-Eight; overlapping scope but distinct editorial conventions.
 - **Management Science**: also INFORMS, but a broader management/OR journal (and the one that charges the $79 original-submission fee) — not IS-specific.
+
+## Stage tracker (fill and re-run the router)
+
+ISR's genre row governs the shape of theory, analysis, and contribution. Fill it first; the top unfinished stage names the next skill. Keep the sociotechnical/intradisciplinary bridge visible in the header.
+
+```
+ISR MANUSCRIPT — stage tracker
+question   : [one-sentence sociotechnical question; IT artifact = ...]
+genre      : behavioral-empirical / analytical-economic / design-science / multimethod
+bridge     : [which IS silos does this connect?]
+target     : ISR (vs MISQ / JMIS / Management Science)  fit=[yes/borderline/no]
+
+stage                          status        next skill
+-----------------------------  ------------  ---------------------------
+topic & fit (sociotechnical)   [done]        isr-topic-selection
+mechanism / propositions       [in-progress] isr-theory-development
+literature positioning         [todo]        isr-literature-positioning
+   (bridge the silos)
+methods / genre match          [todo]        isr-methods
+identification or proof        [todo]        isr-data-analysis
+contribution to IS (~500w)     [todo]        isr-contribution-framing
+exhibits; proofs→companion     [todo]        isr-tables-figures   (late)
+prose polish                   [todo]        isr-writing-style    (late)
+ScholarOne preflight           [todo]        isr-submission
+decision / R&R                 [—]           isr-review-process → isr-rebuttal
+
+rule: single-paradigm result is not automatically ISR-fit — the bridge row
+      must be non-empty before contribution framing is marked done.
+```
 
 ## Anti-patterns
 

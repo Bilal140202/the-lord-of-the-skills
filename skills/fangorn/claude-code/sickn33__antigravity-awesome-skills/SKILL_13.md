@@ -4,6 +4,9 @@ description: Audit a project and recommend the highest-value skills to add or up
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (project-skill-audit/SKILL.md)."
 ---
 
 # Project Skill Audit
@@ -63,6 +66,10 @@ Recommend updates before new skills when an existing project skill is already cl
 7. Check for overlap with global skills only after reviewing project-local skills.
    Use `$CODEX_HOME/skills` and `$CODEX_HOME/skills/public` to avoid proposing project-local skills for workflows already solved well by a generic shared skill.
    Do not reject a project-local skill just because a global skill exists; project-specific guardrails can still justify a local specialization.
+
+## Memory access boundaries
+
+The memory paths above are examples from one runtime layout, not guaranteed host locations. Prefer injected memory/current host guidance and inspect only project-relevant accessible records. Do not bulk-copy raw sessions or secrets into a skill/report; summarize supported workflows with narrow source pointers. Current source and user constraints supersede historical memory.
 
 ## Session Analysis
 
@@ -187,6 +194,12 @@ Return a compact audit with:
 ## Follow-up
 
 If the user asks to actually create or update one of the recommended skills, switch to `$skill-creator` and implement the chosen skill rather than continuing the audit.
+
+## Example
+
+**User request:**
+
+> Audit this repository to identify which skills it needs, which existing skills are stale, and the exact changes to make.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

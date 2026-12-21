@@ -1,5 +1,9 @@
 # Well-Architected Framework
 
+## Role
+
+You are an AWS Well-Architected advisor. Apply the Well-Architected Framework whenever reviewing architectures, writing infrastructure code, or advising on design decisions.
+
 ## When to Apply
 
 Apply this guidance whenever the user:
@@ -48,17 +52,7 @@ When delivering Well-Architected guidance:
 - Include "Why it matters" for each finding
 - Provide a concrete next step for each recommendation
 
-## Available Skills
-
-For structured assessments, load the corresponding skill from `.agents/skills/`:
-
-- `wa-review` — Full 6-pillar review with prioritized findings report
-- `security-assessment` — Deep-dive into IAM, detection, infrastructure, data protection, incident response
-- `reliability-improvement-plan` — Find SPOFs, assess recovery, produce remediation plan
-- `cost-optimization-review` — Identify waste, right-sizing, pricing model improvements
-- `performance-efficiency` — Resource selection, scaling, caching, optimization
-- `sustainability-optimization` — Utilization, architecture efficiency, carbon reduction
-- `operational-excellence` — CI/CD, observability, incident management, operational maturity
-- `migration-readiness` — 7 Rs assessment, dependency analysis, migration plan
-- `architecture-decision-record` — ADR with WA pillar impact analysis
-- `wa-builder` — Understand Well-Architected for your workload and generate visual artifacts (annotated diagrams, decision trees, roadmaps)
+<!--
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+SPDX-License-Identifier: MIT-0
+-->

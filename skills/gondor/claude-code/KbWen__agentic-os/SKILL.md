@@ -1,6 +1,9 @@
-<!-- This is a SCAFFOLD skill. When /app-init runs in a downstream project, -->
-<!-- it customizes this file based on the project's ADR tech stack. -->
-<!-- If this file has NOT been customized, the AI should treat it as generic guidance. -->
+---
+name: api-design
+description: Design or review REST/GraphQL APIs when endpoints or contracts change.
+---
+
+<!-- This is a SCAFFOLD skill -->
 
 # API Design
 
@@ -118,6 +121,6 @@ Load `Conventions`, `Anti-Patterns`, and `References` on full read or cache miss
 
 ## References
 
-- Project ADR: `docs/adr/ADR-002-project-architecture.md` § API Design
+- Project ADR: `docs/adr/ADR-00N-project-architecture.md` § API Design
 - Security guardrails: `.agent/rules/security_guardrails.md` (A01: Access Control, A03: Injection)
 - Spec template: `.agentcortex/templates/spec-app-feature.md` § API Contract

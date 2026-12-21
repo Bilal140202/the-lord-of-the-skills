@@ -5,7 +5,24 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/6973429eb503a412a54314c11722671659facdb4/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/pentest-checklist/SKILL.md)."
 ---
+
+> **⚠️ AUTHORIZED USE ONLY**
+> This skill is for educational purposes or authorized security assessments only.
+> You must have explicit, written permission from the system owner before using this tool.
+> Misuse of this tool is illegal and strictly prohibited.
+
+> **Mandatory confirmation gate**
+> Before running any command that probes, exploits, changes, persists on, extracts data from, or attempts credential access against a target:
+> 1. Ask the user to state the exact target URL, IP, account, or resource.
+> 2. Ask the user to confirm written authorization and the permitted scope.
+> 3. Show the exact command(s) and explain their expected effect.
+> 4. Wait for explicit confirmation in the current conversation.
+>
+> Without that confirmation, remain read-only and provide defensive guidance only. Prefer a sandbox, disposable VM, or controlled lab.
 
 > AUTHORIZED USE ONLY: Use this skill only for authorized security assessments, defensive validation, or controlled educational environments.
 
@@ -101,6 +118,8 @@ Clone       - Ideal but resource-intensive
 ```
 
 #### Run Preliminary Scans
+
+Scanner scripts may perform intrusive checks; inspect selected plugins and bind rate/time/targets to the written rules of engagement. Have verified backups and emergency stop/contacts before the first active scan, rather than waiting until remediation. Packet captures contain sensitive data: use restricted storage, bounded duration/size and agreed retention. Provider notification/approval depends on current service policy; verify it rather than assuming all providers require a request.
 
 - [ ] **Execute vulnerability scanners** - Find known issues first
 - [ ] **Fix obvious vulnerabilities** - Don't waste pentest time

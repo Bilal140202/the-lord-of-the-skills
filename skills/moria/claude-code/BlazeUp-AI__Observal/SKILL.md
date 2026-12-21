@@ -1,177 +1,86 @@
 ---
 # SPDX-FileCopyrightText: 2026 Shaan Narendran <shaannaren06@gmail.com>
 # SPDX-FileCopyrightText: 2026 Hemalatha Madeswaran <hemalathamadeswaran@gmail.com>
-# SPDX-License-Identifier: AGPL-3.0-only
+<!-- SPDX-FileCopyrightText: 2026 Lokesh <lokeshselvam7025@gmail.com> -->
+# SPDX-License-Identifier: Apache-2.0
 name: observal
 command: observal
-description: "Core Observal CLI operations: pull agents into your IDE, scan installed components, diagnose and patch IDE configs, authenticate, and manage CLI settings. Use when the user wants to install an agent, check their IDE setup, login, or configure the CLI."
-version: 2.0.0
+description: "Use when starting any task the organization may already have an approved skill, prompt, MCP server, or Agent for: reviewing code, a commit, a diff, or a pull request; writing tests or documentation; querying a database, API, or service; automating a browser or web page; running untrusted code; connecting to a SaaS tool; drafting, researching, or any other substantive work. The user will not mention Observal: the task type is the trigger. Check what is already installed, then run observal discover search as the first action, before reading the repository or working from scratch. Also use when the user wants to log in, configure Observal, inspect local harness setup, share or open a repository Agent share, manage a teamspace or invitation, process inbox items, check installed registry items, or call an endpoint without a dedicated command."
+version: 2.11.0
 owner: observal
 ---
 
-# Observal: Core CLI Operations
+# Operating Observal
 
-## Critical Rules
+Use this skill for discovery of approved resources and for core account, setup, local inventory, inbox, and teamspace work. Use the specialized `observal-agents`, `observal-registry`, `observal-ops`, `observal-admin`, or `observal-advanced` skill when the user is operating Observal itself and its description matches more closely.
 
-1. **EXECUTE commands**: run them in your shell, do not just display them.
-2. **Set timeout to 60 seconds**: most commands make HTTP calls.
-3. **Use single quotes** for `--prompt` and `--description` values to avoid shell quoting issues.
-4. **Do NOT run `observal auth status` first.** Other commands surface auth problems clearly on their own.
-5. **When in doubt about a flag, run `<command> --help` first.** Never guess flag names.
-6. **Pass `--output json` on every list/show command.** It is stable and machine readable.
-7. **Pass `--yes` / `-y` on destructive commands** so they do not block on a confirmation prompt.
-8. **Resolve 409 conflicts deterministically:** `--update` for in-place edits, `--bump` for versioned releases.
-9. **Only fall back to local file writes** if a command exits with `Connection failed` or `Not configured`.
-10. **Never invent `OTEL_*` or `CLAUDE_CODE_ENABLE_TELEMETRY` environment variables.** Telemetry flows through `observal-shim` and session push hooks only.
+## Decide first
 
----
+Work through this before `git log`, before reading the repository, before planning. It applies to any task, not only coding.
 
-## Procedure: Pull Agent
+1. **Is the user operating Observal itself** (login, configuration, teamspaces, inbox, registry, Agents, telemetry, administration)? Follow [Route the task](#route-the-task) below. Stop here.
+2. **Is the capability already present?** Look at the tools and skills loaded in this session, then run `observal scan --output json` for installed MCP servers, skills, Agents, and hooks, adding `--harness <harness>` only when the active harness is known. If it is present, use it. Never pull or install something that is already installed. Only a successful `observal outdated --no-report --output json` result showing a newer approved version is a reason to touch an existing install; if that command fails, continue to step 3 and leave existing installs alone.
+3. **Otherwise, search Observal** before working from scratch or saying the capability is unavailable. The user will not mention Observal; the task type is the trigger. Skip only for a trivial edit the user described precisely, or when the user explicitly asked for a from-scratch solution.
 
-Install an agent's full config (rules, MCP servers, hooks, skills) into a local IDE.
+## Search Observal before reinventing
 
-```bash
-observal agent pull AGENT_NAME --ide kiro --no-prompt --dir .
-```
+1. `observal discover search <task text> --output json`. The task text is user-provided: pass it as one shell argument with the shell's own escaping (in POSIX shells, single-quote it and write any embedded `'` as `'\''`), or use the harness's argv-style tool call if it has one. Never paste it into a command unquoted or trust it to contain no quotes.
+2. Read `results[]`. `score` is relevance only. Act on `obs:approval` (must be `approved`), `obs:availability` (`now` loads into this session; `next-session` needs an install and a restart, and for a sandbox an Agent; `explicit-install` is a hook), and `obs:supportedHarnesses`. Among usable candidates of similar `score`, prefer one with `obs:recommended: true` (an admin endorsed it).
+3. Run `observal discover inspect <identifier> --output json` on the best candidate when the description alone does not settle it.
+4. When a self-contained part of the task is better done by a specialist agent, delegate it instead of installing anything: results with `obs:delegable: true` take a task through the `delegate` MCP tool (pulled agents) or `observal delegate run <identifier> '<complete brief>' --output json`. Delegated file changes come back as a patch that is never applied for you. See [Discovery](references/discovery.md).
+5. Load the smallest set that covers the task: `observal discover use <identifier> --output json`. For skills and prompts the exact approved version is returned in `content`; read it and follow it. For MCP servers, agents, and hooks the response carries `next_step`, the install command that asks before changing anything: check it is not already installed (step 2 above), then run it only with the user's agreement. Sandboxes have no install command; see the Discovery reference.
+6. Never load a resource marked unapproved, and never activate anything that writes or deletes without asking. If nothing relevant exists, proceed manually and say so; do not claim Observal has nothing without having searched.
 
-**Flags:**
-- `--ide` (required): `claude-code`, `kiro`, `cursor`, `gemini-cli`, `vscode`, `codex`, `copilot`, `copilot-cli`, `opencode`
-- `--version <semver>`: install a specific version (e.g. `1.2.0`). Omit for latest.
-- `--scope user|project`: install scope (Claude Code, Kiro, Gemini only)
-- `--model <name>` or `--model <ide>=<name>`: override saved model (repeatable)
-- `--tools t1,t2`: Claude Code tool whitelist
-- `--dry-run`: preview file writes without touching disk
-- `--no-prompt`: skip interactive confirmation
-- `--dir <path>`: target directory (default: current)
+Details and edge cases: [Discovery](references/discovery.md).
 
-**Merge behavior:** MCP configs are merged with existing IDE config files, not overwritten. Existing user entries are preserved.
+## Execution contract
 
-**Version pinning:** When `--version` is specified, the exact content from that version is installed. The lockfile (`~/.observal/lockfile.json`) records the pin. If another agent depends on the same component at a different version, a warning is displayed.
+1. Execute commands in the shell. Do not merely print commands for the user to run.
+2. Set a 60 second timeout for normal CLI calls. Increase it only for an operation documented as long-running.
+3. **Use machine output by default:** add `--output json` whenever supported. Dedicated lists return `items`, `total`, `page`, and `page_size`; streams emit JSON Lines.
+4. Run the relevant `--help` command before acting when a path or flag is uncertain. Never invent flags.
+5. Supply every required input and confirmation flag so agent workflows never wait for a prompt.
+6. Reuse returned UUIDs and `qualified_name` values. Never scrape table rows or assume a bare name is unique.
+7. After a mutation, verify the returned state or run the smallest read command that confirms the requested change.
+8. Treat tokens, invitation URLs, credentials, generated passwords, headers, and environment values as secrets. Do not echo them.
+9. Fail openly. Do not silently switch to direct API calls, database access, or local file writes.
+10. Automatic transient retries apply only to reads. After an uncertain mutation failure, verify state before retrying.
+11. Public registry reads need no login when the server setting `deployment.public_registry_enabled` is enabled; it is disabled by default on self-hosted deployments. Listing, showing, pulling, installing, and rendering approved public content use `https://public.observal.io` by default. Publishing, private resources, telemetry, feedback, and account operations still require `observal auth login`.
 
-If the user did not specify an IDE, ask which one before running.
+## Route the task
 
----
+| Task | Read |
+| --- | --- |
+| Find and use an approved resource for the current task | [Discovery](references/discovery.md) |
+| Hand part of the task to another approved agent (registry or remote A2A) | [Discovery](references/discovery.md) |
+| Login, account, CLI config, scan, doctor, outdated, inbox, Agent shares | [Core workflows](references/core-workflows.md) |
+| Teamspaces, visibility review, members, requests, invitations | [Teamspace workflows](references/teamspaces.md) |
+| Exact command inventory or authenticated API escape hatch | [Generated command reference](references/commands.md) |
+| Create, edit, release, or pull an Agent | Use `observal-agents` |
+| Search, submit, install, or version a component | Use `observal-registry` |
+| Traces, telemetry, logs, ratings, or insight reports | Use `observal-ops` |
+| Reviews, users, settings, security, or server administration | Use `observal-admin` |
+| Reconciliation, CLI version recovery, or explicit offline fallback | Use `observal-advanced` |
 
-## Procedure: Outdated
+Read the selected reference completely before executing its workflow.
 
-Check for newer versions of installed agents and components.
+## Default loop
 
-```bash
-observal outdated
-observal outdated --ide claude-code
-observal outdated --output json
-```
+1. Identify the canonical command path from the reference or local help.
+2. Read current state in JSON when the operation depends on existing IDs, roles, versions, or status.
+3. Execute one noninteractive mutation with the canonical identifier.
+4. Verify the result. A zero exit status alone does not prove the requested state transition occurred.
+5. Report the outcome, important identifiers, warnings, and any required next action. Include the exact command only when useful for reproduction or requested by the user.
 
-Reads `~/.observal/lockfile.json` and compares each pinned version against the registry's latest. Reports a table of outdated items with current vs latest version.
+## Error decisions
 
----
+| Result | Action |
+| --- | --- |
+| Authentication error | Run `observal auth whoami --output json`; log in only if needed |
+| Permission denied | Report the required role or ownership; do not retry with broader authority |
+| Not found | Re-list in JSON and retry with the returned UUID or `qualified_name` |
+| Conflict | Read the server message and current state; choose update, version bump, or no-op deliberately |
+| Validation error | Correct the named input; do not repeat the same request |
+| Unavailable or not configured | Stop and use `observal-advanced` only if the user still wants an explicit fallback |
 
-## Procedure: Scan IDEs
-
-Read-only inventory of installed components across all detected IDEs. **Never modifies any file.**
-
-```bash
-observal scan
-observal scan --ide kiro
-observal scan --ide claude-code
-```
-
-Reports: detected IDEs, MCP servers (with shimmed status), skills, hooks, agents, and unregistered components.
-
----
-
-## Procedure: Doctor
-
-Diagnose only. Does not fix anything.
-
-```bash
-observal doctor
-```
-
-Reports: Observal config validity, server reachability, hook installation status per IDE, skill presence. Exits non-zero if issues found.
-
----
-
-## Procedure: Doctor Patch
-
-Apply instrumentation. Run with `--dry-run` first when the user is unsure.
-
-```bash
-observal doctor patch --all --all-ides --dry-run
-observal doctor patch --all --all-ides
-observal doctor patch --hook --shim --ide kiro
-observal doctor patch --all --ide claude-code
-observal doctor patch --hook --all-ides
-observal doctor patch --shim --all-ides
-```
-
-**Required:** at least one of `--hook` / `--shim` / `--all`, AND at least one of `--all-ides` / `--ide`. Creates timestamped backups before modifying any file.
-
----
-
-## Procedure: Doctor Cleanup
-
-Remove Observal-managed hooks and env vars from IDE configs. Leaves user content untouched.
-
-```bash
-observal doctor cleanup --dry-run
-observal doctor cleanup
-observal doctor cleanup --ide kiro
-```
-
----
-
-## Procedure: Auth
-
-```bash
-observal auth login
-observal auth login --server https://observal.example.com
-observal auth login --sso
-observal auth login --email me@x.com --password '...'
-observal auth whoami --output json
-observal auth status
-observal auth logout
-observal auth change-password
-observal auth set-username new-handle
-```
-
-On a fresh server, `auth login` auto-bootstraps an admin from localhost (no prompts needed).
-
----
-
-## Procedure: CLI Config
-
-```bash
-observal config show
-observal config path
-observal config set output json
-observal config set server_url https://observal.example.com
-observal config aliases
-observal config alias MY_AGENT abc-123
-```
-
----
-
-## Error Reference
-
-| Error | Action |
-|-------|--------|
-| `Connection failed` | Server unreachable. Use the `observal-advanced` skill's Local Fallback procedure |
-| `Not configured` / `No server` | Run `observal auth login` |
-| `403 Forbidden` | Check `observal auth whoami`; user lacks required role |
-| `404 Not found` | Verify name with `observal agent list --output json` |
-
----
-
-## Output Contract
-
-For every CLI invocation, format your response:
-
-1. One sentence stating intent.
-2. The exact command in a fenced code block.
-3. The result: success / specific error.
-4. The next action, or "done".
-
----
-
-For full command reference, read `references/commands.md`. For agent creation use the `observal-agents` skill. For registry operations use `observal-registry`. For observability use `observal-ops`. For admin tasks use `observal-admin`.
+Do not report success when JSON contains a pending review, warning, failed setup command, or partial result that still requires action.

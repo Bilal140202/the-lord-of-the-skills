@@ -1,6 +1,6 @@
 ---
 name: jae-review-process
-description: Use when anticipating or interpreting the Journal of Accounting and Economics (JAE) review process — the editor suitability screen and Article Transfer Service desk-reject culture, double-anonymized review by a minimum of two reviewers, the compact co-Editor (Core/deHaan/Guay) final-decision model, and the annual JAE Conference special-issue pipeline.
+description: Use when anticipating or interpreting the Journal of Accounting and Economics (JAE) review process — the editor suitability screen and Article Transfer Service desk-reject culture, double-anonymized review by a minimum of two reviewers, compact editor-final decision model, and annual JAE Conference special-issue pipeline.
 ---
 
 # Understanding JAE's Review Process (jae-review-process)
@@ -16,7 +16,7 @@ description: Use when anticipating or interpreting the Journal of Accounting and
 
 1. **Editor suitability screen.** Every submission is first assessed by an editor for suitability. Because JAE enforces a high **economics-relevance bar**, papers judged off-fit (normative, behavioral, practitioner-oriented, or thin on economic mechanism) can be **desk-rejected without review** or redirected to another journal via Elsevier's **Article Transfer Service**.
 2. **Double-anonymized review.** Suitable papers go to a **minimum of two** independent expert reviewers; author and reviewer identities are concealed from each other.
-3. **Editor decision.** The **Editor makes the final decision, and that decision is final.** JAE uses a **compact co-Editor model** — a small handful of hands-on co-Editors (J. Core, MIT; E. deHaan, Stanford; W.R. Guay, Penn/Wharton) make calls, supported by a large (~40-person) Associate Editor body, rather than INFORMS-style departmental area-editor routing or a single Editor-in-Chief. (Roster is 待核实 against the live editorial-board page.)
+3. **Editor decision.** The **Editor makes the final decision, and that decision is final.** Treat JAE as a compact editor-final model rather than INFORMS-style departmental area-editor routing. As of 2026-06-22 the journal's Editors are **John Core (MIT Sloan), Ed deHaan (Stanford GSB), and Wayne R. Guay (Wharton)**; reopen the current ScienceDirect editorial-board page to re-verify before naming editors or associate editors in author-facing advice.
 
 ## What reviewers push on
 
@@ -24,13 +24,21 @@ JAE referees are economics-trained and will press hardest on **identification** 
 
 ## The JAE Conference pipeline
 
-JAE runs an **invitation-only annual conference** (sponsored by The Wharton School, Charles River Associates, and Cambridge Business Publishers; 2025 hosted at the University of Pennsylvania). Selected papers are printed in a **dedicated special conference issue** the following year; non-selected papers may go to a regular issue. The conference carries the **same USD 650 submission fee** and a **USD 5,000 attendee-voted Best Paper award**. This is a structural feeder unique among accounting journals — consider it a route for strongly economics-based work.
+JAE runs an **invitation-only annual conference**. The 2027 JAE Conference (call checked 2026-11-24) is sponsored by the University of Rochester Simon Business School, Charles River Associates, and Cambridge Business Publishers and meets October 15-16, 2027 at Simon Business School; submissions are due **February 26, 2027** via Editorial Manager (editorialmanager.com/jacec), cost **USD 750** (credit card only), and are formal JAE submissions (rejected conference papers may not be resubmitted). Selected and accepted papers are printed in a **dedicated special conference issue**; papers that get an R&R but are not selected continue through the regular process. There is a **USD 5,000 attendee-voted Best Paper award**. (Earlier editions were sponsored by The Wharton School and charged USD 650.) This is a structural feeder unique among accounting journals — consider it a route for strongly economics-based work.
 
 ## Reading a decision letter
 
 - **Reject** (including desk-reject): the economics-fit or identification bar was not met; the decision is final at JAE — reposition for another venue.
 - **Revise and resubmit (R&R)**: an invitation, not an acceptance; address every reviewer and editor point. First-round accepts are essentially unheard of.
 - Distinguish **editor** priorities (the framing/contribution and identification that must hold) from **reviewer** requests (specific tests) — the editor's letter is the binding guide.
+
+## Calibrate expectations without inventing numbers
+
+JAE does not publish fixed review timelines or acceptance rates, so do not plan around folklore figures. Editorial Manager's status display is the only reliable signal; resist status-inquiry emails until a status has sat unchanged for an unusually long stretch. What *is* durable: the suitability screen resolves much faster than full review, resubmissions carry no fee, and the editor's letter — not the referee reports — defines what a revision must accomplish.
+
+## Handling a desk outcome
+
+A desk-reject at JAE is a **fit verdict, not a quality verdict**: the editor is saying the economics-relevance bar or the venue's method profile was missed. If the letter offers an Article Transfer Service redirect, treat it as free routing information — accept only when the suggested Elsevier outlet genuinely matches the paper; otherwise reposition toward JAR, TAR, or RAST on your own terms using the fit tests in jae-topic-selection. Do not resubmit a lightly edited version: the decision is final and the editorial group is compact, so the same editor will likely see it again.
 
 ## Checklist
 

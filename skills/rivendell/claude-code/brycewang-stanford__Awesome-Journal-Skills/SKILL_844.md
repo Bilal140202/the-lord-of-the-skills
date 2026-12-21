@@ -14,8 +14,8 @@ description: Use to write the PNAS abstract — a single self-contained paragrap
 
 ## The PNAS abstract: ~250 words, single paragraph, self-contained
 
-- **Length:** up to **~250 words** (confirm the exact cap in current PNAS author guidelines).
-- **One paragraph, no subheadings**, no reference citations, no figure/table callouts.
+- **Length:** up to **250 words** (PNAS main-manuscript template: "it may not exceed 250 words"; re-checked 2026-11-23).
+- **One paragraph, no subheadings**, no figure/table callouts; avoid citations (the template allows at most three cited, non-numerical references).
 - **Self-contained:** a reader who sees only the abstract should understand the question, what was done, what was found (quantified), and what it means.
 - **Accessible** to the broad PNAS readership across Biological/Physical/Social Sciences — define or avoid acronyms.
 
@@ -54,6 +54,24 @@ If the two read the same, the Significance Statement is wrong — fix it in `pna
 - Strings of ≥2 undefined acronyms in one sentence.
 - "elucidate", "delineate", "interrogate", "leverage" as filler verbs.
 - Hedging stacks: "may potentially suggest that it could…".
+
+## Before / after: opening a PNAS abstract for a general reader
+
+The first sentence is read by scientists outside your field. Lead with the stake, not the apparatus.
+
+- **Before:** "Using single-molecule FRET with ALEX and HMM state assignment, we interrogated the conformational landscape of protein X to elucidate its allosteric coupling."
+- **After:** "How a protein converts a signal at one site into a response at a distant site is a long-standing question across biology. We tracked single molecules of protein X in real time and found that two conformations exchange 40-fold faster when the regulator is bound (rate 12 ± 2 s⁻¹), revealing the coupling step directly."
+
+The revision opens on a cross-division stake, drops the undefined acronym stack, and puts a quantified result with uncertainty where a broad reader can see it.
+
+## Referee-facing checklist for the abstract
+
+A PNAS editor scanning the abstract before assigning reviewers checks:
+
+- [ ] **First sentence is field-general** — a reader from another PNAS division grasps why the question matters.
+- [ ] **The headline result is quantified** — magnitude, unit, and uncertainty, not "significantly."
+- [ ] **The advance matches the Significance Statement's claim** — no broader promise here than the paper delivers.
+- [ ] **Register differs from the Significance Statement** — technical-but-clear here; plain-language why-it-matters there.
 
 ## Output format
 

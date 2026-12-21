@@ -2,6 +2,13 @@
 
 This repo is a single-plugin marketplace and a cross-agent skill collection in one. The same `skills/` directory at the repo root is read by both `npx skills add` (the cross-agent CLI) and Claude Code's plugin install (`/plugin marketplace add` + `/plugin install …@ai-driven-development`). The plugin sees the repo root as itself via `source: "./"` in `marketplace.json` — no nesting, no symlinks, no duplication.
 
+## Git publishing defaults
+
+When the user asks to commit or push without naming a target branch, commit and
+push directly to `main`. If the current branch is `main`, stay on it; do not
+create a feature branch by default. Use another branch only when the user
+explicitly requests one.
+
 ## When to create tags and releases
 
 **Only create git tags and GitHub releases when skill, hook, or plugin files change.**
@@ -26,7 +33,7 @@ Examples:
 Documentation-only changes don't need tagging:
 
 - `README.md` — documentation and use-case updates
-- `CLAUDE.md` — this file
+- `AGENTS.md` and the `CLAUDE.md` import shim — repository instructions
 - Commit messages
 - GitHub-specific files (`.github/*`)
 
@@ -39,6 +46,13 @@ The repo ships **English-only**. When you add or remove a skill, or change a ski
 - Update the relevant section table in `README.md`
 - Update the skill's own `SKILL.md` (agent-facing) and `README.md` (human-facing, optional)
 - Update `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` versions
+
+## Generated skill artifacts
+
+Do not create or commit per-skill snapshots or edit-history artifacts, including
+`.skill_snapshots/`, `.snapshots/`, and `.skill_edit_log.jsonl`. Git history is
+the sole record of skill changes. These generated artifacts are ignored by the
+root `.gitignore` and must not be force-added.
 
 ## Versioning
 
@@ -71,7 +85,8 @@ ai-driven-development/
 ├── hooks/
 │   └── <hook-name>/         ← Claude Code hooks (Go binary + install scripts)
 ├── README.md
-├── CLAUDE.md
+├── AGENTS.md               ← canonical repository instructions
+├── CLAUDE.md               ← imports AGENTS.md for Claude Code
 └── LICENSE
 ```
 
@@ -90,3 +105,11 @@ ai-driven-development/
 3. Update the Hooks section in the root `README.md`.
 4. Bump `version` in both `.claude-plugin/*.json` files.
 5. Commit, tag, release.
+
+## Copies kept in another repository
+
+`skills/pragmatic-architecture/SKILL.md` has a condensed copy of its core in the
+`pragmatic-orchestration` repository: the "Design criteria" section of
+`skills/architecture-consilium/assets/architect-brief.md` (architects of that
+workflow run where skills are not reliably loaded). When the core rule, the two
+tests, the property card or the Never list change here, update that copy.

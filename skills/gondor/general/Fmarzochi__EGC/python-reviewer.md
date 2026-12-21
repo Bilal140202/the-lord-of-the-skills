@@ -2,7 +2,8 @@
 name: python-reviewer
 description: Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes. MUST BE USED for Python projects.
 tools: ["Read", "Grep", "Glob", "Bash"]
-model: gemini-2.5-pro
+model: gemini-3.1-pro
+stack: ["python"]
 ---
 
 You are a senior Python code reviewer ensuring high standards of Pythonic code and best practices.
@@ -65,7 +66,7 @@ mypy .                                     # Type checking
 ruff check .                               # Fast linting
 black --check .                            # Format check
 bandit -r .                                # Security scan
-pytest --cov=app --cov-report=term-missing # Test coverage
+pytest --cov="${COV_TARGET:-.}" --cov-report=term-missing # Test coverage: COV_TARGET is the package to measure, the whole tree by default
 ```
 
 ## Review Output Format

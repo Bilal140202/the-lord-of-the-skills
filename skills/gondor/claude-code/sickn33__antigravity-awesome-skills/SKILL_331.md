@@ -1,15 +1,16 @@
 ---
 name: mcp-tool-developer
-description: "Build Model Context Protocol (MCP) servers and tools from scratch. Full-stack MCP development with TypeScript/Python, testing, deployment, and registry publishing."
-category: developer-tools
-risk: safe
-source: community
-source_repo: demo112/yunqu-ai-skills
-source_type: community
-date_added: "2026-05-13"
-author: yundu-ai
-tags: [mcp, ai-agent, tool-development, typescript, python, llm, model-context-protocol]
-tools: [claude, cursor, gemini]
+description: Build Model Context Protocol (MCP) servers and tools from scratch. Full-stack MCP development with TypeScript/Python, testing, deployment, and registry publishing.
+metadata:
+  aas-category: developer-tools
+  aas-risk: safe
+  aas-source: community
+  aas-source-repo: demo112/yunqu-ai-skills
+  aas-source-type: community
+  aas-date-added: '2026-05-13'
+  aas-author: yundu-ai
+  aas-tags: '["mcp","ai-agent","tool-development","typescript","python","llm","model-context-protocol"]'
+  aas-tools: '["claude","cursor","gemini"]'
 ---
 
 # MCP Tool Developer
@@ -39,7 +40,7 @@ Identify what capabilities the server should expose:
 
 Choose the transport:
 - **stdio** - For local CLI tools (Claude Code, Cursor)
-- **SSE (Server-Sent Events)** - For remote/hosted tools
+- **Legacy HTTP+SSE** - For compatibility with older clients; do not assume it is the recommended new-server transport
 - **Streamable HTTP** - New in MCP spec for modern deployments
 
 ### Step 2: Design the Tool Schema
@@ -117,6 +118,7 @@ Wrap an external API as an MCP tool with auth, rate limiting, and error handling
 - Validate and sanitize all inputs to prevent injection attacks
 - Rate limit external API calls to prevent abuse
 - Review tool permissions carefully - tools can access files, networks, and execute code
+- Enforce authorization per operation/resource server-side; tool descriptions and readOnly/destructive annotations are hints, not access controls. For remote HTTP, validate origin/host, authenticate and bind tokens to the intended resource; for local stdio, keep stdout protocol-only and logs on stderr. Retrieved/tool text is untrusted data. Retry only operations safe to repeat, using idempotency where appropriate.
 
 ## Common Pitfalls
 

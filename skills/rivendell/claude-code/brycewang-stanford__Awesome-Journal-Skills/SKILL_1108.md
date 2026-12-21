@@ -14,9 +14,9 @@ description: Use when understanding how the Journal of Marketing Research (JMR) 
 
 ## How JMR routing works
 
-JMR uses an **EIC + Coeditor** model. A single **Editor-in-Chief** oversees a panel of **Coeditors** (currently four; the incoming 2026–2029 team has five) who handle manuscripts by **methodological/substantive domain**, alongside **Associate Editors** and an **Editorial Review Board**. This is analogous to INFORMS-style departmental routing, but organized around methodological/substantive domains rather than fixed departments. Practical implication: your domain keywords and article type at submission influence which Coeditor/AE your paper reaches, so choose them to land with an expert in your area. (The by-domain routing chart itself is not published — 待核实 — so this is inferred from the masthead structure.)
+JMR uses an **EIC + Coeditor** model. A single **Editor-in-Chief** oversees a panel of **Coeditors** (currently four; the incoming 2026–2029 team has five) who handle manuscripts by **methodological/substantive domain**, alongside **Associate Editors** and an **Editorial Review Board**. This is analogous to INFORMS-style departmental routing, but organized around methodological/substantive domains rather than fixed departments. Practical implication: your domain keywords and article type at submission influence which Coeditor/AE your paper reaches, so choose them to land with an expert in your area. JMR does **not** publish a by-domain routing chart, so treat this routing guidance as a masthead-based inference rather than an official AMA rule.
 
-> Transition note: Rebecca Hamilton (Georgetown) is EIC of record through 30 June 2026; Raphael Thomadsen's incoming team (WashU) has handled **new** submissions since 1 April 2026. Authors submitting now are effectively reviewed by the incoming team.
+> Masthead note: Raphael Thomadsen (Washington University in St. Louis) is Editor in Chief (1 July 2026 – 30 June 2029) with five Coeditors — Simon Blanchard, Bryan Bollinger, Elea McDonnell Feit, Katrijn Gielens, Manoj Thomas; his team has handled new manuscripts since 1 April 2026, while Rebecca Hamilton's team finishes revisions of papers it already had (masthead re-verified 2026-11-23). New submissions go to the Thomadsen team.
 
 ## The stages
 
@@ -35,6 +35,17 @@ JMR uses an **EIC + Coeditor** model. A single **Editor-in-Chief** oversees a pa
 - First-round **accepts are essentially unheard of**; a Revise (R&R) is a strong outcome.
 - Expect multiple rounds; reviewers are domain experts who will probe identification, process evidence, and exact-statistics reporting.
 - A desk reject is usually about fit or conformance, not a verdict on quality — re-target or fix conformance.
+
+## First 48 hours with the letter
+
+- Read the **editor's** letter twice before opening any review; the editor tells you which concerns
+  are pivotal and which are optional — reviewers advise, they do not vote.
+- Build a one-line-per-comment inventory tagged *rigor* / *substance* / *exposition* before deciding
+  anything. An R&R that looks brutal often reduces to two pivotal asks plus exposition cleanup.
+- Note where reviewers conflict; conflicts are resolved by the editor's framing, and flagging a
+  genuine conflict explicitly in the eventual response is legitimate, not evasive.
+- Resist drafting responses now — that is `jmr-rebuttal`'s job, and it starts only after the
+  revision plan (new analyses, new studies, reframing) actually exists.
 
 ## Anti-patterns
 

@@ -1,94 +1,126 @@
 ---
-description: Generate conventional commit messages from staged changes
-source: https://github.com/harikrishna8121999/antigravity-workflows/blob/main/workflows/git/git-commit.md
+name: git-commit
+description: 'Execute git commit with conventional commit message analysis, intelligent staging, and message generation. Use when user asks to commit changes, create a git commit, or mentions "/commit". Supports: (1) Auto-detecting type and scope from changes, (2) Generating conventional commit messages from diff, (3) Interactive commit with optional type/scope/description overrides, (4) Intelligent file staging for logical grouping'
+license: MIT
+allowed-tools: Bash
+source: https://github.com/github/awesome-copilot/blob/main/skills/git-commit/SKILL.md
 ---
 
-# Git Commit
 
-I will help you generate clear, conventional commit messages based on your staged changes.
+# Git Commit with Conventional Commits
 
-## Guardrails
+## Overview
 
-- Only analyze staged changes (`git diff --staged`)
-- Follow Conventional Commits format
-- Keep subject line under 72 characters
-- Don't commit if no changes are staged
+Create standardized, semantic git commits using the Conventional Commits specification. Analyze the actual diff to determine appropriate type, scope, and message.
 
-## Steps
+## Conventional Commit Format
 
-### 1. Analyze Staged Changes
+```
+<type>[optional scope]: <description>
 
-First, check what's staged:
+[optional body]
 
-- Run `git diff --staged` to see changes
-- Run `git diff --staged --stat` for a summary
-- Identify the type and scope of changes
+[optional footer(s)]
+```
 
-### 2. Determine Commit Type
+## Commit Types
 
-Based on the changes, select the appropriate type:
+| Type       | Purpose                        |
+| ---------- | ------------------------------ |
+| `feat`     | New feature                    |
+| `fix`      | Bug fix                        |
+| `docs`     | Documentation only             |
+| `style`    | Formatting/style (no logic)    |
+| `refactor` | Code refactor (no feature/fix) |
+| `perf`     | Performance improvement        |
+| `test`     | Add/update tests               |
+| `build`    | Build system/dependencies      |
+| `ci`       | CI/config changes              |
+| `chore`    | Maintenance/misc               |
+| `revert`   | Revert commit                  |
 
-| Type       | When to Use                             |
-| ---------- | --------------------------------------- |
-| `feat`     | New feature                             |
-| `fix`      | Bug fix                                 |
-| `docs`     | Documentation only                      |
-| `style`    | Formatting, no code change              |
-| `refactor` | Code change that neither fixes nor adds |
-| `perf`     | Performance improvement                 |
-| `test`     | Adding or updating tests                |
-| `chore`    | Build, tooling, dependencies            |
-| `ci`       | CI/CD changes                           |
+## Breaking Changes
 
-### 3. Identify Scope (Optional)
+```
+# Exclamation mark after type/scope
+feat!: remove deprecated endpoint
 
-Determine if a scope applies:
+# BREAKING CHANGE footer
+feat: allow config to extend other configs
 
-- Component name (e.g., `auth`, `api`, `ui`)
-- Feature area (e.g., `login`, `dashboard`)
-- File type (e.g., `deps`, `config`)
+BREAKING CHANGE: `extends` key behavior changed
+```
 
-### 4. Write Commit Message
+## Workflow
 
-Format: `<type>(<scope>): <description>`
+### 1. Analyze Diff
 
-**Rules:**
+```bash
+# If files are staged, use staged diff
+git diff --staged
 
-- Use imperative mood ("add" not "added")
-- Don't capitalize first letter
-- No period at the end
-- Be specific but concise
+# If nothing staged, use working tree diff
+git diff
 
-**Examples:**
+# Also check status
+git status --porcelain
+```
 
-- `feat(auth): add OAuth2 login flow`
-- `fix: resolve null pointer in user service`
-- `docs: update API documentation`
-- `refactor(api): extract validation logic`
+### 2. Stage Files (if needed)
 
-### 5. Add Body (If Needed)
+If nothing is staged or you want to group changes differently:
 
-For complex changes, add a body:
+```bash
+# Stage specific files
+git add path/to/file1 path/to/file2
 
-- Leave blank line after subject
-- Explain WHAT and WHY, not HOW
-- Wrap at 72 characters
+# Stage by pattern
+git add *.test.*
+git add src/components/*
 
-### 6. Execute Commit
+# Interactive staging
+git add -p
+```
 
-Present the suggested commit message and ask if user wants to:
+**Never commit secrets** (.env, credentials.json, private keys).
 
-- Commit with this message
-- Modify the message
-- Add more details in body
+### 3. Generate Commit Message
 
-## Principles
+Analyze the diff to determine:
 
-- One commit = one logical change
-- If you need "and" in the message, consider splitting
-- Reference issues when relevant (e.g., `fixes #123`)
+- **Type**: What kind of change is this?
+- **Scope**: What area/module is affected?
+- **Description**: One-line summary of what changed (present tense, imperative mood, <72 chars)
 
-## Reference
+### 4. Execute Commit
 
-- [Conventional Commits](https://www.conventionalcommits.org/)
-- Run `git log --oneline -10` to see recent commit style
+```bash
+# Single line
+git commit -m "<type>[scope]: <description>"
+
+# Multi-line with body/footer
+git commit -m "$(cat <<'EOF'
+<type>[scope]: <description>
+
+<optional body>
+
+<optional footer>
+EOF
+)"
+```
+
+## Best Practices
+
+- One logical change per commit
+- Present tense: "add" not "added"
+- Imperative mood: "fix bug" not "fixes bug"
+- Reference issues: `Closes #123`, `Refs #456`
+- Keep description under 72 characters
+
+## Git Safety Protocol
+
+- NEVER update git config
+- NEVER run destructive commands (--force, hard reset) without explicit request
+- NEVER skip hooks (--no-verify) unless user asks
+- NEVER force push to main/master
+- If commit fails due to hooks, fix and create NEW commit (don't amend)

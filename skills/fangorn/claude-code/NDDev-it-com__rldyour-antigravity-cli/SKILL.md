@@ -1,44 +1,51 @@
 ---
-name: serena-memory-sync
-description: "Синхронизируй fact-only Serena memories для Gemini adapter. EN: Serena memory sync."
+name: ry-init
+description: "Инициализируй Antigravity CLI adapter scope без изменений. EN: initialize Antigravity CLI adapter scope read-only."
 ---
 
 # Purpose
 
-Keep `.serena/memories` synchronized with verified current facts.
+Build a verified context pack for Antigravity CLI adapter work before implementation.
 
-# Native Gemini Boundary
+# Native Antigravity Boundary
 
-Gemini memories describe Gemini adapter files and runtime facts only.
+Use Antigravity `GEMINI.md`, project settings, TOML commands, Agent Skills,
+subagents, hooks, policies, and MCP server config. This skill is not a Claude
+slash command, Codex managed agent, OpenCode command, or cmux orchestrator.
 
 # When To Use
 
-Use after adapter files, docs, validators, release metadata, or runtime baselines
-change.
+Use when the user asks to initialize, inspect, onboard, or prepare for work.
 
 # Inputs
 
-Changed files, current memories, and validation output.
+- User scope and constraints.
+- `GEMINI.md`, `AGENTS.md`, and `config/rldyour-contract.json`.
+- Current git/submodule state.
+- Relevant Serena memories and validator entry points.
 
 # Procedure
 
-1. Update only durable facts.
-2. Cite concrete file or upstream evidence.
-3. Mark unverified facts `NOT_PROVEN`.
-4. Run schema and semantic validators.
+1. Read source-of-truth files and relevant memories first.
+2. Map Antigravity native surfaces, runtime baselines, MCP inventory, browser
+   routing, cmux boundary, and quality gates.
+3. Identify unknowns and mark unsupported claims `NOT_PROVEN`.
+4. Do not mutate files, git state, or system configs.
+5. Return a compact context pack with exact paths and safe next steps.
 
 # Evidence Required
 
-Evidence bullet for every current fact claim.
+Git state, source paths, memory names, validator names, and current tuple facts.
 
 # Forbidden Actions
 
-Do not store chat logs, speculation, secrets, tokens, or raw credentials.
+No edits, commits, pushes, branch deletion, system install, or
+background/headless orchestration.
 
 # Acceptance Checks
 
-`python3 scripts/validate_serena_memory_schema.py --strict` and semantic validator.
+Context report names exact source-of-truth files and unresolved gaps.
 
 # Failure Reporting
 
-List memory files needing more evidence or cleanup.
+Report missing context, blocked evidence, and the next read-only command.

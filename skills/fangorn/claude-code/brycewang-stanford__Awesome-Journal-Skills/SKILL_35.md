@@ -34,6 +34,17 @@ description: Use when finalizing the main tables and figures of a 《世界经�
 - 不用花哨配色掩盖信息；坐标轴、单位、图例齐全
 - 数据来源与样本期在图注标明
 
+## 执行桥（StatsPAI / Stata MCP）
+
+表格图形**从拟合结果生成**，不要手抄数字。完整映射见
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md)。《世界经济》是国际经济实证刊，跨国/企业面板；强调识别与聚类。
+
+- **表：**`etable`（多列）或 `did_summary_to_latex` 直接从 `result_id` 生成。
+- **图：**`plot_from_result` / `enhanced_event_study_plot` / `event_study_table`，坐标单位与
+  标准误/聚类注记自带。
+- **每个表注**写明估计量与聚类层次，并以可解释单位报告经济量级。
+
+完整“拟合结果 → 图表”链见 [JF 执行 walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md)。
 ## 自检清单
 
 - [ ] 主表 ≤ 6 列，主结果一眼可见

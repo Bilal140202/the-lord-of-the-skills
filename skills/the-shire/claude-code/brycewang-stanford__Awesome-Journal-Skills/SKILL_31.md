@@ -8,8 +8,7 @@ description: Use when running the final pre-submission preflight for the America
 The last check before pressing submit on **Editorial Manager** (`editorialmanager.com/ucp-ajs`). AJS
 is **double-blind**, so the most common avoidable failures are an under-anonymized manuscript and a
 cover page left inside the manuscript file. Also unique to AJS: a **$30 submission fee** and **AJS's
-own house style** (not the ASA Style Guide). Verify volatile items on the live pages (待核实; UChicago
-Press pages are 403 to automated fetch).
+own house style** (not the ASA Style Guide). Verify volatile items on the live pages before submission.
 
 ## When to trigger
 
@@ -23,12 +22,24 @@ Press pages are 403 to automated fetch).
   (NOT SAGE/ASA).
 - **Portal:** **Editorial Manager** (`editorialmanager.com/ucp-ajs`); accepts **Word, PDF, or LaTeX**.
 - **Review model:** **double-blind** — anonymize the manuscript; submit the **cover page as a separate
-  file** so personal information is not in the manuscript.
+  file** so personal information is not in the manuscript. Reviewer and author identities are not
+  disclosed to the other side, and **AJS avoids sending papers to people in the submitting author's
+  network**.
+- **Desk-reject / "preject" filter:** before peer review, AJS **prejects** some papers — those **not in
+  dialogue with current sociology**, **opinion pieces**, or **current-event interpretations without
+  original sociological research**. Make the manuscript's dialogue with current sociology explicit.
+- **Editorship structure:** the article side has **three levels of editorship**; the editorial board is
+  the **faculty of the University of Chicago Department of Sociology**; first-submission reviewer
+  assignment is handled by a **Manuscript Assignment Board of Assistant Editors supervised by
+  graduate-student Associate Editors** who study the blinded manuscript to set substantive area/method.
 - **Submission fee:** **$30** per new submission; **waived for graduate students submitting as sole
-  authors** (proof of status may be requested). (待核实 — confirm current amount/waiver.)
+  authors** (proof of status may be requested). Confirm the current amount and waiver workflow on the
+  official page.
 - **Abstract:** **~150 words** (as close to 150 as possible); must state the question/puzzle, identify
   the data, and indicate findings. **No abstract → not sent to reviewers.**
-- **Length:** **no fixed word cap**; be concise (referees may need more time over ~18,000 words). (待核实.)
+- **Length:** **no fixed word cap**; be concise (referees may need more time over ~18,000 words).
+  A **word count including text, notes, and references must be included in the cover letter**
+  (re-verified 2026-11-24). Live-check current guidance before upload.
 - **Style:** **AJS's own author-date house style** (name + year; "et al." for 3+); **NOT the ASA Style
   Guide**. Notes start at "1"; acknowledgment note on the cover sheet with an asterisk; footnotes or
   endnotes both fine.
@@ -41,6 +52,7 @@ Press pages are 403 to automated fetch).
 - [ ] $30 submission fee ready (or sole-author grad-student waiver + proof of status)
 - [ ] Manuscript file (Word/PDF/LaTeX) **with no cover page inside it**
 - [ ] **Separate cover page** file (names, affiliations, acknowledgments)
+- [ ] Cover letter states the word count (text + notes + references)
 
 ### Anonymity (double-blind)
 - [ ] No author names, affiliations, or acknowledgments in the manuscript
@@ -66,10 +78,33 @@ Recurring pre-review failures specific to AJS's portal and double-blind model. C
 | Formatted to ASA Style Guide | convert to AJS author-date house style |
 | No abstract | add ~150 words: question + data + findings |
 | Fee unpaid / wrong waiver assumption | pay $30, or claim sole-author grad waiver only if eligible |
+| Prejected pre-review (opinion piece, current-event take, or no dialogue with current sociology) | frame original sociological research in explicit dialogue with current literature |
 
 ## Calibration (AJS-specific posture, hedged)
 
 Reflects AJS's house and culture, not universal rules; confirm wording against the journal's current submission guidelines. The most common avoidable style failure is mis-applying the ASA Style Guide — AJS uses its own author-date system. Length is tolerated, not rewarded: no fixed word cap, but referees may need more time over an illustrative ~18,000 words. The $30 fee is waived only for graduate students submitting as sole authors; a coauthored paper does not qualify. Illustrative: a sole-author candidate's 17,500-word article catches three triage issues — an acknowledgments footnote naming the committee, references in ASA style from a prior ASR attempt, and two figures lacking alt text — and after fixes the waiver applies and the submission clears pre-review checks.
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue ajs-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 

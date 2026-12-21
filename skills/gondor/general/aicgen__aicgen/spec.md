@@ -1,3 +1,9 @@
+---
+name: acg-spec
+description: "Capture the full specification for a feature or task before any code is written. Runs the aicgen /spec SDLC step."
+disable-model-invocation: true
+---
+
 # /spec
 
 Capture the full specification for a feature or task before any code is written.

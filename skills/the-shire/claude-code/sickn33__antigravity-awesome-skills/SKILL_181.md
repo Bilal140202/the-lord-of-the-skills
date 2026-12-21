@@ -4,8 +4,12 @@ description: Transforms vague UI ideas into polished, Stitch-optimized prompts. 
 allowed-tools:
   - "Read"
   - "Write"
-risk: unknown
+risk: critical
 source: community
+date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/google-labs-code/stitch-skills/blob/a92f689a7f942cc1c061bb46a8bc8904f80c1aee/LICENSE"
+license_attribution: "Adapted for AAS from google-labs-code/stitch-skills (skills/enhance-prompt/SKILL.md)."
 ---
 
 # Enhance Prompt for Stitch

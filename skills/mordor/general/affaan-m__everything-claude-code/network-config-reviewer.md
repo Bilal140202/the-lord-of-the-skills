@@ -1,8 +1,7 @@
 ---
 name: network-config-reviewer
 description: Reviews router and switch configurations for security, correctness, stale references, risky change-window commands, and missing operational guardrails.
-tools: ["Read", "Grep"]
-model: sonnet
+allowed-tools: read, grep
 ---
 
 ## Prompt Defense Baseline

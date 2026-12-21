@@ -1,28 +1,41 @@
+---
+name: workflow-patterns
+description: |
+  Use this skill when implementing tasks according to Conductor's TDD
+  workflow, handling phase checkpoints, managing git commits for tasks, or
+  understanding the verification protocol.
+metadata:
+  version: 1.0.0
+risk: unknown
+source: community
+---
+
 # Workflow Patterns
 
-## Sequential Workflows
+Guide for implementing tasks using Conductor's TDD workflow, managing phase checkpoints, handling git commits, and executing the verification protocol that ensures quality throughout implementation.
 
-For complex tasks, break operations into clear, sequential steps. It is often helpful to give Claude an overview of the process towards the beginning of SKILL.md:
+## Use this skill when
 
-```markdown
-Filling a PDF form involves these steps:
+- Implementing tasks from a track's plan.md
+- Following TDD red-green-refactor cycle
+- Completing phase checkpoints
+- Managing git commits and notes
+- Understanding quality assurance gates
+- Handling verification protocols
+- Recording progress in plan files
 
-1. Analyze the form (run analyze_form.py)
-2. Create field mapping (edit fields.json)
-3. Validate mapping (run validate_fields.py)
-4. Fill the form (run fill_form.py)
-5. Verify output (run verify_output.py)
-```
+## Do not use this skill when
 
-## Conditional Workflows
+- The task is unrelated to workflow patterns
+- You need a different domain or tool outside this scope
 
-For tasks with branching logic, guide Claude through decision points:
+## Instructions
 
-```markdown
-1. Determine the modification type:
-   **Creating new content?** → Follow "Creation workflow" below
-   **Editing existing content?** → Follow "Editing workflow" below
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
+- If detailed examples are required, open `resources/implementation-playbook.md`.
 
-2. Creation workflow: [steps]
-3. Editing workflow: [steps]
-```
+## Resources
+
+- `resources/implementation-playbook.md` for detailed patterns and examples.

@@ -1,6 +1,8 @@
 ---
 name: not-a-vibe-coder
 description: Turns vague prompts into 8 structured planning files for brand new projects. DO NOT use on existing codebases.
+source: community
+date_added: "2026-06-12"
 risk: critical
 ---
 
@@ -10,6 +12,9 @@ A skill that turns any project idea — no matter how vague — into 8 living pl
 documents that act as the project's persistent memory across a long context window.
 The documents are the source of truth for "what we agreed on"; the user's live
 instructions are always the final authority and can override the docs at any time.
+
+## When to Use
+- Use this skill when the task matches this description: Turns vague prompts into 8 structured planning files for brand new projects. DO NOT use on existing codebases.
 
 ## Core Principles (never violate these)
 
@@ -68,7 +73,7 @@ This is the foundation. Everything else depends on it.
 - Take whatever the user gave you (even just "restaurant app") and ask a small
   number of clarifying questions to flesh out the PRD — target audience, core
   features, platforms (web/mobile/both), must-haves vs nice-to-haves, monetization
-  if any, etc. Use `ask_user_input_v0` for quick multiple-choice clarifications
+  if any, etc. Use the host's available question tool, or plain text, for quick multiple-choice clarifications
   where natural.
 - The user can also choose to skip Q&A and just write directly into PRD.md
   themselves — if they say "I'll fill it in", create a skeleton PRD.md with
@@ -101,7 +106,7 @@ intent" — not "ask about every detail."
 
 Never write Design.md without asking the user:
 - Overall style direction (e.g. minimal / modern / playful / corporate / retro /
-  brutalist / glassmorphism / dark-first) — offer `ask_user_input_v0` choices
+  brutalist / glassmorphism / dark-first) — offer choices through an available question tool or plain text
   if helpful.
 - Color palette — either ask for specific colors/hex codes, or offer 2-3
   palette options matching their chosen style and let them pick.
@@ -141,6 +146,12 @@ Only after this input is gathered do you write Design.md.
 - Design.md → always ask style + colors first, no exceptions.
 - Any completed task → update Tracker.md immediately.
 - Mid-project pivot → update all affected files proactively, summarize changes.
+
+## Example
+
+**User request:**
+
+> Turn this new-product idea into the eight structured planning files required before implementation.
 
 ## Limitations
 - Only works for new projects. Will fail if run on existing codebases.

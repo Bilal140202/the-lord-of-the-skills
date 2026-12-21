@@ -7,7 +7,7 @@ description: Use when defending the research design of an American Educational R
 
 AERJ accepts many methodologies but is demanding about each. The design must credibly connect the
 framework (`aerj-theory-and-framework`) to evidence and meet the relevant **AERA reporting standards**.
-This skill is mode-aware: pick the section that matches your work and defend it against the strongest
+This skill is mode-aware: name the dominant education-research lens and defend it against the strongest
 alternative explanation.
 
 ## When to trigger
@@ -46,6 +46,22 @@ For the **single strongest rival explanation**, write one sentence: *"If the riv
 my account, the evidence would look like ___; instead it looks like ___."* If you cannot, the design
 does not yet identify the contribution.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Estimate and audit the design, don't only describe it. Full map:
+[`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). AERJ is empirical education research — field experiments and observational school data; multilevel inference and many-outcome corrections are central.
+
+- `detect_design` → `recommend` → fit with `as_handle=true` → `audit_result`.
+- **Observational causal claims:** staggered DiD (`callaway_santanna` / `sun_abraham` +
+  `bacon_decomposition` + `honest_did_from_result`); IV (`effective_f_test` +
+  `anderson_rubin_ci`); RDD (`rdrobust` + `mccrary_test`).
+- **Experiments:** randomization-based inference, `romano_wolf` for many-outcome
+  family-wise control, and `mediate` for mediation (not naive controlling-away).
+- **Sensitivity:** `oster_delta` / `sensemakr` for observational claims.
+
+Report the effect size in interpretable units; route the full battery to the
+appendix/supplement. A run end-to-end (synthetic data, real returns) is in the
+[JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Anti-patterns
 
 - Ignoring nesting (OLS on clustered data); clustering at the wrong level
@@ -69,7 +85,7 @@ to locate the assumption a referee will press hardest.
 
 ## Worked design vignette (illustrative)
 
-A TLHD-section team evaluates a **peer-tutoring program** with a regression-discontinuity design on an
+An AERJ team evaluates a **peer-tutoring program** with a regression-discontinuity design on an
 eligibility test score. The credibility case states the estimand (effect at the cutoff), shows a
 density test with no manipulation, reports a bandwidth-robust estimate of an illustrative **0.21 SD**
 on the outcome, and writes the adjudication sentence: *if selection rather than the program drove the

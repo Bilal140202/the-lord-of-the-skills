@@ -1,6 +1,6 @@
 ---
-created: 2026-04-17
-updated: 2026-04-17
+created: 2026-04-06
+updated: 2026-04-06
 ---
 
 ---
@@ -44,7 +44,7 @@ status: phase-2-planned
 
 3. **Copy or symlink the config:**
 
-   **Option A — Copy (safest):**
+   **Option A — Copy (safest, no symlink required):**
    ```bash
    cp -r .ai/.cursor/ .cursor/
    ```
@@ -53,7 +53,7 @@ status: phase-2-planned
    ```bash
    ln -s .ai/.cursor .cursor
    ```
-   On Windows: `mklink /D .cursor .ai\.cursor` or configure your harness to look inside `.ai/`.
+   Note: On Windows use `mklink /D .cursor .ai\.cursor` or configure your harness to look inside `.ai/`.
 
 4. **Verify your harness picks up the config** — open your harness tool and confirm skills/rules are available.
 
@@ -78,4 +78,4 @@ When fully implemented, this skill will:
 - Report which skills and rules were activated
 - Warn about any missing harness-specific content
 
-This skill is harness-agnostic by design: written in plain instructions any agent or human can follow, not tied to any single tool's invocation format.
+This skill is harness-agnostic by design: it is written in plain instructions that any agent or human can follow, not in any single tool's invocation format.

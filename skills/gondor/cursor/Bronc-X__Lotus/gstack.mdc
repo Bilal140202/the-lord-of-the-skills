@@ -1,30 +1,24 @@
 ---
-description: Global engineering workflow and quality standards from GStack
-alwaysApply: true
+name: gstack
+description: 需 gstack 调研、评审、调试、QA 或发布流程时打开总入口。
 ---
 
-# GStack Engineering Rules
+# Official gstack
 
-## Workflow
+Lotus no longer ships a local snapshot of gstack as the source of truth.
 
-- Scene A (Large Features): CEO Review → Eng Review → Pause for approval → Code → Module review → Global review
-- Scene B (Bug Fix): Trace bug chain → Systematic root cause → Fix → Build verify
-- Scene C (UI Tweak): Locate component → Precise edit → User confirms
-- Scene D (Refactor): Review target → Small steps with build verification → No business logic changes
+The real gstack runtime is now the official upstream project:
 
-## Quality Gates
+- Repo: `https://github.com/garrytan/gstack`
+- Managed install path: `~/.gstack/repos/gstack`
+- Installed by: `install.ps1 -Global` / `install.sh --global`
 
-- Zero silent failures: every catch block has user-visible feedback
-- State completeness: every loading state has loaded/error counterpart
-- Empty states: every list/table has empty state message
-- Interaction feedback: every button has loading/disabled/animation response
-- DRY: extract after 3+ repetitions
-- No residuals: no console.log, no TODO, no hardcoded paths
-- Type safety: no `any` type, complete interface definitions
+## What this means
 
-## Design Quality
+- If you are using Claude, Codex, or OpenCode, Lotus will install the official gstack skills globally and keep them updateable.
+- Lotus still owns the global `AGENTS.md` / `CLAUDE.md` rule injection and the project templates.
+- This file exists only as a compatibility note inside the Lotus repo. It is **not** the gstack source of truth anymore.
 
-- Style consistency: follow project design system
-- Restrained animation: only enhance UX, no flashy effects
-- Responsive: all grid layouts degrade gracefully
-- Accessibility: hover and focus styles on all interactive elements
+## Source of Truth
+
+Upstream remains the source of runtime binaries and tool mechanics. Lotus maintains concise Codex invocation adapters in `adapters/gstack/`; their task scope and routing replace upstream prompt scaffolding for the covered entrypoints. Do not preload both versions. Standalone upstream updates may restore generated prompts; rerun the Lotus skill sync to reapply adapters.

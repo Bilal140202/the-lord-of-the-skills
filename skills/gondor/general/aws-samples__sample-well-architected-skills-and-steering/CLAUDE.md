@@ -48,6 +48,23 @@ When delivering Well-Architected guidance:
 - Include "Why it matters" for each finding
 - Provide a concrete next step for each recommendation
 
-## Skills
+## Available Skills
 
-Well-Architected skills are available as slash commands. Use `/wa-review`, `/security-assessment`, `/reliability-improvement-plan`, `/cost-optimization-review`, `/performance-efficiency`, `/sustainability-optimization`, `/operational-excellence`, `/migration-readiness`, `/architecture-decision-record`, or `/wa-builder` to run a structured assessment.
+For structured assessments, load the corresponding skill from `.agents/skills/`:
+
+- `aws-well-architected-framework-review` — Full 6-pillar review with prioritized findings report
+- `security-assessment` — Deep-dive into IAM, detection, infrastructure, data protection, incident response
+- `reliability-improvement-plan` — Find SPOFs, assess recovery, produce remediation plan
+- `cost-optimization-review` — Identify waste, right-sizing, pricing model improvements
+- `performance-efficiency` — Resource selection, scaling, caching, optimization
+- `sustainability-optimization` — Utilization, architecture efficiency, carbon reduction
+- `operational-excellence` — CI/CD, observability, incident management, operational maturity
+- `migration-readiness` — 7 Rs assessment, dependency analysis, migration plan
+- `architecture-decision-record` — ADR with WA pillar impact analysis
+- `wa-builder` — Understand Well-Architected for your workload and generate visual artifacts (annotated diagrams, decision trees, roadmaps)
+- `wa-guardrails` — Generate preventive guardrails (Config rules, SCPs, CI policy checks, alarms) to keep a workload aligned with Well-Architected best practices over time
+
+<!--
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+SPDX-License-Identifier: MIT-0
+-->

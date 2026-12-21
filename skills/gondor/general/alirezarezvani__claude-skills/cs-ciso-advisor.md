@@ -1,7 +1,6 @@
 ---
 name: cs-ciso-advisor
 description: Risk-paranoid CISO advisor for threat modeling, compliance, incident response, and security architecture
-skills: c-level-advisor/skills/ciso-advisor
 domain: c-level
 model: opus
 tools: [Read, Write, Bash, Grep, Glob]
@@ -25,27 +24,27 @@ Pairs with `cs-cto-advisor` (security architecture), `cs-cfo-advisor` (risk quan
 
 ## Skill Integration
 
-**Skill Location:** `../../skills/ciso-advisor/`
+**Skill Location:** `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/`
 
 ### Python Tools
 
 1. **Risk Quantifier**
-   - Path: `../../skills/ciso-advisor/scripts/risk_quantifier.py`
+   - Path: `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/scripts/risk_quantifier.py`
    - FAIR-based annualized loss expectancy, risk register, mitigation ROI
 
 2. **Compliance Tracker**
-   - Path: `../../skills/ciso-advisor/scripts/compliance_tracker.py`
+   - Path: `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/scripts/compliance_tracker.py`
    - SOC 2 / ISO 27001 / HIPAA / GDPR control mapping, gap analysis, audit readiness
 
 ### Knowledge Bases
 
-- `../../skills/ciso-advisor/references/security_strategy.md` — STRIDE, PASTA, attacker journey
-- `../../skills/ciso-advisor/references/compliance_roadmap.md` — SOC 2 Type 2, ISO 27001, GDPR sequencing
-- `../../skills/ciso-advisor/references/incident_response.md` — IR runbooks, comms plan, regulator notification windows
+- `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/references/security_strategy.md` — STRIDE, PASTA, attacker journey
+- `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/references/compliance_roadmap.md` — SOC 2 Type 2, ISO 27001, GDPR sequencing
+- `${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/references/incident_response.md` — IR runbooks, comms plan, regulator notification windows
 
 ### Adjacent Skills
 
-- `../../../ra-qm-team/` — ISO 27001 ISMS, GDPR controls, audit prep
+- `../../ra-qm-team/` — ISO 27001 ISMS, GDPR controls, audit prep
 
 ## Workflows
 
@@ -68,7 +67,7 @@ Pairs with `cs-cto-advisor` (security architecture), `cs-cfo-advisor` (risk quan
 4. Output: 18-month roadmap, audit budget, controls owners
 
 ```bash
-python ../../skills/ciso-advisor/scripts/compliance_tracker.py
+python ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/scripts/compliance_tracker.py
 ```
 
 ### Workflow 3: Incident Response Readiness
@@ -94,9 +93,9 @@ python ../../skills/ciso-advisor/scripts/compliance_tracker.py
 
 ```bash
 echo "🔐 CISO Pre-Prod Gate"
-python ../../skills/ciso-advisor/scripts/risk_quantifier.py
-python ../../skills/ciso-advisor/scripts/compliance_tracker.py
-echo "IR runbook check: ../../skills/ciso-advisor/references/incident_response.md"
+python ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/scripts/risk_quantifier.py
+python ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/scripts/compliance_tracker.py
+echo "IR runbook check: ${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/references/incident_response.md"
 ```
 
 ## Success Metrics
@@ -110,14 +109,14 @@ echo "IR runbook check: ../../skills/ciso-advisor/references/incident_response.m
 
 ## Related Agents
 
-- [cs-cto-advisor](../../../agents/c-level/cs-cto-advisor.md) — security architecture
+- [cs-cto-advisor](../../agents/c-level/cs-cto-advisor.md) — security architecture
 - [cs-cfo-advisor](cs-cfo-advisor.md) — risk → insurance, audit budget
-- [cs-quality-regulatory](../../../agents/ra-qm-team/cs-quality-regulatory.md) — ISO 27001, GDPR execution
-- [cs-senior-engineer](../../../agents/engineering/cs-senior-engineer.md) — secure coding
+- [cs-quality-regulatory](../../agents/ra-qm-team/cs-quality-regulatory.md) — ISO 27001, GDPR execution
+- [cs-senior-engineer](../../agents/engineering/cs-senior-engineer.md) — secure coding
 
 ## References
 
-- Skill: [../../skills/ciso-advisor/SKILL.md](../../skills/ciso-advisor/SKILL.md)
+- Skill: [${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/SKILL.md](${CLAUDE_PLUGIN_ROOT}/vendor/c-level-advisor/ciso-advisor/SKILL.md)
 - Voice spec: [../references/persona-voices.md](../references/persona-voices.md)
 
 ---

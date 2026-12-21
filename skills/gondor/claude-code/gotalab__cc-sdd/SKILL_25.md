@@ -1,6 +1,6 @@
 ---
 name: kiro-spec-batch
-description: Create complete specs (requirements, design, tasks) for all features in roadmap.md using parallel sub-agent dispatch by dependency wave.
+description: Create complete specs for roadmap features by dependency wave using Devin subagents when available, with permission-aware sequential and inline fallbacks.
 ---
 
 
@@ -10,10 +10,10 @@ description: Create complete specs (requirements, design, tasks) for all feature
 - **Success Criteria**:
   - All features have complete spec files (spec.json, requirements.md, design.md, tasks.md)
   - Dependency ordering respected (upstream specs complete before downstream)
-  - Independent features processed in parallel via sub-agent dispatch
+  - Feature execution respects dependency ordering, delegation availability, and host permissions
   - Cross-spec consistency verified (data models, interfaces, naming)
   - Mixed roadmap context understood without breaking `## Specs (dependency order)` parsing
-  - Controller context stays lightweight (sub-agents do the heavy work)
+  - When delegated, feature workers handle per-spec context
 </background_information>
 
 <instructions>
@@ -41,7 +41,7 @@ Group pending features into waves based on dependencies:
 - **Wave 2**: Features whose dependencies are all in Wave 1 or already completed
 - **Wave N**: Features whose dependencies are all in earlier waves or already completed
 
-Display the execution plan:
+Display the execution plan, labeling each wave as parallel, sequential foreground, or inline according to the execution mode actually available:
 ```
 Spec Batch Plan:
   Wave 1 (parallel): app-foundation
@@ -55,25 +55,28 @@ If roadmap contains `## Existing Spec Updates` or `## Direct Implementation Cand
 
 ## Step 3: Execute Waves
 
-For each wave, dispatch all features in the wave as **parallel sub-agents**.
+For each wave, use Devin's native `run_subagent` tool with `subagent_general`, following the schema exposed in this session. Pass the exact checkout and absolute input paths. Run independent features in background workers only when their required tool permissions are already granted; otherwise use foreground workers sequentially. Collect completed results through the native lifecycle (`read_subagent` when needed) before advancing the wave. A denied background tool must be handled through foreground approval, not treated as successful completion.
+
+Before dispatch, resolve `../kiro-spec-init/SKILL.md`, `../kiro-spec-requirements/SKILL.md`, `../kiro-spec-design/SKILL.md`, and `../kiro-spec-tasks/SKILL.md` relative to this skill's installed directory. Insert their absolute paths into the prompt below.
 
 **For each feature in the wave**, spawn a sub-agent with this task:
 
 ```
-Create a complete specification for feature "{feature-name}".
+Create a complete specification for feature "{feature-name}" in checkout {checkout-root}.
+This batch uses the existing fast-track spec mode. Bind $1 to "{feature-name}" for requirements, design, and tasks; bind $2 to "-y" for design/tasks before following their instructions. This only selects their documented approval mode and never bypasses required review gates.
 
 1. Read the brief at {{KIRO_DIR}}/specs/{feature-name}/brief.md for feature context
 2. Read the roadmap at {{KIRO_DIR}}/steering/roadmap.md for project context
-3. Execute the full spec pipeline. For each phase, read the corresponding skill's SKILL.md for complete instructions (templates, rules, review gates):
-   a. Initialize: Read .agent/skills/kiro-spec-init/SKILL.md, then create spec.json and requirements.md
-   b. Generate requirements: Read .agent/skills/kiro-spec-requirements/SKILL.md, then follow its steps
-   c. Generate design: Read .agent/skills/kiro-spec-design/SKILL.md, then follow its steps
-   d. Generate tasks: Read .agent/skills/kiro-spec-tasks/SKILL.md, then follow its steps
-4. Set all approvals to true in spec.json (auto-approve mode, equivalent of -y flag)
+3. Execute the full spec pipeline in this worker. Built-in Devin children cannot delegate further by default; apply required phase reviews inline when no child-delegation tools are available. For each phase, read the corresponding skill's SKILL.md for complete instructions (templates, rules, review gates):
+   a. Initialize: If spec.json already exists, reuse that spec without reinitializing or renaming it. Otherwise read {spec-init-skill-path}; use the brief as the project description and initialize spec.json and requirements.md in the existing brief directory. Later phases may update their own artifacts.
+   b. Generate requirements: Read {spec-requirements-skill-path} and execute it with the bound feature argument
+   c. Generate design: Read {spec-design-skill-path} and execute it with arguments "{feature-name} -y", including the required design review
+   d. Generate tasks: Read {spec-tasks-skill-path} and execute it with arguments "{feature-name} -y", including the required task review
+4. Let each successful phase record its approvals through its documented fast-track flow. If a phase review fails or needs human input, report the blocker to the parent and stop this feature; do not force its approvals to true
 5. Report completion with file list and task count
 ```
 
-Antigravity does not support programmatic sub-agent dispatch. Execute features in the wave sequentially in the main context.
+If native subagent tools are unavailable or disabled, execute features in the wave sequentially in the main context. Apply cross-spec review and remediation inline too, and report that no independent subagents were used.
 
 **After all sub-agents in the wave complete**:
 1. Verify each feature has: spec.json, requirements.md, design.md, tasks.md
@@ -83,7 +86,9 @@ Antigravity does not support programmatic sub-agent dispatch. Execute features i
 
 ## Step 4: Cross-Spec Review
 
-After all waves complete, perform a cross-spec consistency review. This is the highest-value quality gate -- it catches issues that per-spec review gates cannot.
+After all waves complete, use a fresh `subagent_general` through `run_subagent` for cross-spec consistency review when available; otherwise perform it inline. Prefer foreground execution and wait for completion before handling findings. This is the highest-value quality gate -- it catches issues that per-spec review gates cannot.
+
+**Sub-agent task**:
 
 Read ALL generated specs and check for consistency across the entire project:
 - `{{KIRO_DIR}}/specs/*/design.md` (primary: contains interfaces, data models, architecture)
@@ -107,8 +112,8 @@ Check:
 
 Output: CONSISTENT areas + ISSUES with (which specs, what's inconsistent, suggested fix).
 
-**After the review completes**:
-- **Critical/important issues found**: Fix each affected spec to apply the suggested fixes. If the issue is really a decomposition problem (for example boundary overlap or one spec carrying multiple independent seams), stop and return to roadmap/discovery instead of papering over it locally. Re-run cross-spec review after fixes (max 3 remediation rounds).
+**After the review sub-agent returns**:
+- **Critical/important issues found**: Dispatch fix sub-agents for each affected spec to apply the suggested fixes. If the issue is really a decomposition problem (for example boundary overlap or one spec carrying multiple independent seams), stop and return to roadmap/discovery instead of papering over it locally. Re-run cross-spec review after fixes (max 3 remediation rounds).
 - **Minor issues only**: Report them for user awareness, proceed to Step 5.
 - **No issues**: Proceed to Step 5.
 
@@ -137,9 +142,9 @@ Next: Review generated specs, then start implementation with /kiro-impl <feature
 </instructions>
 
 ## Critical Constraints
-- **Controller stays lightweight**: Only read roadmap.md and brief.md existence checks in main context. All spec generation happens in sub-agents.
+- **Controller context**: When delegating, keep per-spec generation in workers. In inline fallback, read the phase instructions and spec inputs needed to perform their checks in the main context.
 - **Wave ordering is strict**: Never start a wave until all features in previous waves are complete.
-- **Parallel within waves**: All features in the same wave should be dispatched in parallel if multi-agent is available.
+- **Execution within waves**: Use parallel workers only with native delegation and already-approved required tools; otherwise use sequential foreground workers, or inline execution when delegation is unavailable.
 - **No partial waves**: If a feature in a wave fails, still complete the other features in that wave before reporting.
 - **Skip completed specs**: Features with `[x]` in roadmap.md or existing tasks.md are skipped.
 - **`## Specs (dependency order)` remains authoritative for batch execution**: Other roadmap sections are context, not wave inputs.

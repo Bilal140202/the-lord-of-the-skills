@@ -27,8 +27,9 @@ with self-identifying references. Verify volatile specifics on the official page
 - **Exhibits:** Articles up to **~8 tables/figures** (recommend **<= 75 references**); Notes **<= 4**
   (recommend **<= 15 references**); loosely **APA** reference style; Merriam-Webster spelling.
 - **Access model:** **Subscribe to Open (S2O)** — free to readers; **not** an APC journal.
-- **Fees:** **$35 submission fee** at submission; **$1,000 editorial-management fee** at acceptance
-  (waivable; **not** an open-access charge). Verify amounts/waiver eligibility on the live page. 待核实.
+- **Fees:** **$35 submission fee** at submission (confirmed current 2026-06-22); **$1,000
+  editorial-management fee** at acceptance (waivable; **not** an open-access charge). Re-verify
+  amounts/waiver eligibility on the live page before submission. 待核实.
 
 ## Preflight checklist
 
@@ -52,6 +53,28 @@ with self-identifying references. Verify volatile specifics on the official page
 - [ ] **Data availability statement** drafted; materials staged for a FAIR repository at acceptance
       (see `demog-data-and-reproducibility`)
 - [ ] **$35 submission fee** ready (and waiver path noted if eligible)
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue demog-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 

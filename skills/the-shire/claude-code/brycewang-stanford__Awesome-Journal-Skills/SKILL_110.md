@@ -14,12 +14,12 @@ description: Use when running the final pre-submission preflight for Games and E
 
 ## Process facts (verify volatile items on the official Guide for Authors; some are 待核实)
 
-- GEB is published by **Elsevier** and is an **official journal of the Game Theory Society**; founded 1989 by Ehud Kalai; chief editor **Hervé Moulin** since 2021 (待核实 for the current masthead).
+- GEB is published by **Elsevier** and is an **official journal of the Game Theory Society**; founded 1989 by Ehud Kalai; Editor-in-Chief **Hervé Moulin** (University of Glasgow) since 2021 — re-confirmed current 2026-06-22 via ScienceDirect, the Game Theory Society page, and the Elsevier editorial-board listing (re-verify the full masthead before submission, as the seven-Editor roster is volatile).
 - Submission is via **Elsevier Editorial Manager** (linked from ScienceDirect). **Editable source files (Word or LaTeX) are required for final typesetting**; LaTeX uses the **elsarticle** template; the published citation style is **elsarticle-num**. At initial submission, format is flexible (any consistent style; LaTeX or Word both accepted) — strict formatting is deferred until acceptance.
-- **No upfront submission fee** is identified (待核实 — inferred from standard Elsevier practice, not an official quote). Optional **gold open access** carries an **Article Publishing Charge of USD 2,860 excluding tax**, only for accepted papers whose authors choose OA (待核实 — reconfirm; APCs change).
+- **No upfront submission fee** is identified (待核实 — inferred from standard Elsevier practice, not an official quote). Optional **gold open access** carries an **Article Publishing Charge last verified at USD 2,860 excluding tax** (ScienceDirect GEB listing, 2026-06-22; a 2026-06-23 independent re-audit could not re-confirm the exact figure from a second authoritative source because Elsevier now serves APCs through its personalized submission flow rather than a static public number), only for accepted papers whose authors choose OA — confirm the live amount in the submission system before relying on it, as APCs change.
 - **Abstract must not exceed 250 words.** No fixed manuscript length/word/page limit is specified (treat as "not specified," not "confirmed absent").
 - The **cover letter must explain how the submission differs from any conference version** — GEB receives substantial CS/EC-conference-adjacent work, so prior conference publication is common and must be disclosed and distinguished.
-- Any use of generative AI/AI-assisted tools must be declared in a section titled **"Declaration of generative AI and AI-assisted technologies in the manuscript preparation process,"** placed **before the reference list** (basic grammar/spell tools exempt).
+- Any use of generative AI/AI-assisted tools must be declared in a section titled **"Declaration of generative AI and AI-assisted technologies..."** (待核实 — Elsevier uses both "...in the writing process" and "...in the manuscript preparation process"; copy the exact heading from the live Guide for Authors), placed **before the reference list** (basic grammar/spell tools exempt).
 - Review is the **Editor-in-Charge model**: the chief editor assigns your paper to one of **seven Editors** (publicly known, final authority) over **anonymous** Advisory Editors and referees; **~one-third desk-rejected**, **~15% published** (see geb-review-process).
 
 ## Preflight checklist
@@ -47,6 +47,28 @@ description: Use when running the final pre-submission preflight for Games and E
 - [ ] Page-one contribution legible to a specialist Editor (see geb-contribution-framing)
 - [ ] Assumptions/results/proofs audited (see geb-identification-strategy)
 - [ ] No over-claiming beyond what the proofs/experiment support
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue geb-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 

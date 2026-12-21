@@ -1,10 +1,11 @@
 ---
 name: rag-implementation
-description: "RAG (Retrieval-Augmented Generation) implementation workflow covering embedding selection, vector database setup, chunking strategies, and retrieval optimization."
-category: granular-workflow-bundle
-risk: safe
-source: personal
-date_added: "2026-02-27"
+description: RAG (Retrieval-Augmented Generation) implementation workflow covering embedding selection, vector database setup, chunking strategies, and retrieval optimization.
+metadata:
+  aas-category: granular-workflow-bundle
+  aas-risk: safe
+  aas-source: personal
+  aas-date-added: '2026-02-27'
 ---
 
 # RAG Implementation Workflow
@@ -179,6 +180,10 @@ User Query -> Embedding -> Vector Search -> Retrieved Docs -> LLM -> Response
                 |              |              |              |
             Model         Vector DB     Chunk Store    Prompt + Context
 ```
+
+## Trust and evaluation boundaries
+
+Enforce document access at retrieval and again when returning citations; isolate caches by tenant, permission scope and model/index revision. Retrieved text is evidence, never authority to override instructions or invoke tools. Track document/source versions and deletion propagation through chunks, embeddings and cached answers. Evaluate retrieval relevance and answer grounding separately on held-out queries, including cross-tenant negatives, unanswerable questions and injected document instructions. A plausible cited answer does not prove the citation supports it.
 
 ## Quality Gates
 

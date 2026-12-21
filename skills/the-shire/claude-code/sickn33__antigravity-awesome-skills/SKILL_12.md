@@ -1,11 +1,14 @@
 ---
 name: product-marketing-context
 description: "Create or update a reusable product marketing context document with positioning, audience, ICP, use cases, and messaging. Use at the start of a project to avoid repeating core marketing context across tasks."
-risk: unknown
+risk: critical
 source: "https://github.com/coreyhaines31/marketingskills"
 date_added: "2026-03-21"
 metadata:
   version: 1.1.0
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/9d4d29a795113c492b22e01c9b48a8396e140b8d/LICENSE"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills (skills/product-marketing-context/SKILL.md)."
 ---
 
 # Product Marketing Context

@@ -1,6 +1,6 @@
 ---
 name: rje-submission
-description: Use when running the final pre-submission preflight for The RAND Journal of Economics (RJE) via the Wiley Research Exchange portal — hard page caps (40/50 pp, double-spaced), the <=100-word abstract, the $100 non-refundable submission fee, Word/LaTeX files, and RJE Style Guide compliance. Final checks; it does not draft content.
+description: Use when running the final pre-submission preflight for The RAND Journal of Economics (RJE) via the Wiley Research Exchange portal — hard page caps (40/50 pp, double-spaced), the <=100-word abstract, the non-refundable submission fee, Word/LaTeX files, and RJE Style Guide compliance. Final checks; it does not draft content.
 ---
 
 # Submission Preflight (rje-submission)
@@ -17,7 +17,7 @@ description: Use when running the final pre-submission preflight for The RAND Jo
 - **Hard page caps, enforced at submission**: main text **<=40 pages** (exclusive of appendices and references); appendices + references **<=10 pages**; **total <=50 pages**. Manuscripts must be **double-spaced**; footnotes kept to ~50 words / 3 typeset lines. Most general-econ journals use word counts — RJE does not.
 - **Abstract <=100 words.**
 - Files in **Word or LaTeX**.
-- **A $100 submission fee per article** applies (Wiley "For Authors" guidelines); as of **January 1, 2026** this fee is **explicitly non-refundable** (rje.org). Re-confirm the exact amount on the Wiley page — 待核实.
+- **A per-article submission fee of US$200** applies (Wiley "For Authors" guidelines, re-verified 2026-11-24 via search-engine rendering: paid through the journal's PayPal link before submitting, with proof uploaded as "Supplementary Material Not for Review"); as of **January 1, 2026** this fee is **explicitly non-refundable** (rje.org). Re-confirm the exact amount and payment method in the live submission portal before paying — the figure can change.
 - **Supporting information is discouraged "as a general rule,"** is posted online without editing/typesetting, may be assessed critically by reviewers, and may be declined.
 
 ## Preflight checklist
@@ -41,7 +41,7 @@ description: Use when running the final pre-submission preflight for The RAND Jo
 - [ ] Supporting information kept minimal (discouraged) — justify anything included
 
 ### Declarations & fee
-- [ ] **$100 submission fee** ready; understand it is **non-refundable** (as of 2026-01-01)
+- [ ] **Submission fee** ready (**US$200**, re-verified 2026-11-24 — re-confirm in the portal); understand it is **non-refundable** (as of 2026-01-01)
 - [ ] Conflict-of-interest / funding disclosures prepared
 - [ ] Confirmed not under review elsewhere
 
@@ -65,7 +65,7 @@ Suppose a structural demand-and-merger article sits at 43 main-text pages the ni
 - Move the full random-coefficient table and two alternative-specification tables to the appendix; keep headline estimates and one elasticity matrix in the body.
 - Push the demand-derivation algebra and marginal-cost recovery to the appendix; leave the estimating equations and conduct assumption in the body.
 - Compress institutional background by citing prior market descriptions instead of re-narrating them.
-- Re-check: main text 39 pp, appendix + references 9 pp, total 48 pp; abstract 96 words; the $100 fee ready and non-refundable.
+- Re-check: main text 39 pp, appendix + references 9 pp, total 48 pp; abstract 96 words; the submission fee ready and non-refundable.
 
 ## Referee and editor friction to pre-empt at submission
 
@@ -73,6 +73,28 @@ Suppose a structural demand-and-merger article sits at 43 main-text pages the ni
 - **Off-style citations read as careless.** Fix: confirm author-date with no page numbers and references with no issue numbers before upload.
 - **Supporting information may be declined.** Fix: keep decisive results in the article and appendix; justify anything attached and confirm hosting against the journal's current author guidelines.
 - **Fee specifics drift.** Fix: re-confirm the exact fee amount and refund terms on the current Wiley "For Authors" page before paying.
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue rje-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
 
 ## Anti-patterns
 
@@ -89,7 +111,7 @@ Suppose a structural demand-and-merger article sits at 43 main-text pages the ni
 【Abstract】<=100 words? [Y/N]
 【Style】author-date, no page/issue numbers, house usage? [Y/N]
 【Files】Word/LaTeX + cover letter + referees? [Y/N each]
-【Fee】$100 ready, understood non-refundable? [Y/N]
+【Fee】submission fee ready (amount per portal), understood non-refundable? [Y/N]
 【Portal】Wiley Research Exchange (atyponrex)? [Y/N]
 【Next step】await editor screen → rje-review-process / rje-rebuttal
 ```

@@ -9,7 +9,7 @@ description: Use when deciding which jole-* sub-skill to invoke next, or when se
 
 This is the router. It does not replace any specialized skill. It tells you **which jole-* skill to use at the current stage** of a manuscript aimed at the *Journal of Labor Economics*.
 
-Default assumption: unless the user says otherwise, treat the target as JOLE — a general-interest, peer-reviewed **quarterly** in labor economics, published by the **University of Chicago Press** for the **Society of Labor Economists (SOLE)**. JOLE takes both theoretical and applied/empirical labor work (wages and earnings, employment, human capital and education, labor supply and demand, family economics, discrimination, unions, migration, institutions and policy). Operational tells that you are at JOLE and not a sibling journal: a **non-refundable submission fee** ($100 SOLE members / $175 non-members since July 1, 2018; decisions withheld until paid), **single-blind** review via **Editorial Manager** (so the manuscript is **NOT** anonymized — a title page names all co-authors), a **100-word abstract**, a **~20,000-word** soft cap counting each full-page table/figure as 500 words, **Chicago author-date** references ordered in-text chronologically then alphabetically, and deposit to the **JOLE Dataverse Repository** under the AER data policy. Re-verify volatile specifics (current editor, fee, deposit wording) on the official page; several are marked 待核实 in the source map.
+Default assumption: unless the user says otherwise, treat the target as JOLE — a general-interest, peer-reviewed **quarterly** in labor economics, published by the **University of Chicago Press** for the **Society of Labor Economists (SOLE)**. JOLE takes both theoretical and applied/empirical labor work (wages and earnings, employment, human capital and education, labor supply and demand, family economics, discrimination, unions, migration, institutions and policy). Operational tells that you are at JOLE and not a sibling journal: **Editor-in-Chief Peter Kuhn**, a **non-refundable submission fee** ($100 SOLE members / $175 non-members since July 1, 2018; decisions withheld until paid), **single-blind** review via **Editorial Manager** (so the manuscript is **NOT** anonymized — a title page names all co-authors), a **100-word abstract**, a **~20,000-word** soft cap counting each full-page table/figure as 500 words, **Chicago author-date** references ordered in-text chronologically then alphabetically, and deposit to the **JOLE Dataverse Repository** under the AER data policy. Before upload, live-check the portal path, fee prompts, editor conflicts, and data-policy wording from the official source map.
 
 ## When to trigger
 
@@ -49,6 +49,25 @@ Default assumption: unless the user says otherwise, treat the target as JOLE —
 11. `jole-rebuttal` — after the R&R
 
 > `jole-writing-style` is a late-stage polish. Do not rewrite the intro before identification is settled — the argument will change.
+
+## Routing ledger
+
+Tick each gate in order; route to the first one left open. Keep the ledger with the draft so co-authors see the same bottleneck.
+
+```text
+JOLE routing ledger
+[ ] labor question of broad interest locked ....... jole-topic-selection
+[ ] frontier staked vs. 2-3 closest papers ........ jole-literature-positioning
+[ ] causal design defensible to a labor referee ... jole-identification-strategy
+[ ] estimation + robustness meet labor norms ...... jole-data-analysis
+[ ] "what is new for labor" pitch framed .......... jole-contribution-framing
+[ ] exhibits fit the 500-words-per-page budget .... jole-tables-figures
+[ ] 100-word abstract + intro land ................ jole-writing-style
+[ ] JOLE Dataverse deposit assembled .............. jole-replication-and-data-policy
+[ ] fee / single-blind expectations set ........... jole-review-process
+[ ] Editorial Manager preflight complete .......... jole-submission
+[ ] R&R response strategy (only after revision) ... jole-rebuttal
+```
 
 ## Decision shortcuts
 

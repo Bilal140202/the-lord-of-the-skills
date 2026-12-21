@@ -1,11 +1,11 @@
 ---
 name: 2slides
-description: AI-powered presentation generation using 2slides API. Create slides from text content, match reference image styles, or summarize documents into presentations. Use when users request to "create a presentation", "make slides", "generate a deck", "create slides from this content/document/image", or any presentation creation task. Supports theme selection, multiple languages, and both synchronous and asynchronous generation modes.
+description: AI-powered presentation generation using 2slides API and MCP. Create slides from text content, match reference image styles, summarize documents into presentations, add voice narration, and look up how real published decks structure each slide (Slide References) so generated decks do not look like generic AI slides. Use when users request to "create a presentation", "make slides", "generate a deck", "create slides from this content/document/image", "make it look less like AI", "show me how real decks lay out X", or any presentation creation task. Supports theme selection, multiple languages, and both synchronous and asynchronous generation modes.
 ---
 
 # 2slides Presentation Generation
 
-Generate professional presentations using the 2slides AI API. Supports content-based generation, style matching from reference images, and document summarization.
+Generate professional presentations using the 2slides AI API. Supports content-based generation, style matching from reference images, document summarization, voice narration, and Slide References: 20,000+ real slides from 500+ published decks, labelled by slide type, narrative role and layout, to plan and lay out a deck before generating it.
 
 ## Setup Requirements
 
@@ -13,10 +13,9 @@ Users must have a 2slides API key and credits:
 
 1. **Get API Key:** Visit https://2slides.com/api to create an account and API key
    - New users receive **500 free credits** (~50 Fast PPT pages)
-2. **Purchase Credits (Optional):** Visit https://2slides.com/pricing to buy additional credits
-   - Pay-as-you-go, no subscriptions
-   - Credits never expire
-   - Up to 20% off on larger packages
+2. **Get more credits (Optional):** Visit https://2slides.com/pricing
+   - **Pro subscription:** $12.50/month, or $132/year ($11.00/month), with 10,000 credits every month. Includes Slide References.
+   - **Credit packages:** one-time purchase, credits never expire, up to 20% off on larger packages
 3. **Set API Key:** Store the key in environment variable: `SLIDES_2SLIDES_API_KEY`
 
 ```bash
@@ -29,6 +28,8 @@ export SLIDES_2SLIDES_API_KEY="your_api_key_here"
 - Nano Banana 4K: 200 credits/page
 - Voice Narration: 210 credits/page
 - Download Export: FREE
+- Theme Search, Job Status: FREE
+- Slide References: Pro subscription only, 0 credits
 
 See [references/pricing.md](references/pricing.md) for detailed pricing information.
 
@@ -57,8 +58,12 @@ User Request
 ├─ "Download slides as images" or "Export slides and voices"
 │  └─> Use Download Export (Section 6)
 │
-└─ "Search for themes" or "What themes are available?"
-   └─> Use Theme Search (Section 7)
+├─ "Search for themes" or "What themes are available?"
+│  └─> Use Theme Search (Section 7)
+│
+└─ "Make it look less like AI", "How do real decks show X?",
+   "Plan this deck like a real earnings / investor / research deck"
+   └─> Use Slide References (Section 8), then generate with Section 1-4
 ```
 
 ---
@@ -399,7 +404,7 @@ Add AI-generated voice narration to slides.
 - Charon
 - Kore
 - Fenrir
-- Phoebe
+- Zephyr
 - And 24 more...
 
 List all voices:
@@ -454,7 +459,7 @@ Once completed, the job will include narration files. Use download endpoint (Sec
 - **Cost:** 210 credits per page (10 for text, 200 for audio)
 - Processing time varies by slide count
 - 30 voice options available
-- Supports 19 languages plus auto-detection
+- Narration follows the language of the slides
 - Multi-speaker mode uses different voices for variety
 
 ---
@@ -537,6 +542,57 @@ python scripts/search_themes.py --query "modern" --limit 50
 
 ---
 
+## 8. Slide References (Pro subscription)
+
+Look up how real, published decks structure the same kind of slide before generating, so AI-made decks stop looking generic ("unslop" the deck). The library holds 20,000+ slides from 500+ published decks (earnings results, investor days, research and consulting reports). Every slide is labelled with slide type, narrative role, layout pattern and chart types, checked by two models and reviewed by eye.
+
+**Access:** requires an active 2Slides **Pro subscription** (monthly or yearly). Subscribers are charged **0 credits**. Without one, the API returns `403` with `code: "SUBSCRIPTION_REQUIRED"` and `upgradeUrl`, and the MCP tools return an error with the same message. Tell the user to subscribe at https://2slides.com/pricing, then retry with the same API key. Overview: https://2slides.com/slide-references
+
+### When to Use
+- User wants a deck that looks like a real company or analyst deck, not "AI slides"
+- Before generating a hard slide type: KPI cards, revenue bridge, guidance, financial table, roadmap
+- Planning the section order of an earnings, investor day, research or strategy deck
+
+### Workflow
+
+1. **Find reference slides** for the slide you are about to make:
+
+```bash
+python scripts/slide_references.py search --slide-type waterfall_bridge --deck-type earnings_results
+python scripts/slide_references.py search --query "revenue bridge" --limit 5
+python scripts/slide_references.py search --slide-type kpi_cards --narrative-role results --json
+```
+
+2. **Plan the deck from a real one** (sections with page ranges, slide type per page):
+
+```bash
+python scripts/slide_references.py deck rolls-royce-full-year-results-2024-ppt
+```
+
+3. **Open one slide in detail** (layout description, key visual elements, PPTX layout spec with element boxes, font sizes, type scale and palette):
+
+```bash
+python scripts/slide_references.py slide rolls-royce-full-year-results-2024-ppt 9
+python scripts/slide_references.py slide rolls-royce-full-year-results-2024-ppt 9 --save-image ref.webp
+```
+
+4. **Generate** with Section 1-4, passing what you learned as structure: the section order, one idea per slide, the chart form and layout pattern, the type scale. With Nano Banana, describe the reference's layout in `create_pdf_slides.py --design-style`, or pass its `previewImageUrl` to `generate_slides.py --reference-image` to match its look.
+
+**Filters (all optional):**
+- `--slide-type`: 33 types, e.g. cover, agenda, kpi_cards, hero_stat, trend_chart, comparison_chart, waterfall_bridge, mix_breakdown, financial_table, guidance_outlook, timeline_roadmap, process_flow, case_study (an invalid value returns the full list)
+- `--narrative-role`: opening, overview, results, drivers, strategy, outlook, evidence, governance_risk, appendix, closing
+- `--deck-type`: earnings_results, investor_day_strategy, research_report, company_overview, sustainability_esg, consulting_thought_leadership, product_pitch
+- `--chart-type`: bar, line, waterfall, pie_donut, table, map, ...
+- `--layout-pattern`: title_single_visual, two_column, three_column, grid_4plus, sidebar_main, ...
+- `--query`: free text matched against captions, titles, layouts and deck names
+- `--limit`: 1-20 (default 8); at most two slides per deck are returned
+
+**Rules:**
+- Use references for **structure and layout only**. Write the user's own content; never copy text, numbers or logos from a reference deck.
+- Rate limit: 60 requests per minute, shared by the three endpoints.
+
+---
+
 ## Using the MCP Server
 
 If the 2slides MCP server is configured in Claude Desktop, use the integrated tools instead of scripts.
@@ -545,17 +601,30 @@ If the 2slides MCP server is configured in Claude Desktop, use the integrated to
 
 1. **Streamable HTTP Protocol (Recommended)**
    - Simplest setup, no local installation
-   - Configure: `"url": "https://2slides.com/api/mcp?apikey=YOUR_API_KEY"`
+   - Endpoint: `https://2slides.com/api/mcp?apikey=YOUR_2SLIDES_API_KEY`
+   - Claude Code: `claude mcp add --transport http 2slides "https://2slides.com/api/mcp?apikey=YOUR_2SLIDES_API_KEY"`
+   - JSON config: `"type": "http", "url": "https://2slides.com/api/mcp?apikey=YOUR_2SLIDES_API_KEY"`
 
 2. **NPM Package (stdio)**
-   - Uses local npm package
-   - Configure: `"command": "npx", "args": ["2slides-mcp"]`
+   - Runs a local process; needs Node.js 18+
+   - Same 10 tools from version 0.3.0 (`2slides-mcp@latest`)
+   - Claude Code: `claude mcp add 2slides -e API_KEY=YOUR_2SLIDES_API_KEY -- npx -y 2slides-mcp@latest`
+   - JSON config: `"command": "npx", "args": ["-y", "2slides-mcp@latest"], "env": { "API_KEY": "YOUR_2SLIDES_API_KEY" }`
 
-**Available MCP tools:**
-- `slides_generate` - Generate slides from content
-- `slides_create_like_this` - Generate from reference image
-- `themes_search` - Search themes
-- `jobs_get` - Check job status
+**Available MCP tools (10):**
+
+| Tool | What it does | Cost |
+|------|--------------|------|
+| `slides_generate` | Fast PPT: generate a .pptx from a pre-built theme | 10 credits/page |
+| `slides_create_pdf_slides` | Nano Banana: image-designed slides from text | 100 (1K/2K) or 200 (4K) credits/page |
+| `slides_create_like_this` | Nano Banana: match the style of a reference image | 100 (1K/2K) or 200 (4K) credits/page |
+| `slides_generate_narration` | Add AI voice narration to a Nano Banana job | 210 credits/page |
+| `slides_download_slides_pages_voices` | Export pages + audio as a ZIP | Free |
+| `themes_search` | Search themes (returns a `themeId`) | Free |
+| `jobs_get` | Poll an async job to completion | Free |
+| `slide_references_search` | Search real reviewed slides by slide type, role, deck type, chart, layout or text | Pro subscription, 0 credits |
+| `deck_structure_get` | Sections and per-page slide types of one reference deck | Pro subscription, 0 credits |
+| `slide_reference_get` | One reference slide: labels, layout spec and the slide image | Pro subscription, 0 credits |
 
 See [mcp-integration.md](references/mcp-integration.md) for complete setup instructions and detailed tool documentation.
 
@@ -582,10 +651,12 @@ See [mcp-integration.md](references/mcp-integration.md) for complete setup instr
 
 ### Rate Limits
 
-Different endpoints have different rate limits:
+Per API key, per minute:
 
-- **Fast PPT (generate):** 10 requests per minute
-- **Nano Banana (create-like-this, create-pdf-slides):** 6 requests per minute
+- **Slide generation** (generate, create-like-this, create-pdf-slides, generate-narration, download-slides-pages-voices): 6
+- **Theme search:** 6
+- **Job status:** 10
+- **Slide References** (search, deck, slide; shared): 60
 
 If rate limited, wait before retrying or check plan limits.
 
@@ -596,12 +667,17 @@ If rate limited, wait before retrying or check plan limits.
 - **Nano Banana 4K:** 200 credits per page
 - **Voice Narration:** 210 credits per page (10 for text, 200 for audio)
 - **Download Export:** FREE (no credits)
+- **Theme Search, Job Status:** FREE
+- **Slide References:** Pro subscription only, 0 credits
 
-### Purchasing Credits
+### Pro Subscription and Credits
 
-2slides uses a pay-as-you-go credit system with no subscriptions required.
+**Pro subscription** (https://2slides.com/pricing):
+- Pro Monthly: $12.50/month; Pro Yearly: $132/year ($11.00/month)
+- 10,000 credits every month (~1,000 Fast PPT pages or ~100 Nano Banana pages), used before purchased credits; unused subscription credits do not roll over
+- Includes Slide References (MCP and API) at 0 credits
 
-**Credit Packages:** (Current promotion: up to 20% off)
+**Credit Packages** (one-time purchase): (Current promotion: up to 20% off)
 - 2,000 credits: $5.00
 - 4,000 credits: $9.50 (5% off)
 - 10,000 credits: $22.50 (10% off)
@@ -650,7 +726,7 @@ And more: Arabic, Portuguese, Indonesian, Russian, Hindi, Vietnamese, Turkish, P
    ```
    Error: 429 Too Many Requests
    Solution: Wait 20-30 seconds before retrying
-   Rate limits: Fast PPT (10/min), Nano Banana (6/min)
+   Rate limits: slide generation 6/min, Slide References 60/min
    ```
 
 3. **INSUFFICIENT_CREDITS**
@@ -659,13 +735,21 @@ And more: Arabic, Portuguese, Indonesian, Russian, Hindi, Vietnamese, Turkish, P
    Solution: Add credits at https://2slides.com/api
    ```
 
-4. **INVALID_JOB_ID**
+4. **SUBSCRIPTION_REQUIRED** (Slide References only)
+   ```
+   Error: 403, code SUBSCRIPTION_REQUIRED
+   Solution: Slide References needs an active 2Slides Pro subscription.
+   Ask the user to subscribe at https://2slides.com/pricing, then retry with the same key.
+   The script exits with code 2 in this case.
+   ```
+
+5. **INVALID_JOB_ID**
    ```
    Error: Job ID not found or invalid
    Solution: Verify job ID format (must be UUID for Nano Banana)
    ```
 
-5. **Invalid content**
+6. **Invalid content**
    ```
    Error: 400 Bad Request
    Solution: Verify content format and parameters
@@ -692,6 +776,9 @@ All scripts accept parameters that match [2slides API](https://2slides.com/api.m
 | `search_themes.py` | `--query` (required), `--limit` (1–100) | |
 | `get_job_status.py` | `--job-id` (required) | |
 | `download_slides_pages_voices.py` | `--job-id` (required), `--output` (path) | |
+| `slide_references.py search` | `--slide-type`, `--narrative-role`, `--deck-type`, `--chart-type`, `--layout-pattern`, `--query`, `--limit` (1–20), `--json` | Roles and deck types in api_constants.py |
+| `slide_references.py deck` | `slug` (from a search result) | |
+| `slide_references.py slide` | `slug`, `page`, `--save-image PATH` | |
 
 ---
 
@@ -716,6 +803,10 @@ See [pricing.md](references/pricing.md) for:
 ---
 
 ## Tips for Best Results
+
+**Avoiding the "AI slide" look:**
+- Before a data-heavy or high-stakes deck, check 2-3 Slide References for the hardest slides (KPI cards, bridges, guidance, financial tables)
+- Copy the structure, not the words: section order, one message per slide, an action title, the chart form a real analyst would use
 
 **Content Structure:**
 - Use clear headings and subheadings

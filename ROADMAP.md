@@ -75,7 +75,7 @@ This document tracks the future direction of The Lord of the Skills.
 - [x] 21 new kickoff tests (194 total, all passing)
 
 ### v1.5.0 / v1.5.1 — *The Straight Road* (2026-12-11)
-- [x] Current CLI and catalogue (17,670 skills, 365 canonical, twelve kingdoms) on PyPI as `lotr-skills`
+- [x] Current CLI and catalogue (26,582 skills, 365 canonical, twelve kingdoms) — v1.6.1 full refresh 21 Dec 2026 on PyPI as `lotr-skills`
 
 ### v1.6.0 — *Find Skills* (2026-12-20)
 - [x] `lotr find` (alias of `search`) and `lotr add` (alias of `install`)

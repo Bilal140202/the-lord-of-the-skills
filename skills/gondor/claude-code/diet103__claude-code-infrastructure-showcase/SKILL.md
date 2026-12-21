@@ -27,21 +27,37 @@ Automatically activates when you mention:
 
 ## System Overview
 
-### Two-Hook Architecture
+### Hook Architecture (five wired hooks)
 
 **1. UserPromptSubmit Hook** (Proactive Suggestions)
 - **File**: `.claude/hooks/skill-activation-prompt.ts`
 - **Trigger**: BEFORE Claude sees user's prompt
-- **Purpose**: Suggest relevant skills based on keywords + intent patterns
+- **Purpose**: Suggest relevant skills based on keywords + intent patterns (regex or optional AI classification)
 - **Method**: Injects formatted reminder as context (stdout → Claude's input)
-- **Use Cases**: Topic-based skills, implicit work detection
+- **Enforcement**: Only `enforcement: "block"` skills are marked MANDATORY; `suggest`/`warn` skills always appear as recommendations
 
-**2. Stop Hook - Error Handling Reminder** (Gentle Reminders)
-- **File**: `.claude/hooks/error-handling-reminder.ts`
+**2. PreToolUse Hook - Skill Verification Guard** (Enforcement)
+- **File**: `.claude/hooks/skill-verification-guard.ts`
+- **Trigger**: BEFORE Edit/MultiEdit/Write executes
+- **Purpose**: Enforce mandatory skill activation (two-try model) and guardrail file/content patterns; optional AI edit analysis
+- **Method**: Exit code 2 + stderr blocks the tool; only `enforcement: "block"` skills can block
+
+**3. PostToolUse Hook - Edit Tracker**
+- **File**: `.claude/hooks/post-tool-use-tracker.sh`
+- **Trigger**: AFTER Edit/MultiEdit/Write completes
+- **Purpose**: Track edited files and repos (feeds build checks and the error-handling reminder)
+
+**4. PostToolUse Hook - Skill Activation Tracker**
+- **File**: `.claude/hooks/skill-activation-tracker.ts`
+- **Trigger**: AFTER the Skill tool runs
+- **Purpose**: Clear the activated skill from pending lists so the guard stops blocking
+
+**5. Stop Hook - Session Doc Updater**
+- **File**: `.claude/hooks/session-doc-updater.ts`
 - **Trigger**: AFTER Claude finishes responding
-- **Purpose**: Gentle reminder to self-assess error handling in code written
-- **Method**: Analyzes edited files for risky patterns, displays reminder if needed
-- **Use Cases**: Error handling awareness without blocking friction
+- **Purpose**: Index dev docs for vector search (Session Intelligence); prunes stale session state
+
+**Optional (shipped but not wired):** `error-handling-reminder.ts` (Stop) — a gentle post-response self-check that analyzes edited files for risky patterns instead of blocking edits.
 
 **Philosophy Change (2025-10-27):** We moved away from blocking PreToolUse for Sentry/error handling. Instead, use gentle post-response reminders that don't block workflow but maintain code quality awareness.
 
@@ -73,8 +89,8 @@ Defines:
 - Session-aware (don't repeat nag in same session)
 
 **Examples:**
-- `database-verification` - Verify table/column names before Prisma queries
-- `frontend-dev-guidelines` - Enforce React/TypeScript patterns
+- `frontend-dev-guidelines` - Enforce React/TypeScript patterns (the shipped `block` guardrail)
+- A `database-verification` skill verifying table/column names before Prisma queries (hypothetical)
 
 **When to Use:**
 - Mistakes that cause runtime errors
@@ -199,6 +215,7 @@ Based on testing:
 - Exit code 2 from hook, stderr → Claude
 - Claude sees message and must use skill to proceed
 - **Use For**: Critical mistakes, data integrity, security issues
+- Only `enforcement: "block"` skills can hard-block — in both the UserPromptSubmit mandatory list and the PreToolUse guardrail checks. `suggest`/`warn` matches are always advisory.
 
 **Example:** Database column name verification
 
@@ -255,13 +272,14 @@ import { PrismaService } from './prisma';
 
 **Global disable:**
 ```bash
-export SKIP_SKILL_GUARDRAILS=true  # Disables ALL PreToolUse blocks
+export SKIP_MANDATORY_SKILLS=true   # Disables mandatory-skill blocking
+export SKIP_PRETOOLUSE_AI=true      # Disables AI edit analysis in the guard
 ```
 
-**Skill-specific:**
+**Skill-specific** (via `skipConditions.envOverride` in skill-rules.json):
 ```bash
-export SKIP_DB_VERIFICATION=true
-export SKIP_ERROR_REMINDER=true
+export SKIP_FRONTEND_GUIDELINES=true
+export SKIP_ERROR_REMINDER=true     # Optional Stop-hook reminder
 ```
 
 ---
@@ -374,7 +392,7 @@ See [TRIGGER_TYPES.md](TRIGGER_TYPES.md) for complete details.
 
 - **Session tracking**: Automatic (prevents repeated nags)
 - **File markers**: `// @skip-validation` (permanent skip)
-- **Env vars**: `SKIP_SKILL_GUARDRAILS` (emergency disable)
+- **Env vars**: `SKIP_MANDATORY_SKILLS`, per-skill `envOverride` (emergency disable)
 
 ### Anthropic Best Practices
 
@@ -412,7 +430,11 @@ See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for complete debugging guide.
 
 **Hooks:**
 - `.claude/hooks/skill-activation-prompt.ts` - UserPromptSubmit
-- `.claude/hooks/error-handling-reminder.ts` - Stop event (gentle reminders)
+- `.claude/hooks/skill-verification-guard.ts` - PreToolUse (Edit|MultiEdit|Write)
+- `.claude/hooks/post-tool-use-tracker.sh` - PostToolUse (Edit|MultiEdit|Write)
+- `.claude/hooks/skill-activation-tracker.ts` - PostToolUse (Skill)
+- `.claude/hooks/session-doc-updater.ts` - Stop
+- `.claude/hooks/error-handling-reminder.ts` - Stop (optional, not wired by default)
 
 **All Skills:**
 - `.claude/skills/*/SKILL.md` - Skill content files

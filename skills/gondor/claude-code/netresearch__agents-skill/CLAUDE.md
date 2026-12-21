@@ -1,6 +1,9 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 <!-- FOR AI AGENTS - Human readability is a side effect, not a goal -->
 <!-- Managed by agent: keep sections and order; edit content, not structure -->
-<!-- Last updated: 2026-02-05 | Last verified: never -->
+<!-- Last updated: 2026-02-05 | Last verified: 2026-09-29 -->
 
 # AGENTS.md
 
@@ -27,7 +30,6 @@
 <!-- AGENTS-GENERATED:START filemap -->
 ```
 skills/          → project files
-assets/          → static assets (images, fonts)
 LICENSE/         → project files
 ```
 <!-- AGENTS-GENERATED:END filemap -->
@@ -37,7 +39,7 @@ LICENSE/         → project files
 | When | Do |
 |------|-----|
 | Committing | Use Conventional Commits (feat:, fix:, docs:, etc.) |
-| Merging PRs | Squash and merge |
+| Merging PRs | Create merge commits |
 | Adding dependency | Ask first - we minimize deps |
 | Unsure about pattern | Check Golden Samples above |
 <!-- AGENTS-GENERATED:END heuristics -->
@@ -45,7 +47,7 @@ LICENSE/         → project files
 ## Repository Settings
 <!-- AGENTS-GENERATED:START repo-settings -->
 - **Default branch:** `main`
-- **Merge strategy:** squash, merge, rebase
+- **Merge strategy:** merge
 <!-- AGENTS-GENERATED:END repo-settings -->
 
 ## Boundaries
@@ -54,6 +56,7 @@ LICENSE/         → project files
 - Run pre-commit checks before committing
 - Add tests for new code paths
 - Use conventional commit format: `type(scope): subject`
+- **Changelog:** there is no `CHANGELOG.md`; the release notes of each GitHub release are generated from the titles of the merged PRs (`generate_release_notes` in the reusable `netresearch/skill-repo-skill` release workflow), so a PR's title is its changelog entry
 
 ### Ask First
 - Adding new dependencies

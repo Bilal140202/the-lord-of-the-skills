@@ -11,7 +11,7 @@ This is the router. It does not replace any specialized skill; it tells you **wh
 
 Default assumption: unless the user says otherwise, treat the target as JIBS — the flagship, top-ranked *international-business* journal, established 1970, published by Palgrave Macmillan (Springer Nature) on behalf of the **Academy of International Business (AIB)**, of which it is the official journal. JIBS studies cross-border, multi-country, and **multilevel** phenomena: MNEs, internationalization, cross-cultural management, international strategy/finance/economics, and global political economy, with **country and culture treated as explicit levels of analysis**. The non-negotiable bar: a manuscript must address a real-world international-business **phenomenon, problem, or puzzle** and state explicitly what it contributes to **IB theory** — incremental single-country extensions are discouraged. JIBS is paradigmatically and methodologically **pluralistic** (quantitative, qualitative, mixed, theory); rigor and a clear IB theoretical contribution are the gatekeepers, not any one method.
 
-> Editorial team changes: Rosalie L. Tung (Simon Fraser University) is the Editor-in-Chief (appointment framed as a 2023–2025 term; whether renewed or succeeded for 2026+ is 待核实 — treat as Tung pending confirmation, and verify the masthead on the JIBS site). The submission platform name and the optional open-access APC amount are also 待核实.
+> Editorial team context: Rosalie L. Tung (Simon Fraser University) is the current Editor in Chief on the Springer journal home and editorial-board page, with Anne Hoekman listed as Managing Editor. The submission route is the JIBS online tool at mc.manuscriptcentral.com; optional gold open access is priced on the Springer "How to publish with us" page.
 
 ## When to trigger
 
@@ -52,6 +52,31 @@ Default assumption: unless the user says otherwise, treat the target as JIBS —
 11. `jibs-rebuttal` — after an R&R, plan revisions then draft the response letter
 
 > `jibs-tables-figures` and `jibs-writing-style` are **late-stage polish**. Do not invoke them while the phenomenon, IB contribution, or identification is still unsettled.
+
+## Routing log
+
+Copy this log into your project notes and update it at the end of each session; the topmost unchecked item is the skill to open next, subject to the two gates.
+
+```markdown
+### JIBS manuscript routing log — <working title>, session of <date>
+- [ ] 1. IB phenomenon named; JIBS fit over AMJ/SMJ argued .... jibs-topic-selection
+- [ ] 2. Cross-level mechanism built; hypotheses derived
+        with country/culture as explicit levels ............... jibs-theory-development
+- [ ] 3. IB conversation joined (no "no one has studied X
+        in country Y" gap-spotting) ........................... jibs-literature-positioning
+- [ ] 4. Design matches the cross-country/multilevel claim .... jibs-methods
+- [ ] 5. Measurement equivalence, CMV, endogeneity handled;
+        estimator defensible .................................. jibs-data-analysis
+- [ ] 6. Contribution to IB theory stated explicitly .......... jibs-contribution-framing
+- [ ] 7. Exhibits self-explanatory per JIBS Style Guide ....... jibs-tables-figures
+- [ ] 8. Prose phenomenon-forward, author-date clean .......... jibs-writing-style
+- [ ] 9. mc.manuscriptcentral.com preflight: anonymization,
+        DART/DAS statement, file formats ...................... jibs-submission
+
+**Gate A (polish):** items 7-8 stay closed until 1-6 are all checked.
+**Gate B (response):** after a decision letter, read jibs-review-process,
+revise the manuscript itself, and only then open jibs-rebuttal.
+```
 
 ## Decision shortcuts
 

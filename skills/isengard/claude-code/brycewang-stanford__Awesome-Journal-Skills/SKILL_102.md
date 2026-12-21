@@ -13,7 +13,9 @@ description: Use when running the final pre-submission preflight for 《中国�
 
 ## 重要提示：以官网"投稿须知"为准
 
-字数上限、摘要字数、参考文献条数、图表数量、版面费等**易变数字**请在投稿前到《中国行政管理》官网"投稿须知 / 稿约"核对当年要求。本清单只覆盖**持久的规范**。
+字数上限、摘要字数、参考文献条数、图表数量等**易变数字**请在投稿前到《中国行政管理》官网"投稿须知 / 稿约"核对当年要求。本清单只覆盖**持久的规范**。
+
+> **费用（检索于 2026-06-22）**：多家投稿导航来源一致显示《中国行政管理》**不收版面费、审稿费**（亦不收中介费）。这是当前公开信息，但投稿前仍建议以官网"投稿须知/稿约"或编辑部公告再核对一次。**现任主编：解亚红**（维普期刊详情页 + 官网/多家期刊导航交叉一致，2026-06-23 复核；早期记其为副主编/编委系历史职务，非冲突）。**仍以官网编委会/版权页为准**，不要凭记忆写死其它姓名。
 
 ## 投稿前 Checklist
 
@@ -95,3 +97,25 @@ description: Use when running the final pre-submission preflight for 《中国�
 - [`templates/manuscript_template.md`](templates/manuscript_template.md) — 公共管理稿件结构骨架（中英摘要、理论框架、研究设计、变量 / 编码表、参考文献格式）
 - [`templates/checklist.md`](templates/checklist.md) — 投稿前 8 类自检清单
 - [`../../resources/external_tools.md`](../../resources/external_tools.md) — 数据资源（CGSS / CFPS / 政府开放数据 / 政策文本库）与定量 / 定性软件包速查
+
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue chinese-public-administration-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.

@@ -1,60 +1,68 @@
 ---
 name: insights
-description: 复盘习惯时分析摩擦给建议
+description: 分析本机 Codex 和 Claude Code 最近会话，统计任务类型、工具、修改文件、Skill 使用和失败信号，生成可验证的 JSON 或 HTML 工作习惯报告。用户点名 insights、使用回顾、30 天统计或工作流摩擦分析时使用。
 ---
 
-# Insights 习惯回顾 (@insights)
+# Insights
 
-> 灵感来源：Claude Code CLI 的 `/insights` 命令。该命令分析过去 30 天的使用数据，生成一份交互式 HTML 报告。
+Use the bundled local parser. Do not invent statistics from conversation memory
+or claim a 30-day analysis without executing it.
 
-当你被要求触发 `@insights` 时，进入"回顾分析模式"。回顾当前项目或会话的历史交互，生成一份结构化的使用习惯报告。
+## Workflow
 
-## 分析维度
+1. Choose the requested window, defaulting to 30 days.
+2. Run the parser in JSON mode first:
 
-### 1. 使用统计
-- 最常执行的操作类型（debug、新功能、重构、UI 调整）
-- 代码修改频率最高的文件/模块
-- 平均每个任务的对话轮次
-
-### 2. 工作流模式
-- 你是否经常跳过 Plan 模式直接编码？
-- 你是否有"反复 debug 同一类问题"的循环？
-- 你最常用的 Lotus skill 是哪些？
-
-### 3. 摩擦点识别
-- 哪些环节经常卡住或需要反复修改？
-- 有没有可以通过自动化消除的重复操作？
-- 有没有未被使用但可能帮到你的功能？
-
-### 4. 优化建议
-- 推荐可以添加到 `AGENTS.md` / `CLAUDE.md` 的自定义规则
-- 推荐可以减少摩擦的自定义命令或 Skill
-- 基于使用模式的工作流改进建议
-
-## 输出格式
-
-```
-📊 Insights 使用习惯报告
-━━━━━━━━━━━━━━━━━━━━━━━━
-
-📈 使用概览
-[统计数据摘要]
-
-🔄 工作流模式
-[模式识别结果]
-
-🚧 摩擦点
-[识别出的痛点]
-
-💡 优化建议
-[具体的改进措施，可直接复制使用]
-
-↩️ 回顾完毕。继续前进！
+```powershell
+python scripts/insights_report.py --days 30 --format json
 ```
 
-## 核心规则
+3. Add `--cwd <path>` when the user asks about one project.
+4. Use the returned counts as evidence for patterns and friction points.
+5. Generate a standalone local HTML report when a readable artifact is useful:
 
-- 只读分析，不修改任何代码
-- 所有数据本地分析，不发送到外部
-- 建议要具体、可操作，不要泛泛而谈
-- 如果缺乏足够的历史数据，坦诚告知用户
+```powershell
+python scripts/insights_report.py --days 30 --format html --output insights-report.html
+```
+
+6. Open the generated report for the user when the host supports a visible file
+   or browser handoff.
+
+## Data Sources
+
+- Codex: `~/.codex/sessions/**/*.jsonl` and
+  `~/.codex/archived_sessions/**/*.jsonl`
+- Claude Code: `~/.claude/projects/**/*.jsonl`
+
+All parsing is local and read-only. The script sends no history or report data
+to external services.
+
+## Interpretation
+
+- Review only the project or history the user placed in scope.
+- Separate measured counts from interpretation.
+- Distinguish observed patterns from hypotheses.
+- Treat keyword-based task categories as estimates.
+- A tool failure signal means a recorded failed command or tool event, not
+  necessarily an unresolved task.
+- Low counts may mean missing, archived, locked, or differently formatted
+  history; report coverage and skipped files.
+- Recommend changes only when the measured pattern supports them.
+- Do not infer that skipping planning or using fewer skills is inherently a
+  problem.
+- Prefer removing redundant rules over automatically adding global
+  instructions.
+
+## Output Contract
+
+Report:
+
+- covered date range and hosts;
+- session and user-turn counts;
+- average user turns per session;
+- task-category distribution;
+- top tools, modified files, and explicitly used skills;
+- sessions containing failure signals;
+- concrete workflow improvements tied to those measurements.
+
+Never modify source code or history while running insights.

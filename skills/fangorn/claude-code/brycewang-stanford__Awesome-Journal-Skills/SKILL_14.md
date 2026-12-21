@@ -14,7 +14,7 @@ description: Use when finalizing the tables and figures for a Journal of Interna
 
 ## Remember: exhibits count toward the JIBS word limit
 
-JIBS articles are ~10,000 words (strong/broad) or ~7,000 (narrower), and the word count is **inclusive of tables, figures, and appendices**. Every exhibit you add competes with text. Keep only exhibits that carry the cross-border argument; push full invariance and robustness output to an online appendix (which is also counted, so be disciplined).
+JIBS articles are ~10,000 words (strong/broad) or ~7,000 (narrower); the word count covers abstract, text, endnotes, and references, while tables, figures, and online supplemental appendices can follow (Research Notes of 4,000-6,000 words count everything). Exhibits still compete for reviewer attention and the contribution-to-length ratio: keep only exhibits that carry the cross-border argument, and push full invariance and robustness output to an online appendix.
 
 ## The exhibits a JIBS empirical paper usually needs
 
@@ -27,7 +27,7 @@ JIBS articles are ~10,000 words (strong/broad) or ~7,000 (narrower), and the wor
 
 ## JIBS Style Guide formatting
 
-Follow the **JIBS Style Guide**: 11-point Times New Roman, double-spaced, with author-date (name, year) citations in notes. Each table/figure must be **self-contained** — a title, defined variables and units, sample size, the estimator, what the SEs cluster on, and significance conventions stated in the note. Spell out country/region groupings. Keep decimals consistent.
+Follow the **JIBS Style Guide**: 11-point Times New Roman, double-spaced, with APA-style author-date (name, year) citations in notes. Each table/figure must be **self-contained** — a title, defined variables and units, sample size, the estimator, what the SEs cluster on, and significance conventions stated in the note. Spell out country/region groupings. Keep decimals consistent.
 
 
 ## Exhibit pass for Journal of International Business Studies
@@ -39,6 +39,19 @@ Use this as a second-pass capability check. First lock the cross-border mechanis
 - **Neighbor test:** compare against Strategic Management Journal for strategy theory, Journal of Management for broader management, International Business Review for applied IB breadth; if the neighboring outlet has the stronger audience claim, recommend re-routing before polishing.
 - **Verification floor:** before submission-ready advice, re-open `resources/official-source-map.md` for volatile rules and name the one unresolved fact that could change the recommendation.
 
+## Execution bridge (StatsPAI / Stata MCP)
+
+Generate exhibits from the fitted result, not by retyping numbers (the usual source of
+body-vs-appendix drift). Full map: [`execution-with-mcp`](../../resources/shared/empirical-methods/execution-with-mcp.md). JIBS is international business — cross-country panels with confounded institutions; emphasize fixed effects, clustering, and endogeneity of location / entry choices.
+
+- **Tables:** `etable` (multi-model columns) or `did_summary_to_latex` straight from the
+  `result_id`.
+- **Figures:** `plot_from_result` / `enhanced_event_study_plot` / `event_study_table` —
+  axis units and the SE/clustering note baked in.
+- **Every note** names the estimator + clustering and states the effect size in
+  interpretable units.
+
+See a full fitted-result → exhibit chain in the [JF execution walkthrough](../../../Journal-of-Finance-Skills/resources/worked-examples/02-execution-walkthrough.md).
 ## Output format
 
 ```

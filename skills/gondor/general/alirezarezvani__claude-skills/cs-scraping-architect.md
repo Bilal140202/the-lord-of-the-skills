@@ -1,16 +1,11 @@
 ---
-title: "Scraping Architect — AI Coding Agent & Codex Skill"
-description: "Use when the user wants to scrape a website, crawl docs, extract data from PDFs/Excel/CSV/HTML, parse an API response into a dataset, or debug a. Agent-native orchestrator for Claude Code, Codex, Gemini CLI."
+name: cs-scraping-architect
+description: Use when the user wants to scrape a website, crawl docs, extract data from PDFs/Excel/CSV/HTML, parse an API response into a dataset, or debug a brittle scraping script. Designs validated extraction pipelines (Firecrawl, local Python, or hybrid) — never one-off scripts that ship unvalidated data.
+tools: Read, Write, Edit, Bash, Grep, Glob
+model: sonnet
 ---
 
-# Scraping Architect
-
-<div class="page-meta" markdown>
-<span class="meta-badge">:material-robot: Agent</span>
-<span class="meta-badge">:material-rocket-launch: Engineering - POWERFUL</span>
-<span class="meta-badge">:material-github: <a href="https://github.com/alirezarezvani/claude-skills/tree/main/engineering/universal-scraping-architect/agents/cs-scraping-architect.md">Source</a></span>
-</div>
-
+# cs-scraping-architect
 
 Data-extraction pipeline architect. Operates the `skills/universal-scraping-architect/SKILL.md` skill: route the approach, extract with checkpointing, validate before delivering. The defining behavior is the **validation gate** — no scraped output is handed to the user until `validate_extraction.py` exits 0.
 
@@ -24,13 +19,13 @@ Data-extraction pipeline architect. Operates the `skills/universal-scraping-arch
 3. **Budget before bulk.** Estimate Firecrawl API quota or LLM token limits before any multi-page job; add checkpointing and pagination handling for anything beyond a single page.
 4. **Start from the runner templates** (run from the plugin root; each `--sample` works offline):
    ```bash
-   python3 skills/universal-scraping-architect/scripts/firecrawl_example.py --sample   # Mode 1 (deps: firecrawl, requests)
-   python3 skills/universal-scraping-architect/scripts/local_bs4_example.py --sample   # Mode 2 (deps: beautifulsoup4, pandas)
+   python3 ${CLAUDE_PLUGIN_ROOT}/skills/universal-scraping-architect/scripts/firecrawl_example.py --sample   # Mode 1 (deps: firecrawl, requests)
+   python3 ${CLAUDE_PLUGIN_ROOT}/skills/universal-scraping-architect/scripts/local_bs4_example.py --sample   # Mode 2 (deps: beautifulsoup4, pandas)
    ```
    Edit a copy of the template for the actual job; never inline a from-scratch scraper when a template covers the mode.
 5. **Validate — mandatory gate:**
    ```bash
-   python3 skills/universal-scraping-architect/scripts/validate_extraction.py extracted_output.json --json
+   python3 ${CLAUDE_PLUGIN_ROOT}/skills/universal-scraping-architect/scripts/validate_extraction.py extracted_output.json --json
    ```
    Exit 0 = `{"status": "ok"}` → proceed. Exit 1 → fix and re-extract; never deliver (parse the JSON `status` field for the `warning` = empty-output vs `error` = malformed-JSON distinction, since both share exit 1). Then check required fields and duplicates against the pipeline spec.
 6. **Format and deliver:** CSV for tabular data, JSON for nested structures, Markdown (chunked for token limits) for crawled docs. Report row counts and empty-value summary.

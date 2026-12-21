@@ -1,9 +1,12 @@
 ---
 name: wiki-onboarding
 description: "Generate two complementary onboarding documents that together give any engineer — from newcomer to principal — a complete understanding of a codebase. Use when user asks for onboarding docs or getting-started guides, user runs /deep-wiki, or user wants to help new team members understand a codebase."
-risk: unknown
+risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/plugins/deep-wiki/skills/wiki-onboarding/SKILL.md)."
 ---
 
 # Wiki Onboarding Guide Generator
@@ -48,7 +51,7 @@ Scan the repository for build files to determine the primary language for code e
 - Every claim backed by `(file_path:line_number)` citation
 - Minimum 3 Mermaid diagrams (architecture, data flow, dependency graph)
 - All Mermaid diagrams use dark-mode colors (see wiki-vitepress skill)
-- Focus on WHY decisions were made, not just WHAT exists
+- Focus on WHY only when commit history, ADRs or owner evidence supports the rationale. Mark inferred rationale and unknown performance/security properties explicitly; source structure alone cannot establish intent or measured limits.
 
 ## Guide 2: Zero-to-Hero Contributor Guide
 
@@ -79,7 +82,13 @@ Scan the repository for build files to determine the primary language for code e
 - Ground all claims in actual code — cite `(file_path:line_number)`
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a new contributor needs a guided path through setup, entry points and the first code change.
+
+## Example
+
+**User request:**
+
+> Create onboarding documentation that helps a new engineer run, understand, and safely change this codebase.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

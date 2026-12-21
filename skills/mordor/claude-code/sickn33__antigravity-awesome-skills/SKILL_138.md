@@ -1,9 +1,12 @@
 ---
 name: threat-modeling-expert
 description: "Expert in threat modeling methodologies, security architecture review, and risk assessment. Masters STRIDE, PASTA, attack trees, and security requirement extraction. Use PROACTIVELY for security architecture reviews, threat identification, or building secure-by-design systems."
-risk: unknown
+risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/threat-modeling-expert/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Threat Modeling Expert
@@ -61,6 +64,12 @@ Expert in threat modeling methodologies, security architecture review, and risk 
 - Link threats to security requirements
 - Track mitigations to implementation
 - Review regularly, not just at design time
+
+## Example
+
+**User request:**
+
+> Design new systems or features.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -1,28 +1,33 @@
-# dbos-golang
+---
+name: dbos-golang
+description: "DBOS Go SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Go code with DBOS, creating workflows and steps, using queues, using the DBOS Clie..."
+risk: safe
+source: https://docs.dbos.dev/
+license: MIT
+metadata:
+  author: dbos
+  version: "1.0.0"
+  organization: DBOS
+  date: February 2026
+  abstract: Comprehensive guide for building fault-tolerant Go applications with DBOS. Covers workflows, steps, queues, communication patterns, and best practices for durable execution.
+---
 
-> **Note:** `CLAUDE.md` is a symlink to this file.
+# DBOS Go Best Practices
 
-## Overview
+Guide for building reliable, fault-tolerant Go applications with DBOS durable workflows.
 
-DBOS Go SDK for building reliable, fault-tolerant applications with durable workflows. Use this skill when writing Go code with DBOS, creating workflows and steps, using queues, using the DBOS Client from external applications, or building Go applications that need to be resilient to failures.
+## When to Use
 
-## Structure
+Reference these guidelines when:
+- Adding DBOS to existing Go code
+- Creating workflows and steps
+- Using queues for concurrency control
+- Implementing workflow communication (events, messages, streams)
+- Configuring and launching DBOS applications
+- Using the DBOS Client from external applications
+- Testing DBOS applications
 
-```
-dbos-golang/
-  SKILL.md       # Main skill file - read this first
-  AGENTS.md      # This navigation guide
-  CLAUDE.md      # Symlink to AGENTS.md
-  references/    # Detailed reference files
-```
-
-## Usage
-
-1. Read `SKILL.md` for the main skill instructions
-2. Browse `references/` for detailed documentation on specific topics
-3. Reference files are loaded on-demand - read only what you need
-
-## Reference Categories
+## Rule Categories by Priority
 
 | Priority | Category | Impact | Prefix |
 |----------|----------|--------|--------|
@@ -36,57 +41,93 @@ dbos-golang/
 | 8 | Client | MEDIUM | `client-` |
 | 9 | Advanced | LOW | `advanced-` |
 
-Reference files are named `{prefix}-{topic}.md` (e.g., `query-missing-indexes.md`).
+## Critical Rules
 
-## Available References
+### Installation
 
-**Advanced** (`advanced-`):
-- `references/advanced-patching.md`
-- `references/advanced-versioning.md`
+Install the DBOS Go module:
 
-**Client** (`client-`):
-- `references/client-enqueue.md`
-- `references/client-setup.md`
+```bash
+go get github.com/dbos-inc/dbos-transact-golang/dbos@latest
+```
 
-**Communication** (`comm-`):
-- `references/comm-events.md`
-- `references/comm-messages.md`
-- `references/comm-streaming.md`
+### DBOS Configuration and Launch
 
-**Lifecycle** (`lifecycle-`):
-- `references/lifecycle-config.md`
+A DBOS application MUST create a context, register workflows, and launch before running any workflows:
 
-**Pattern** (`pattern-`):
-- `references/pattern-debouncing.md`
-- `references/pattern-idempotency.md`
-- `references/pattern-scheduled.md`
-- `references/pattern-sleep.md`
+```go
+package main
 
-**Queue** (`queue-`):
-- `references/queue-basics.md`
-- `references/queue-concurrency.md`
-- `references/queue-deduplication.md`
-- `references/queue-listening.md`
-- `references/queue-partitioning.md`
-- `references/queue-priority.md`
-- `references/queue-rate-limiting.md`
+import (
+	"context"
+	"log"
+	"os"
+	"time"
 
-**Step** (`step-`):
-- `references/step-basics.md`
-- `references/step-concurrency.md`
-- `references/step-retries.md`
+	"github.com/dbos-inc/dbos-transact-golang/dbos"
+)
 
-**Testing** (`test-`):
-- `references/test-setup.md`
+func main() {
+	ctx, err := dbos.NewDBOSContext(context.Background(), dbos.Config{
+		AppName:     "my-app",
+		DatabaseURL: os.Getenv("DBOS_SYSTEM_DATABASE_URL"),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer dbos.Shutdown(ctx, 30*time.Second)
 
-**Workflow** (`workflow-`):
-- `references/workflow-background.md`
-- `references/workflow-constraints.md`
-- `references/workflow-control.md`
-- `references/workflow-determinism.md`
-- `references/workflow-introspection.md`
-- `references/workflow-timeout.md`
+	dbos.RegisterWorkflow(ctx, myWorkflow)
 
----
+	if err := dbos.Launch(ctx); err != nil {
+		log.Fatal(err)
+	}
+}
+```
 
-*29 reference files across 9 categories*
+### Workflow and Step Structure
+
+Workflows are comprised of steps. Any function performing complex operations or accessing external services must be run as a step using `dbos.RunAsStep`:
+
+```go
+func fetchData(ctx context.Context) (string, error) {
+	resp, err := http.Get("https://api.example.com/data")
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	return string(body), nil
+}
+
+func myWorkflow(ctx dbos.DBOSContext, input string) (string, error) {
+	result, err := dbos.RunAsStep(ctx, fetchData, dbos.WithStepName("fetchData"))
+	if err != nil {
+		return "", err
+	}
+	return result, nil
+}
+```
+
+### Key Constraints
+
+- Do NOT start or enqueue workflows from within steps
+- Do NOT use uncontrolled goroutines to start workflows - use `dbos.RunWorkflow` with queues or `dbos.Go`/`dbos.Select` for concurrent steps
+- Workflows MUST be deterministic - non-deterministic operations go in steps
+- Do NOT modify global variables from workflows or steps
+- All workflows and queues MUST be registered before calling `Launch()`
+
+## How to Use
+
+Read individual rule files for detailed explanations and examples:
+
+```
+references/lifecycle-config.md
+references/workflow-determinism.md
+references/queue-concurrency.md
+```
+
+## References
+
+- https://docs.dbos.dev/
+- https://github.com/dbos-inc/dbos-transact-golang

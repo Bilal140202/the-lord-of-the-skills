@@ -1,7 +1,7 @@
 ---
 name: apple-notes-search
 description: "Semantic + keyword search and connection-discovery across the user's own Apple Notes via the apple-notes MCP server. Use when the user wants to find, recall, or synthesize something from their notes, or surface non-obvious bridges/related notes. macOS, on-device."
-risk: safe
+risk: critical
 source: community
 source_repo: connerkward/mcp-apple-notes
 source_type: community
@@ -11,6 +11,14 @@ tags: [apple-notes, search, mcp, macos, semantic-search, knowledge]
 tools: [claude-code]
 license: "MIT"
 license_source: "https://github.com/connerkward/mcp-apple-notes/blob/main/LICENSE"
+plugin:
+  targets:
+    codex: blocked
+    claude: blocked
+  setup:
+    type: manual
+    summary: "Requires third-party MCP setup and macOS Full Disk Access; keep out of plugin-safe bundles."
+    docs: SKILL.md
 ---
 
 # Apple Notes search & connection-discovery
@@ -50,13 +58,15 @@ Disk Access. Steps, in order:
 2. **Clone + install deps:**
    ```bash
    git clone https://github.com/connerkward/mcp-apple-notes
-   cd mcp-apple-notes && bun install
+   cd mcp-apple-notes
+   git checkout <reviewed-tag-or-commit>
+   bun install --ignore-scripts
    ```
 3. **Grant Full Disk Access to bun.** Run `which bun`, then open System Settings →
    Privacy & Security → Full Disk Access, click `+`, and add that exact `bun` binary
    path (commonly `/opt/homebrew/bin/bun` or `/usr/local/bin/bun`). Without this the
    server cannot read NoteStore.sqlite and every call fails with a permissions error.
-   (`bun install`'s postinstall tries to open this pane automatically.)
+   (Review all lifecycle scripts before any separate activation; do not run postinstall merely to open a settings pane.)
 4. **Register the MCP server** (pick the user's client):
    - Claude Code: `claude mcp add apple-notes -- bun /absolute/path/to/mcp-apple-notes/index.ts --stdio`
    - Claude Desktop: add to `claude_desktop_config.json`:
@@ -108,6 +118,12 @@ which writes a grounded answer with inline `[n]` citations back to source notes.
   notes stay on-device) or real OpenAI (funded `OPENAI_API_KEY`, defaults to `gpt-4o-mini`).
   Everything else — embeddings, search, BM25, clustering, bridges, entities — is on-device.
 
+## Example
+
+**User request:**
+
+> Use @apple-notes-search for this task: Semantic + keyword search and connection-discovery across the user's own Apple Notes via the apple-notes MCP server.
+
 ## Limitations
 
 - macOS and Apple Notes only; it does not search Obsidian, Notion, Google Docs, or other note stores.
@@ -120,3 +136,5 @@ which writes a grounded answer with inline `[n]` citations back to source notes.
 Fork of [RafalWilinski/mcp-apple-notes](https://github.com/RafalWilinski/mcp-apple-notes);
 this fork reads SQLite + protobuf directly and adds bridges, entities, feed, and synthesis.
 Authored by [Conner K Ward](https://github.com/connerkward). License MIT.
+
+Pin and stage the complete external server/dependency tree, inspect executable and lifecycle entry points before activation, and explain the exact process receiving Full Disk Access. Granting broad filesystem permission requires the user’s informed action. Indexes persist note contents/embeddings: choose access, retention and deletion scope. Cloud-assisted synthesis sends selected notes to the configured provider and requires explicit private-data transfer scope; “on-device” indexing does not make cloud queries local.

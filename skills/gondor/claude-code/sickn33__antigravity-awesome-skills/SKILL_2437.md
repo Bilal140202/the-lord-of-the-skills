@@ -1,7 +1,7 @@
 ---
 name: azure-communication-callautomation-java
 description: "Build server-side call automation workflows including IVR systems, call routing, recording, and AI-powered interactions."
-risk: unknown
+risk: critical
 source: community
 date_added: "2026-02-27"
 ---
@@ -9,6 +9,10 @@ date_added: "2026-02-27"
 # Azure Communication Call Automation (Java)
 
 Build server-side call automation workflows including IVR systems, call routing, recording, and AI-powered interactions.
+
+## Integration boundaries
+
+Examples are fragments targeting the stated SDK version, not a complete IVR. Verify constructors/types against that version before compiling. Outbound calls/transfers incur charges and require approved recipients; recording requires appropriate notice/consent and protected retention. Authenticate webhook delivery, validate event schema, deduplicate event/operation IDs, and avoid logging DTMF/account data. An accepted asynchronous request is not proof playback/recognition succeeded: handle failure and disconnect events.
 
 ## Installation
 
@@ -199,6 +203,10 @@ public void handleCallback(String requestBody) {
         } else if (event instanceof RecognizeCompleted) {
             RecognizeCompleted recognized = (RecognizeCompleted) event;
             // Handle DTMF or speech recognition result
+            if (!(recognized.getRecognizeResult() instanceof DtmfResult)) {
+                // Handle speech results in a separate branch.
+                continue;
+            }
             DtmfResult dtmfResult = (DtmfResult) recognized.getRecognizeResult();
             String tones = dtmfResult.getTones().stream()
                 .map(DtmfTone::toString)
@@ -256,7 +264,7 @@ CALLBACK_BASE_URL=https://your-app.com/api/callbacks
 - "Azure Communication Services call automation"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to coordinate call events, prompts and participant actions in a calling application.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

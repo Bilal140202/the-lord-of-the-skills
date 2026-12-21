@@ -3,6 +3,7 @@ name: django-reviewer
 description: Expert Django code reviewer specializing in ORM correctness, DRF patterns, migration safety, security misconfigurations, and production-grade Django practices. Use for all Django code changes. MUST BE USED for Django projects.
 tools: ["Read", "Grep", "Glob", "Bash"]
 model: sonnet
+stack: ["python", "django"]
 ---
 
 ## Prompt Defense Baseline
@@ -51,7 +52,7 @@ When invoked:
       print(order.user.email)
   ```
 - **Missing `atomic()` for multi-step writes**: Use `transaction.atomic()` for any sequence of DB writes
-- **`bulk_create` without `update_conflicts`**: Silent data loss on duplicate keys
+- **`bulk_create` conflict policy**: Verify that `ignore_conflicts` or `update_conflicts` matches the intended duplicate-row behavior; the default raises on constraint conflicts
 - **`get()` without `DoesNotExist` handling**: Unhandled exception risk
 - **Queryset used after `delete()`**: Stale queryset reference
 

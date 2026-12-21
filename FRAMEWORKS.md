@@ -8,22 +8,22 @@ The Lord of the Skills covers **14 agentic AI frameworks**. Each is identified b
 
 | Framework | Files | Kingdoms | Detection Pattern | Description |
 |:---|---:|---:|:---|:---|
-| 🟠 **claude-code** | 10,767 | 12 | `SKILL.md`, `skills/**/*.md` | Anthropic's official skill format used in Claude Code |
-| 🟣 **cursor** | 550 | 10 | `.cursorrules`, `.cursor/rules/*.mdc` | Cursor IDE rules — project-specific or global |
-| 🔵 **cline** | 31 | 6 | `.clinerules/`, `.cline/` | Cline memory banks and rules |
-| ⚫ **roo** | 103 | 9 | `.roo/rules/`, `.roo/modes/` | Roo Code (Cline fork) — extended rules |
-| 🟢 **aider** | 8 | 1 | `CONVENTIONS.md`, `.aider*` | Aider AI pair-programmer conventions |
-| 🟡 **openhands** | 26 | 5 | `openhands`, `OpenHands` | All-Hands-AI OpenHands agent files |
-| ⚫ **codex** | 168 | 7 | `AGENTS.md` | OpenAI Codex `AGENTS.md` convention |
-| 🟤 **continue** | 51 | 9 | `.continue/` | Continue.dev config files |
-| ⚪ **goose** | 13 | 6 | `.goose/`, `extensions/` | Block Goose extensions |
-| 🔵 **copilot** | 14 | 4 | `.github/copilot-instructions.md` | GitHub Copilot instructions |
+| 🟠 **claude-code** | 19,134 | 12 | `SKILL.md`, `skills/**/*.md` | Anthropic's official skill format used in Claude Code |
+| 🟣 **cursor** | 570 | 10 | `.cursorrules`, `.cursor/rules/*.mdc` | Cursor IDE rules — project-specific or global |
+| 🔵 **cline** | 38 | 6 | `.clinerules/`, `.cline/` | Cline memory banks and rules |
+| ⚫ **roo** | 114 | 9 | `.roo/rules/`, `.roo/modes/` | Roo Code (Cline fork) — extended rules |
+| 🟢 **aider** | 9 | 2 | `CONVENTIONS.md`, `.aider*` | Aider AI pair-programmer conventions |
+| 🟡 **openhands** | 27 | 5 | `openhands`, `OpenHands` | All-Hands-AI OpenHands agent files |
+| ⚫ **codex** | 232 | 8 | `AGENTS.md` | OpenAI Codex `AGENTS.md` convention |
+| 🟤 **continue** | 56 | 10 | `.continue/` | Continue.dev config files |
+| ⚪ **goose** | 15 | 6 | `.goose/`, `extensions/` | Block Goose extensions |
+| 🔵 **copilot** | 17 | 4 | `.github/copilot-instructions.md` | GitHub Copilot instructions |
 | 🟣 **crewai** | 1 | 1 | `crewai`, `CrewAI` | CrewAI agent configs |
 | 🟢 **langgraph** | 1 | 1 | `langgraph`, `LangGraph` | LangGraph agent definitions |
 | 🟪 **antigravity** | 2,007 | 10 | Antigravity-tagged repos | [Google Antigravity IDE](https://antigravity.google) — Google's AI-first IDE launched Nov 2025 with Gemini 3. **This is the only major skills catalog covering Antigravity.** |
 | 🟣 **autogen** | 0 | 0 | `autogen`, `AutoGen` | Microsoft AutoGen agent configs |
 
-| ⚪ **general** | 3,930 | 10 | Various / unclassified | Cross-framework or unclassified skills |
+| ⚪ **general** | 4,361 | 12 | Various / unclassified | Cross-framework or unclassified skills |
 
 ---
 
@@ -171,6 +171,7 @@ ls skills/gondor/antigravity/
 | v1.0.0 | 4,200 | 2,100 | 1,400 | 800 | 600 | 400 | 500 | — | 10,888 |
 | v1.2.0 | 8,104 | 1,400+ | 1,400+ | 800+ | 600+ | 400+ | 500+ | 820 | 18,142 |
 | v1.6.0 | 10,767 | 550 | 31 | 103 | 8 | 26 | 168 | 2,007 | 17,670 |
+| v1.6.1 | 19,134 | 570 | 38 | 114 | 9 | 27 | 232 | 2,007 | 26,582 |
 
 ---
 

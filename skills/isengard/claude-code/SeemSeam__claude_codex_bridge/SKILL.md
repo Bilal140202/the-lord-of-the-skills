@@ -1,35 +1,21 @@
 ---
 name: ccb-clear
-description: Clear CCB managed agent conversation context with `ccb clear`. Use when the user writes `$ccb-clear`, `$ccb_clear`, or asks to clear/reset one or more CCB agent contexts without restarting or deleting project state.
+description: Clear one or more CCB managed agent contexts with `ccb clear` without deleting project state.
 metadata:
-  short-description: Clear CCB agent context
+  short-description: Clear CCB context
 ---
 
 # CCB Clear
 
-Use this skill to clear provider conversation context for mounted CCB agents.
-
-In the CCB source checkout, this skill is only for clearing the active work-environment CCB collaboration with the installed release `ccb`. It is not a source validation workflow. For testing current source changes, use `/home/bfly/yunwei/ccb_source/ccb_test` from the dedicated external test project `/home/bfly/yunwei/test_ccb2` instead. Other external test projects require explicit `CCB_TEST_ROOTS` or `CCB_SOURCE_ALLOWED_ROOTS`.
-
-Commands:
+Run one matching command and report its output:
 
 ```bash
 command ccb clear
-```
-
-```bash
 command ccb clear "$AGENT"
-```
-
-```bash
 command ccb clear agent1 agent2
 ```
 
-Rules:
-
-- `ccb clear` targets all configured mounted agents.
-- `ccb clear <agent...>` targets only the named agents.
-- This sends provider-native `/clear` to each target pane.
-- It does not delete `.ccb` state, workspaces, auth, sessions, logs, or memory files.
-- Do not use `ccb kill`, `ccb -n`, or restart commands unless the user explicitly asks for process/runtime reset.
-- After running the command, report the command output. Do not poll or wait.
+For a DSH target, CCB rotates the managed native DSH session binding through
+the control plane; DSH has no `/clear` command and CCB does not type into its
+host/log pane. Old native session logs remain available. Busy or queued agents
+are blocked. Do not substitute restart, kill, file deletion, or polling.

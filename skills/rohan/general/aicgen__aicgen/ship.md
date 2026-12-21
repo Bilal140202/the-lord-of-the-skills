@@ -1,3 +1,9 @@
+---
+name: acg-ship
+description: "Pre-flight wrap-up — verify everything is ready, then draft a PR description. Runs the aicgen /ship SDLC step."
+disable-model-invocation: true
+---
+
 # /ship
 
 Pre-flight wrap-up — verify everything is ready, then draft a PR description.

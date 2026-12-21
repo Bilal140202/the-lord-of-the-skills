@@ -28,7 +28,7 @@ Analyze implementation gap for feature **$1** based on approved requirements and
    - Read `{{KIRO_DIR}}/specs/$1/requirements.md` for requirements
    - Core steering context: `product.md`, `tech.md`, `structure.md`
    - Additional steering files only when directly relevant to the feature's domain rules, integrations, runtime prerequisites, compliance/security constraints, or existing product boundaries
-   - Relevant local agent skills or playbooks only when they clearly match the feature's host environment or use case and provide analysis-relevant context
+   - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and host/project rules.
 
 2. **Read Analysis Guidelines**:
    - Read `rules/gap-analysis.md` from this skill's directory for comprehensive analysis framework
@@ -69,7 +69,7 @@ After all parallel research completes, synthesize findings for gap analysis.
 - **Multiple Options**: Present viable alternatives when applicable
 - **Thorough Investigation**: Use tools to deeply understand existing codebase
 - **Explicit Gaps**: Clearly flag areas needing research or investigation
-- **Context Discipline**: Start with core steering and expand only with analysis-relevant steering or use-case-aligned local agent skills/playbooks
+- **Context Discipline**: Start with core steering and expand only with analysis-relevant steering or local skills/playbooks selected above
 </instructions>
 
 ## Tool Guidance
@@ -93,7 +93,7 @@ Provide output in the language specified in spec.json with:
 ## Safety & Fallback
 
 ### Error Scenarios
-- **Missing Requirements**: If requirements.md doesn't exist, stop with message: "Run `/kiro-spec-requirements $1` first to generate requirements"
+- **Missing Requirements**: If requirements.md doesn't exist, stop with message: "Run `@kiro-spec-requirements $1` first to generate requirements"
 - **Requirements Not Approved**: If requirements not approved, warn user but proceed (gap analysis can inform requirement revisions)
 - **Empty Steering Directory**: Warn user that project context is missing and may affect analysis quality
 - **Complex Integration Unclear**: Flag for comprehensive research in design phase rather than blocking
@@ -103,7 +103,7 @@ Provide output in the language specified in spec.json with:
 
 **If Gap Analysis Complete**:
 - Review gap analysis insights
-- Run `/kiro-spec-design $1` to create technical design document
-- Or `/kiro-spec-design $1 -y` to auto-approve requirements and proceed directly
+- Run `@kiro-spec-design $1` to create technical design document
+- Or `@kiro-spec-design $1 -y` to auto-approve requirements and proceed directly
 
 **Note**: Gap analysis is optional but recommended for brownfield projects to inform design decisions.

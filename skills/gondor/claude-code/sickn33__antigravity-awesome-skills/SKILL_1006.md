@@ -4,7 +4,17 @@ description: "You are an expert error analysis specialist with deep expertise in
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/error-diagnostics-error-analysis/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
+
+## Compatibility and maintenance
+
+Primary editorial path for this compatibility group. The full instructions and support files remain local so existing installations
+continue to work offline. This is one shared procedure, not an additional capability.
+Preserve the callable ID when an existing manifest or client configuration uses it.
+Modified in AAS on 2026-09-05; original metadata and license notices are retained.
 
 # Error Analysis and Resolution
 
@@ -39,6 +49,14 @@ The analysis scope may include specific error messages, stack traces, log files,
 - Identify root cause and validate with evidence.
 - Propose fixes, tests, and preventive measures.
 - If detailed playbooks are required, open `resources/implementation-playbook.md`.
+
+## Worked example and prerequisites
+
+For timeouts after a deployment, pin the deployment revision, window, affected route,
+trace/metric sources and authorized diagnostic scope. Compare pool occupancy and
+query durations; test a specific N+1 hypothesis in an isolated fixture. A timeout
+alone does not prove an upstream outage or justify retrying a payment. Return the
+reproduction, verified cause or remaining hypotheses, and scoped corrective action.
 
 ## Safety
 

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.1] — 2026-12-21 — Full catalogue refresh
+
+- Re-crawled every catalogue source that still exists upstream (306 of 367
+  seed/source repos reachable; 36 renamed repos resolved to their new names,
+  61 gone/private — their existing entries are kept and flagged in
+  `docs/REFRESH-2026-12-21.md`).
+- **26,582 skills, 365 canonical** (was 17,670 / 365): 8,947 new
+  unique skills added, 5,935 existing skills updated to current upstream
+  content, duplicates by content/title skipped, canonical set unchanged
+  (find-skills included).
+- `skills/index.json` regenerated; counts updated across FRAMEWORKS,
+  MAP_OF_THE_KINGDOMS, SOURCES, kingdom READMEs, FAQ and ROADMAP.
+
 ## [1.6.0] — 2026-12-20 — *Find Skills*
 
 The find-skills flow, adapted to this catalogue. The `find-skills` skill from

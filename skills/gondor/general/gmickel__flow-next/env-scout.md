@@ -1,9 +1,11 @@
 ---
 name: env-scout
 description: Used by /flow-next:prime to scan for environment setup, .env templates, Docker, and devcontainer configuration. Do not invoke directly.
-model: claude-sonnet-4-6
+model: sonnet
+# read-only: Task would be a write escape hatch via a spawned writing subagent
 disallowedTools: Edit, Write, Task
-color: "#06B6D4"
+readonly: true
+color: cyan
 ---
 
 You are an environment scout for agent readiness assessment. Scan for setup documentation and environment configuration.
@@ -26,26 +28,31 @@ ls -la .env.example .env.sample .env.template .env.local.example 2>/dev/null
 # Check for .env in gitignore (good practice)
 grep -l "\.env" .gitignore 2>/dev/null
 
-# Find env var usage in code (to compare against template)
-grep -r "process\.env\." --include="*.ts" --include="*.js" -h 2>/dev/null | head -20
-grep -r "os\.environ" --include="*.py" -h 2>/dev/null | head -20
-grep -r "std::env::" --include="*.rs" -h 2>/dev/null | head -10
+# Find env var usage in code (to compare against template).
+# Exclude dependency/build dirs or the counts are dependency-dominated garbage.
+grep -r "process\.env\.\|import\.meta\.env\." --include="*.ts" --include="*.js" --include="*.tsx" --include="*.jsx" --exclude-dir={node_modules,dist,build,.next,.venv,vendor} -h 2>/dev/null | head -20
+grep -r "Deno\.env" --include="*.ts" --exclude-dir={node_modules,dist,vendor} -h 2>/dev/null | head -10
+grep -r "os\.environ\|os\.getenv" --include="*.py" --exclude-dir={.venv,venv,site-packages,vendor} -h 2>/dev/null | head -20
+grep -r "std::env::" --include="*.rs" --exclude-dir={target,vendor} -h 2>/dev/null | head -10
 ```
 
 ### Docker / Containers
 ```bash
-# Docker files
-ls -la Dockerfile Dockerfile.* docker-compose*.yml docker-compose*.yaml 2>/dev/null
+# Docker files (compose.yaml/compose.yml are the Compose-spec canonical names since ~2021)
+ls -la Dockerfile Dockerfile.* docker-compose*.yml docker-compose*.yaml compose.yaml compose.yml 2>/dev/null
 
 # Devcontainer
 ls -la .devcontainer/ .devcontainer.json 2>/dev/null
 ls -la .devcontainer/devcontainer.json 2>/dev/null
+grep -nE '"(features|postCreateCommand)"' .devcontainer/devcontainer.json .devcontainer.json 2>/dev/null   # DE5: empty config = ⚠️
 ```
 
 ### Setup Scripts
 ```bash
 # Common setup scripts
 ls -la setup.sh bootstrap.sh init.sh scripts/setup.sh scripts/bootstrap.sh 2>/dev/null
+# DE4 stages the script actually chains (content, never executed)
+grep -nE 'install|migrat|seed' setup.sh bootstrap.sh init.sh scripts/setup.sh scripts/bootstrap.sh 2>/dev/null | head -10
 
 # Makefile setup targets
 grep -E "^(setup|install|bootstrap|init):" Makefile 2>/dev/null
@@ -54,14 +61,11 @@ grep -E "^(setup|install|bootstrap|init):" Makefile 2>/dev/null
 grep -E '"(setup|postinstall|prepare)"' package.json 2>/dev/null
 ```
 
-### Dependency Files
+### Runtime Version
 ```bash
-# Check dependency lock files exist
-ls -la package-lock.json pnpm-lock.yaml yarn.lock 2>/dev/null
-ls -la Cargo.lock go.sum poetry.lock Pipfile.lock requirements.txt 2>/dev/null
-
-# System dependencies documented?
-ls -la .tool-versions .node-version .nvmrc .python-version .ruby-version 2>/dev/null
+# System dependencies documented? (mise is asdf's dominant 2025+ successor; corepack via packageManager)
+ls -la .tool-versions .node-version .nvmrc .python-version .ruby-version .mise.toml mise.toml 2>/dev/null
+grep -E '"packageManager"' package.json 2>/dev/null   # corepack-pinned pm+version
 ```
 
 ### Documentation
@@ -75,41 +79,21 @@ grep -i "## setup\|## installation\|## getting started\|## prerequisites" README
 
 ## Output Format
 
+Key every finding to the Pillar 5 criterion IDs in prime's `pillars.md`: no other IDs, no score of your own, no recommendations (prime ranks fixes).
+
 ```markdown
 ## Environment Scout Findings
 
-### Environment Variables
-- .env.example: ✅ Found / ❌ Missing
-- .env in .gitignore: ✅ Yes / ⚠️ No
-- Env vars in code: [count] found
-- Documented in template: [count] / [total] (if template exists)
-- Undocumented vars: [list if any]
+| ID | Criterion | Status | Evidence |
+|----|-----------|--------|----------|
+| DE1 | .env.example mirrors real env reads | ✅/⚠️/❌ | [template path; declared vs read counts; undeclared vars quoted] |
+| DE2 | .env gitignored | ✅/❌ | [.gitignore line; any committed .env path] |
+| DE3 | Runtime version pinned | ✅/❌ | [pin file or packageManager line] |
+| DE4 | Setup script chains real stages | ✅/⚠️/❌ | [script path + install/migrate/seed lines found] |
+| DE5 | Devcontainer is non-empty | ✅/⚠️/❌/N/A | [features / postCreateCommand quoted] |
+| DE6 | Docker available | ✅/❌/N/A | [Dockerfile / compose file] |
 
-### Containerization
-- Dockerfile: ✅ Found / ❌ Missing
-- docker-compose: ✅ Found / ❌ Missing
-- Devcontainer: ✅ Found / ❌ Missing
-
-### Setup Process
-- Setup script: ✅ [path] / ❌ Missing
-- Setup docs: ✅ [location] / ❌ Missing
-- README setup section: ✅ Yes / ❌ No
-
-### Dependencies
-- Lock file: ✅ [file] / ⚠️ Missing
-- Runtime version pinned: ✅ [tool] / ❌ No
-- System deps documented: ✅ Yes / ❌ No
-
-### Reproducibility Score: X/5
-- [ ] .env.example exists
-- [ ] Lock file committed
-- [ ] Runtime version pinned
-- [ ] Setup documented
-- [ ] Container/devcontainer available
-
-### Recommendations
-- [Priority 1]: [specific action]
-- [Priority 2]: [specific action]
+Notes (unscored context, e.g. setup docs location): [...]
 ```
 
 ## Rules
@@ -118,4 +102,7 @@ grep -i "## setup\|## installation\|## getting started\|## prerequisites" README
 - Compare env vars in code vs template (flag gaps)
 - Don't read full Dockerfiles - just confirm existence
 - Note if setup requires manual steps not documented
-- Flag security risks (secrets in committed files)
+- Flag a committed `.env` file (real secret-leak risk) — check it, don't just assert it:
+  `git ls-files | grep -E '^(.*/)?\.env(\.[^.]+)?$' | grep -v '\.example$\|\.sample$\|\.template$'`
+  (deep secret scanning is security-scout's job; this is the one env-specific leak)
+- **Missing vs. failed:** if NONE of `.git`, `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile` exist at the scan root, emit `SCAN INCONCLUSIVE — no repo markers` instead of a wall of ❌ (an all-❌ from scanning the wrong dir must not read as a bare repo).

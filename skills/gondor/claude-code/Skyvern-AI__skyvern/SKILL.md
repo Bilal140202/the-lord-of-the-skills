@@ -7,10 +7,10 @@ description: "QA test your code changes by reading your git diff, choosing the r
 
 Read the diff, classify what changed, and run the right validation path: browser QA for frontend/browser changes, API validation for backend surface changes, repo-native validation for backend-internal changes, and both for mixed changes.
 
-<!-- NOTE: This content is maintained in three places — keep all in sync:
-     1. skyvern/cli/skills/qa/SKILL.md         (bundled with pip package — canonical)
-     2. .claude/skills/qa/SKILL.md              (project-local copy for this repo)
-     3. skyvern/cli/mcp_tools/prompts.py        (QA_TEST_CONTENT for the MCP prompt) -->
+<!-- NOTE: .agents/skills/qa/SKILL.md is the repository canonical source.
+     Keep both synchronized copies in sync with it:
+     1. skyvern/cli/skills/qa/SKILL.md  (bundled with the pip package)
+     2. skyvern/cli/mcp_tools/prompts.py (QA_TEST_CONTENT for the MCP prompt) -->
 
 You changed code. This skill is diff-driven first: it reads what changed, understands the
 affected behavior, and validates that behavior with the right tools. It is not a generic
@@ -187,6 +187,26 @@ skyvern_navigate(url="http://localhost:<port>/<route>")
 
 Health gate after navigation:
 
+In extension mode, use this health gate. Do not call `skyvern_evaluate`. Before each `skyvern_navigate` to a route under test, call `skyvern_get_errors(clear=True)`, `skyvern_console_messages(clear=True)`, `skyvern_handle_dialog(clear=True)`, and `skyvern_network_requests(clear=True)`; discard what they return.
+
+```text
+skyvern_tab_list()
+skyvern_get_errors()
+skyvern_console_messages(level="error")
+skyvern_get_html(selector="body")
+skyvern_find(by="role", value="alert")
+skyvern_find(by="role", value="dialog")
+skyvern_handle_dialog()
+```
+
+PASS requires the active tab URL to match the expected route, with no unexpected login redirect.
+The body must contain the expected page content, not only scripts or an empty app container.
+Require no unexpected error text, visible alerts, visible dialogs, JavaScript errors, console errors, or JavaScript dialog events.
+`skyvern_handle_dialog` reads dialog history; JavaScript dialogs are auto-dismissed by default.
+If a call fails or evidence is incomplete, record FAIL and stop this test. Do not treat missing evidence as PASS.
+
+Outside extension mode, use this health gate:
+
 ```text
 skyvern_evaluate(expression="(() => {
   const errors = [];
@@ -203,7 +223,15 @@ skyvern_evaluate(expression="(() => {
 })()")
 ```
 
-Prefer deterministic DOM assertions:
+In extension mode, use `skyvern_find`, `skyvern_get_html`, `skyvern_get_value`, or `skyvern_tab_list` for assertions.
+
+```text
+skyvern_find(by="role", value="button")
+skyvern_get_html(selector="h1")
+skyvern_tab_list()
+```
+
+Outside extension mode, prefer deterministic DOM assertions:
 
 ```text
 skyvern_evaluate(expression="!!document.querySelector('button')")
@@ -220,7 +248,9 @@ skyvern_validate(prompt="The page shows the success toast and the form is no lon
 skyvern_screenshot()
 ```
 
-Also check for failed network requests once per page:
+In extension mode, call `skyvern_network_requests()` and inspect captured requests for failures or HTTP status codes of 400 or greater.
+If capture is unavailable or incomplete, report the network check as unverified.
+Outside extension mode, check for failed network requests once per page:
 
 ```text
 skyvern_evaluate(expression="(() => {
@@ -371,43 +401,21 @@ Report the evidence that actually matters:
 After generating the QA report, persist it to the pull request as a sticky comment so the
 evidence survives beyond the conversation.
 
-### Check for an open PR
+### Save and post the sticky comment
+
+Write the full report markdown from Step 5 to `.qa/latest-report.md` with a filesystem editing tool.
+Do not place report text in a shell command, variable assignment, heredoc, or command substitution.
+
+Then run the fixed command below. It reads `.qa/latest-report.md` and passes it to `gh` as a literal
+argument vector without shell evaluation, updating this user's own `<!-- skyvern-qa-report -->` comment
+when one already exists:
 
 ```bash
-PR_NUMBER=$(gh pr view --json number -q '.number' 2>/dev/null)
+skyvern skill post-qa-report
 ```
 
-If no PR exists for the current branch:
-1. Save the full report markdown to `.qa/latest-report.md` in the project root (create the directory if needed).
-2. Tell the user: "No open PR found for this branch. QA report saved to `.qa/latest-report.md`. Run /qa again after creating a PR to post it."
-3. Stop here — do not attempt to create a PR.
-
-### Post or update the sticky comment
-
-Use a hidden HTML marker to make the comment idempotent across multiple runs:
-
-```bash
-# Prepare the comment body with the hidden marker
-COMMENT_BODY="<!-- skyvern-qa-report -->
-## QA Report — $(git rev-parse --short HEAD) — $(date -u +%Y-%m-%dT%H:%M:%SZ)
-
-<the full report markdown from Step 5>
-"
-
-# Find an existing QA comment on the PR
-EXISTING_COMMENT_ID=$(gh api "repos/{owner}/{repo}/issues/${PR_NUMBER}/comments" \
-  --jq '.[] | select(.body | test("skyvern-qa-report")) | .id' \
-  2>/dev/null | head -1)
-
-if [ -n "$EXISTING_COMMENT_ID" ]; then
-  # Update the existing comment in place
-  gh api "repos/{owner}/{repo}/issues/comments/${EXISTING_COMMENT_ID}" \
-    -X PATCH -f body="$COMMENT_BODY"
-else
-  # Create a new comment
-  gh pr comment "$PR_NUMBER" --body "$COMMENT_BODY"
-fi
-```
+If no PR exists for the current branch, the command leaves the report at `.qa/latest-report.md`.
+Tell the user to run `/qa` again after creating a PR. Do not create a PR just to post a QA report.
 
 ### Screenshot handling
 
@@ -421,8 +429,8 @@ other reviewers.
 
 ### Rules
 
-- Always include the `<!-- skyvern-qa-report -->` marker so repeated runs update the same comment instead of creating duplicates.
-- Include the short commit hash and UTC timestamp in the comment header.
+- Use `skyvern skill post-qa-report`; do not reconstruct its `gh` calls in a shell.
+- The command includes the `<!-- skyvern-qa-report -->` marker, short commit hash, and UTC timestamp.
 - Do not create a PR just to post a QA report — that is the user's decision.
 - If `gh` is not available or not authenticated, fall back to saving the report locally and tell the user.
 
@@ -437,6 +445,38 @@ other reviewers.
 | Auth required but no local creds available | Report the blocker clearly; do not fake coverage |
 | Component does not render | Capture screenshot and specific UI error |
 | API returns unexpected 5xx | Save request/response evidence and report the regression |
+
+## Session Recording
+
+Before closing, fetch the session recording so you can include it in the QA report.
+
+### Via MCP tools
+
+```text
+skyvern_browser_session_get(session_id="pbs_xxx")
+→ Returns app_url (watch in browser) and recordings (download URLs)
+```
+
+Or simply close — `skyvern_browser_session_close()` now returns recording data too:
+
+```text
+skyvern_browser_session_close()
+→ { session_id, closed, app_url, recordings: [{url, filename}], downloaded_files: [{url, filename}] }
+```
+
+### Via CLI
+
+```bash
+skyvern browser session get --session pbs_xxx --json
+# → { "app_url": "https://...", "recordings": [...] }
+
+skyvern browser session close --session pbs_xxx --json
+# → { "session_id": "pbs_xxx", "closed": true, "app_url": "https://...", "recordings": [...] }
+```
+
+Include in the QA report:
+- **Watch recording**: the `app_url` value
+- **Download recording**: the first entry in `recordings[].url`
 
 ## Session Cleanup
 

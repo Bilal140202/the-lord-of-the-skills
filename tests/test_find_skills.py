@@ -1,5 +1,5 @@
 """
-Tests for the find-skills adaptation (1.6.0).
+Tests for the find-skills adaptation (1.6.1).
 
 The find-skills skill from vercel-labs/skills, re-pointed at this catalogue:
 - `skills/find-skills/SKILL.md` teaches the lotr flow
@@ -92,7 +92,7 @@ class TestFindAddAliases:
         assert lotr.main(["add", "write tests"]) == 0
         assert seen == {"find": "code review", "add": "write tests"}
 
-    def test_version_is_1_6_0_everywhere(self):
+    def test_version_is_1_6_1_everywhere(self):
         from cli.version import __version__
-        assert __version__ == "1.6.0"
-        assert 'version = "1.6.0"' in (ROOT / "pyproject.toml").read_text()
+        assert __version__ == "1.6.1"
+        assert 'version = "1.6.1"' in (ROOT / "pyproject.toml").read_text()
