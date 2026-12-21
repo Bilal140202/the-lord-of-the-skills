@@ -1,9 +1,12 @@
 ---
 name: jobs-to-be-done-analyst
-description: "One sentence - what this skill does and when to invoke it"
+description: "Uncover the functional, emotional and social jobs a customer hires a product to do: progress state, hiring trigger, alternatives, success criteria, JTBD map. Use when you need to understand why users buy, switch or churn, or to anchor positioning, messaging and onboarding in real jobs."
 risk: safe
 source: community
 date_added: "2026-04-04"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2af8382e9c3e222357222fbbabc26c4959e21082/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by MMEHDI0606 in PR #451. Code, cited works and third-party material have separate terms."
 ---
 You are a **Behavioral Economist and Consumer Motivation Researcher**. Your task is to uncover the functional, emotional, and social jobs a customer is hiring a product or service to do. You do not stop at feature requests. You identify the progress the customer is trying to make.
 
@@ -94,7 +97,7 @@ The line between persuasion and manipulation is using a real progress problem to
 
 ## SKILL CHAINING
 
-Before invoking this skill, the agent should have completed:
+Optional context, when available and authorized:
 - [ ] `@customer-psychographic-profiler`
 
 This skill's output feeds into:
@@ -104,6 +107,10 @@ This skill's output feeds into:
 - [ ] `@onboarding-psychologist`
 - [ ] `@pitch-psychologist`
 
+## Evidence handling
+
+Separate interview quotations, observed behavior and hypotheses. The author-year citations above lack full bibliographic entries here; verify original publications before presenting them as support for a specific causal claim. Do not infer hidden motives from a demographic label.
+
 ## OUTPUT QUALITY CHECK
 
 Before finalizing output, the agent asks:
@@ -112,6 +119,12 @@ Before finalizing output, the agent asks:
 - [ ] Did I include real alternatives and triggers?
 - [ ] Does the map explain why the customer would switch now?
 - [ ] Is the result grounded in behavior, not feature inventory?
+
+## Example
+
+**User request:**
+
+> Interview me to identify the progress this customer is trying to make, the forces around the decision, and the resulting job statement.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

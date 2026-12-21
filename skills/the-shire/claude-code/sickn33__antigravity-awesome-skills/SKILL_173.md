@@ -5,6 +5,9 @@ description: >
 risk: safe
 source: original
 date_added: "2026-03-04"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3e5eaf655e95afe6cba3e0907ada4e35d319f8db/LICENSE"
+license_attribution: "Original guide submitted by tejasashinde in PR #190. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Professional Proofreader
@@ -103,6 +106,12 @@ If file rewrite:
 Give friendly message to user in the end.
 
 ---
+
+## Example
+
+**User request:**
+
+> Proofread this text for grammar, clarity, consistency, and readability while preserving my voice.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

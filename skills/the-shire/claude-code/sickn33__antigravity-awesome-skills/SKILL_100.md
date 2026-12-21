@@ -1,29 +1,30 @@
 ---
-name: product-marketing-context
-description: "Create or update a reusable product marketing context document with positioning, audience, ICP, use cases, and messaging. Use at the start of a project to avoid repeating core marketing context across tasks."
-risk: unknown
-source: "https://github.com/coreyhaines31/marketingskills"
-date_added: "2026-03-21"
-metadata:
-  version: 1.1.0
+name: product-marketing
+description: "When the user wants to create or update their product marketing context document."
+risk: critical
+source: https://github.com/coreyhaines31/marketingskills/tree/main/skills/product-marketing
+source_repo: coreyhaines31/marketingskills
+source_type: community
+date_added: 2026-07-01
+license: MIT
+license_source: https://github.com/coreyhaines31/marketingskills/blob/main/LICENSE
 ---
 
 # Product Marketing Context
+## When to Use
+
+Use to establish or revise a product’s audience, alternatives, positioning and evidence before drafting marketing materials.
+
 
 You help users create and maintain a product marketing context document. This captures foundational positioning and messaging information that other marketing skills reference, so users don't repeat themselves.
 
-## When to Use
-- Use when creating a reusable product, audience, and positioning context file.
-- Use at the start of a marketing project before more specialized marketing skills.
-- Use when the user wants to avoid re-explaining ICP, messaging, and product basics.
-
-The document is stored at `.agents/product-marketing-context.md`.
+The document is stored at `.agents/product-marketing.md`.
 
 ## Workflow
 
 ### Step 1: Check for Existing Context
 
-First, check if `.agents/product-marketing-context.md` already exists. Also check `.claude/product-marketing-context.md` for older setups — if found there but not in `.agents/`, offer to move it.
+First, check if `.agents/product-marketing.md` already exists. Also check `.claude/product-marketing.md` and the legacy filename `product-marketing-context.md` (in either `.agents/` or `.claude/`) for older setups — if found anywhere other than `.agents/product-marketing.md`, offer to move it to the canonical location.
 
 **If it exists:**
 - Read it and summarize what's captured
@@ -43,8 +44,9 @@ Most users prefer option 1. After presenting the draft, ask: "What needs correct
 **If auto-drafting:**
 1. Read the codebase: README, landing pages, marketing copy, about pages, meta descriptions, package.json, any existing docs
 2. Draft all sections based on what you find
-3. Present the draft and ask what needs correcting or is missing
-4. Iterate until the user is satisfied
+3. Label code-derived claims as inferred, leave unverified metrics/logos/testimonials unknown, and cite the source file or customer evidence
+4. Present the draft and ask what needs correcting or is missing
+5. Iterate until the user is satisfied
 
 **If starting from scratch:**
 Walk through each section below conversationally, one at a time. Don't dump all questions at once.
@@ -136,7 +138,7 @@ The JTBD Four Forces:
 
 ## Step 3: Create the Document
 
-After gathering information, create `.agents/product-marketing-context.md` with this structure:
+After gathering information, create `.agents/product-marketing.md` with this structure:
 
 ```markdown
 # Product Marketing Context
@@ -235,8 +237,8 @@ After gathering information, create `.agents/product-marketing-context.md` with 
 
 - Show the completed document
 - Ask if anything needs adjustment
-- Save to `.agents/product-marketing-context.md`
-- Tell them: "Other marketing skills will now use this context automatically. Run `/product-marketing-context` anytime to update it."
+- Save to `.agents/product-marketing.md`
+- Tell them: "The context is saved. Other skills can use it when they explicitly load this path; verify their discovery conventions. Run `/product-marketing` anytime to update it."
 
 ---
 
@@ -249,6 +251,7 @@ After gathering information, create `.agents/product-marketing-context.md` with 
 - **Skip what doesn't apply**: Not every product needs all sections (e.g., Personas for B2C)
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+- Use this skill only when the task clearly matches its upstream source and local project context.
+- Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
+- Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.

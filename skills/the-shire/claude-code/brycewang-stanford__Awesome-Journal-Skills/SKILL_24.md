@@ -26,13 +26,15 @@ page before relying on them.
 - **Formats & caps:** **Article ≤ 9,500 words** (**includes discursive notes and all bibliographical
   information**); **Critical Response ≤ 3,000 words**; **Review ≤ 500 words**.
 - **Manuscript file:** **Microsoft Word**.
-- **Citations:** **Chicago Manual of Style, 17th ed.** footnotes, numbered consecutively; **no
-  works-cited list** (待核实 on 17th vs 18th ed.).
+- **Citations:** footnotes roughly following **The Chicago Manual of Style, 17th ed.**, numbered
+  consecutively; **no works-cited list**.
 - **Images:** **separate 300 ppi JPEG/TIFF** files, not embedded; **author secures permissions** before
   publication.
 - **Multiple submission:** **not accepted** — not under consideration elsewhere.
-- **Fee:** **no submission fee** stated; optional **Gold open access** APC (待核实 on amount/eligibility).
-- **Abstract:** none specified in the guidelines (待核实).
+- **Fee:** no separate submission fee listed in the checked submissions instructions; optional **Gold
+  open access** fee **$2,500** (confirmed on the CI submissions page 2026-06-22), requested at
+  submission or no later than acceptance when relevant. Re-verify the fee before submission.
+- **Abstract:** no separate abstract requirement is listed in the checked submissions instructions.
 
 ## Preflight checklist
 
@@ -54,6 +56,28 @@ page before relying on them.
 - [ ] Original work; manuscript appropriate to CI's interdisciplinary remit
 - [ ] Special-issue proposal routed correctly (if applicable)
 
+## Automated preflight (run this first)
+
+Before working through this checklist by hand, run the repository's deterministic preflight
+on the actual file (`.tex`, `.md`, `.docx` or `.pdf`):
+
+```bash
+python3 tools/preflight.py paper.pdf --venue ci-skills   # from a clone of the AJS repository
+```
+
+It reports, with a location for each finding:
+
+- this venue's machine-readable limits, review mode and required statements, when the venue has a
+  rules block (`--list-venues`);
+- citations ↔ references;
+- table and figure numbering, cross-references and standard-error notes;
+- abstract numbers traced to the tables;
+- placeholders and tracked changes.
+
+With the Research Toolkit pack installed, `rt-submission-readiness` runs the same check as stage 0
+of the full pre-submission pipeline (scorecard → referee panel → polish → cover letter). Anything
+it lists as *not checked* still needs the manual items below.
+
 ## Anti-patterns
 
 - Forgetting that notes count — a body-only count under 9,500 but a total over it
@@ -70,7 +94,7 @@ Use this as a second-pass capability check. First lock the object, theoretical s
 - **Primary move:** Verify portal, article type, anonymity, declarations, files, data/code, and current source-map facts; return blockers before formatting advice.
 - **Decision ledger:** return `claim / evidence / blocker / next edit` rows so the next pass can patch the manuscript directly.
 - **Neighbor test:** compare against PMLA for literary-field reach, New Literary History for theory/history, Representations for historically grounded cultural analysis; if the neighboring outlet has the stronger audience claim, recommend re-routing before polishing.
-- **Verification floor:** before submission-ready advice, re-open `resources/official-source-map.md` for volatile rules and name the one unresolved fact that could change the recommendation.
+- **Verification floor:** before submission-ready advice, re-open `resources/official-source-map.md` for volatile rules and name any live-check fact that could change the recommendation.
 
 ## Output format
 
